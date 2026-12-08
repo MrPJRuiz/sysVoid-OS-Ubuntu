@@ -27,6 +27,12 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(index.source_ref(records[0]),("bar","1:2-3"))
         self.assertEqual(list(index.manifest_rows("foo:amd64 1:2-3\n")),[("foo:amd64","1:2-3")])
 
+    def test_manifest_variants(self):
+        rows,unknown=index.parse_manifest("foo 1.2 amd64\nbar all 2.3\nbaz 3.0\nmissing-version\n")
+        self.assertEqual(rows,{("foo:amd64","1.2"),("bar:all","2.3"),("baz","3.0")})
+        self.assertEqual(unknown,[{"line":4,"text":"missing-version","reason":"unrecognized manifest record"}])
+        with self.assertRaises(ValueError):list(index.manifest_rows("missing-version"))
+
     def test_mirror_guard(self):
         record={"package":"foo","version":"1","directory":"pool/main/f/foo",
                 "files":[{"name":"foo_1.dsc","sha256":"a"*64,"size":10}]}
