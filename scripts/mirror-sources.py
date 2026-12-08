@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Materialize a verified source-package mirror from a generated source lock.
+Run on a persistent Linux build host. Never execute downloaded source.
+"""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+
+def digest(path):
+    with path.open("rb") as f: return hashlib.file_digest(f,"sha256").hexdigest()
+
+def plan(lock, names, budget):
+    base=lock["archive"]
+    if not re.fullmatch(r"https://snapshot\.ubuntu\.com/ubuntu/[0-9]{8}T[0-9]{6}Z/",base):
+        raise ValueError("Unrecognized snapshot archive")
+    if not names and not lock["complete_deb_manifest_resolution"]:
+        raise ValueError("Source lock has unresolved binary packages; use an explicit subset")
+    selected=[p for p in lock["sources"] if not names or p["package"] in names]
+    if not selected or names-set(p["package"] for p in selected): raise ValueError("Requested source missing")
+    objects={}
+    for p in selected:
+        d=p["directory"]
+        if not re.fullmatch(r"pool/(main|universe|restricted|multiverse)/[a-z0-9+.-]+/[a-z0-9+.-]+",d) or ".." in d:
+            raise ValueError("Unexpected pool path")
+        for f in p["files"]:
+            n=f["name"];h=f["sha256"];size=f["size"]
+            if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.+~_-]+",n) or ".." in n or not re.fullmatch("[0-9a-f]{64}",h) or not isinstance(size,int) or size<=0:
+                raise ValueError("Invalid source object")
+            key=d+"/"+n
+            if key in objects and objects[key]!=(h,size): raise ValueError("Conflicting source object")
+            objects[key]=(h,size)
+    total=sum(s for h,s in objects.values())
+    if total>budget: raise ValueError(f"Mirror needs {total} bytes; budget is {budget}")
+    return base,objects,total
+
+def fetch(base,objects,out):
+    for name,(h,size) in sorted(objects.items()):
+        dest=out/name
+        dest.parent.mkdir(parents=True,exist_ok=True)
+        if dest.is_symlink():raise ValueError("Symlink destination")
+        if not dest.resolve().is_relative_to(out.resolve()):raise ValueError("Output path escape")
+        if dest.exists():
+            if not dest.is_file() or dest.stat().st_size!=size or digest(dest)!=h:
+                raise ValueError("Existing source object mismatch: "+name)
+            continue
+        with tempfile.TemporaryDirectory(prefix=".source-",dir=dest.parent) as tmp:
+            part=Path(tmp)/"source"
+            subprocess.run(["curl","--fail","--silent","--show-error","--proto","=https",
+                 "--location","--proto-redir","=https","--max-redirs","5",
+                 "--connect-timeout","30","--max-time","1800","--retry","2",
+                 "--max-filesize",str(size),"--output",str(part),base+name],check=True)
+            if part.stat().st_size!=size or digest(part)!=h:raise ValueError("Source checksum mismatch: "+name)
+            os.link(part,dest)
+    return {"verified_objects":len(objects),"bytes":sum(s for h,s in objects.values())}
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--lock",type=Path,required=True)
+    p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--package",action="append",default=[])
+    p.add_argument("--max-bytes",type=int,required=True)
+    p.add_argument("--apply",action="store_true")
+    a=p.parse_args()
+    lock=json.loads(a.lock.read_text())
+    base,objects,total=plan(lock,set(a.package),a.max_bytes)
+    print(json.dumps({"objects":len(objects),"bytes":total,"apply":a.apply},indent=2))
+    if a.apply:
+        a.output.mkdir(parents=True,exist_ok=True)
+        report=fetch(base,objects,a.output)
+        report.update({"snapshot":lock["snapshot"],"lock_sha256":digest(a.lock),"selected_packages":a.package,
+                       "scope":"explicit subset" if a.package else "resolved ISO DEB manifest sources"})
+        (a.output/"mirror-verification.json").write_text(json.dumps(report,indent=2)+"\n")
+        print(json.dumps(report,indent=2))
+
+if __name__=="__main__":main()
