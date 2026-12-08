@@ -62,3 +62,18 @@ References:
 - https://ubuntu.com/project/docs/contributors/setup/get-the-source-of-a-package/
 - https://snapshot.ubuntu.com/
 - https://wiki.debian.org/sbuild
+
+## Actual installation inventory qualification
+
+The initial source snapshot workflow discovered that Casper stores header-only
+set deltas (not just ordinary package lists or positional unified diffs).
+The retained inventory from run 48102882921, artifact 16184754339, was
+independently reconstructed by applying every added/removed full record to
+its named parent. All 41 manifest layers resolved without duplicate or
+missing-parent delta records. The union contains 1,804 distinct DEB
+package/version records (including architecture suffixes) and 15 distinct
+Snap channel/revision records. All DEB rows match the expected record syntax.
+The production parser now supports this exact format, and keeps Snap revisions
+separately rather than treating them as failed DEB records. The count is not
+a count of unique source packages; archive matching and materialization
+remain separate qualification stages. The corrected CI run is 48107155515.
