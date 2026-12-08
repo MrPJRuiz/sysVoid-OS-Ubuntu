@@ -25,6 +25,13 @@ jobs:
         run: python3 scripts/fetch-upstream.py
       - name: Index authenticated archive metadata and ISO manifests
         run: python3 scripts/index-sources.py
+      - name: Retain exact ISO inventory even if archive resolution fails
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-26.10-iso-inventory
+          path: output/iso-inventory.json
+          if-no-files-found: warn
       - name: Publish source index including any unresolved versions
         uses: actions/upload-artifact@v4
         with:
