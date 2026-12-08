@@ -2,7 +2,7 @@ name: Ubuntu source snapshot qualification
 on:
   push:
     branches: [main]
-    paths: ['scripts/index-sources.py', 'scripts/mirror-sources.py', 'tests/test-source-mirror.py', '.github/workflows/source-snapshot.yml']
+    paths: ['scripts/index-sources.py', 'scripts/mirror-sources.py', 'scripts/build-upstream-sample.sh', 'tests/test-source-mirror.py', '.github/workflows/source-snapshot.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -38,17 +38,31 @@ jobs:
           name: ubuntu-26.10-source-lock
           path: output/source-lock.json
           if-no-files-found: error
-      - name: Materialize and extract a real base-files source package
+      - name: Materialize authentic base-files source package
         run: |
           python3 scripts/mirror-sources.py --lock output/source-lock.json --output output/mirror --package base-files --max-bytes 16777216 --apply
-          mkdir -p output/extracted
-          find output/mirror -name '*.dsc' -type f -print0 | while IFS= read -r -d '' source; do
-            dpkg-source -x "$source" "output/extracted/$(basename "$source" .dsc)"
-          done
-          test -n "$(find output/extracted -name control -type f -print -quit)"
       - name: Retain verified source package sample
         uses: actions/upload-artifact@v4
         with:
           name: ubuntu-base-files-source-sample
           path: output/mirror/
           if-no-files-found: error
+      - name: Build upstream package in isolated Ubuntu 26.10 environment
+        run: |
+          mkdir -p output/build-results
+          docker pull --platform linux/amd64 ubuntu:26.10
+          docker image inspect ubuntu:26.10 > output/build-results/container-image.json
+          docker run --rm --platform linux/amd64 --security-opt no-new-privileges \
+            --mount "type=bind,src=$PWD/output/mirror,dst=/mirror,readonly" \
+            --mount "type=bind,src=$PWD/scripts/build-upstream-sample.sh,dst=/build.sh,readonly" \
+            --mount "type=bind,src=$PWD/output/build-results,dst=/results" \
+            ubuntu:26.10 bash /build.sh
+      - name: Retain package build evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-base-files-rebuild
+          path: output/build-results/
+          if-no-files-found: error
+      - name: Report full mirror storage requirements and fail on unresolved versions
+        run: |
+          python3 scripts/mirror-sources.py --lock output/source-lock.json --output output/full-mirror --max-bytes 107374182400
