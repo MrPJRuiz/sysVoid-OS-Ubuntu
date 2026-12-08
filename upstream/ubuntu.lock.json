@@ -1,0 +1,18 @@
+{
+  "distribution": "Ubuntu",
+  "release": "26.10",
+  "codename": "stonking",
+  "edition": "desktop",
+  "architecture": "amd64",
+  "released": "2026-10-15",
+  "support_until": "2027-07",
+  "base_url": "https://releases.ubuntu.com/26.10/",
+  "iso": "ubuntu-26.10-desktop-amd64.iso",
+  "sha256": "19efc38dde60055b192526bfbba075ac1da23992f1b006ddd41cbd30db0d9b0c",
+  "checksum_manifest": "SHA256SUMS",
+  "signature": "SHA256SUMS.gpg",
+  "signing_key_fingerprint": "843938DF228D22F7B3742BC0D94AA3F0EFE21092",
+  "source_archive": "https://archive.ubuntu.com/ubuntu/",
+  "security_archive": "https://security.ubuntu.com/ubuntu/",
+  "customizations": []
+}
