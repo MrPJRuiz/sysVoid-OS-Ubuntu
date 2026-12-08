@@ -125,6 +125,28 @@ def apply_delta(parent, lines):
     result.extend(parent[cursor:])
     return result
 
+def apply_set_delta(parent,lines):
+    # Casper uses a header-only diff with explicit added/removed records,
+    # not necessarily a positional unified diff. Compare full record text.
+    current=set(parent)
+    if len(current)!=len(parent):raise ValueError("duplicate parent record")
+    removed=set();added=set()
+    for row in lines[2:]:
+        if not row or row[0] not in "+-" or not row[1:].strip():raise ValueError("invalid set delta")
+        bucket=added if row[0]=="+" else removed
+        if row[1:] in bucket:raise ValueError("duplicate delta record")
+        bucket.add(row[1:])
+    if not removed<=current or added&(current-removed):raise ValueError("set delta does not match parent")
+    return sorted((current-removed)|added)
+
+def separate_snaps(lines):
+    deb=[];snaps=set()
+    for line in lines:
+        m=re.fullmatch(r"snap:([a-z0-9][a-z0-9-]*)\s+([A-Za-z0-9/._-]+)\s+([0-9]+)",line)
+        if m:snaps.add(m.groups())
+        else:deb.append(line)
+    return deb,snaps
+
 def reconstruct(manifests):
     """Materialize every installation layer from its named parent."""
     finished={".manifest.full":[]};active=set()
@@ -136,7 +158,7 @@ def reconstruct(manifests):
         if rows and rows[0].startswith("--- "):
             if len(rows)<3 or full_name(rows[1],"+++ ")!=name: raise ValueError("diff target mismatch")
             parent=visit(full_name(rows[0],"--- "))
-            result=apply_delta(parent,rows)
+            result=apply_delta(parent,rows) if rows[2].startswith("@@ ") else apply_set_delta(parent,rows)
         elif not rows:
             # An empty diff represents an unchanged immediate parent layer.
             stem=name.removesuffix(".manifest.full")
@@ -158,7 +180,7 @@ def iso_inventory(iso, work):
         if re.fullmatch(r"/casper/[A-Za-z0-9._-]+\.manifest",path) and not path.endswith((".remove.manifest",".manifest-remove")):
             paths.append(path)
     if not paths: raise ValueError("No ISO-embedded package manifests found")
-    packages=set();inventory=[];unparsed=[];raw={};metadata={}
+    packages=set();inventory=[];unparsed=[];raw={};metadata={};snaps=set()
     for i,path in enumerate(sorted(set(paths))):
         local=work/f"manifest-{i}"
         run("xorriso","-osirrox","on","-indev",str(iso),"-extract",path,str(local))
@@ -166,15 +188,17 @@ def iso_inventory(iso, work):
         raw[name]=local.read_text()
         metadata[name]={"path":path,"sha256":digest(local)}
     for name,lines in reconstruct(raw).items():
-        rows,unknown=parse_manifest("\n".join(lines))
+        deb,layer_snaps=separate_snaps(lines)
+        snaps.update(layer_snaps)
+        rows,unknown=parse_manifest("\n".join(deb))
         path=metadata[name]["path"]
         packages.update(rows)
         unparsed.extend({"path":path,**row} for row in unknown)
-        inventory.append({**metadata[name],"packages":len(rows),"unrecognized":len(unknown),
+        inventory.append({**metadata[name],"packages":len(rows),"unrecognized":len(unknown),"snap_records":len(layer_snaps),
                           "reconstructed_sha256":hashlib.sha256(("\n".join(lines)+"\n").encode()).hexdigest()})
         print(f"{path}: {len(rows)} reconstructed package records; {len(unknown)} unrecognized",flush=True)
     if not packages: raise ValueError("No versioned package records reconstructed")
-    return packages,inventory,unparsed
+    return packages,inventory,unparsed,sorted(snaps)
 
 def indexes(work, binaries):
     binary=defaultdict(set);sources={};conflicts=set();evidence=[]
@@ -236,17 +260,17 @@ def main():
     p.add_argument("--inventory-output",type=Path,default=ROOT/"output"/"iso-inventory.json")
     a=p.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
-        packages,inventory,unparsed=iso_inventory(a.iso,Path(tmp))
+        packages,inventory,unparsed,snaps=iso_inventory(a.iso,Path(tmp))
         a.inventory_output.parent.mkdir(parents=True,exist_ok=True)
         a.inventory_output.write_text(json.dumps({"iso_sha256":LOCK["sha256"],"manifests":inventory,
-            "packages":sorted(packages),"unparsed":unparsed},indent=2)+"\n")
+            "packages":sorted(packages),"unparsed":unparsed,"snaps":snaps},indent=2)+"\n")
         print(f"Inventory: {len(packages)} distinct package/version entries; {len(unparsed)} unrecognized records",flush=True)
         binary,sources,evidence=indexes(Path(tmp),packages)
         resolved,missing,chosen=resolve(packages,binary,sources)
     report={"iso_sha256":LOCK["sha256"],"snapshot":DATE,"archive":BASE,
             "manifest_inventory":inventory,"index_evidence":evidence,"binary_count":len(packages),
             "resolved":resolved,"unresolved":missing,"sources":chosen,
-            "unparsed_manifest_records":unparsed,
+            "unparsed_manifest_records":unparsed,"snap_inventory":snaps,
             "complete_deb_manifest_resolution":not missing and not unparsed,
             "scope":"ISO embedded DEB manifests only; separate snap, firmware and non-DEB audit required"}
     a.output.parent.mkdir(parents=True,exist_ok=True)
