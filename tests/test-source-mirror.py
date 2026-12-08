@@ -46,6 +46,18 @@ class SourceTests(unittest.TestCase):
         raw["minimal.en.manifest.full"]=raw["minimal.en.manifest.full"].replace("-bar 2","-bar 9")
         with self.assertRaises(ValueError):index.reconstruct(raw)
 
+    def test_real_casper_set_delta_and_snap(self):
+        raw={
+            "minimal.manifest.full":"--- /tmp/.manifest.full\tdate\n+++ /tmp/minimal.manifest.full\tdate\n+foo\t1\n+snap:bare\tstable\t5\n",
+            "minimal.en.manifest.full":"--- /tmp/minimal.manifest.full\tdate\n+++ /tmp/minimal.en.manifest.full\tdate\n-foo\t1\n+foo\t2\n"
+        }
+        layers=index.reconstruct(raw)
+        deb,snaps=index.separate_snaps(layers["minimal.en.manifest.full"])
+        self.assertEqual(index.parse_manifest("\n".join(deb)),({("foo","2")},[]))
+        self.assertEqual(snaps,{("bare","stable","5")})
+        raw["minimal.en.manifest.full"]=raw["minimal.en.manifest.full"].replace("-foo\t1","-foo\t9")
+        with self.assertRaises(ValueError):index.reconstruct(raw)
+
     def test_strong_hash_tables(self):
         self.assertEqual(index.checksums("a"*128+" 5 main/source/Sources.xz","sha512"),
                          {"main/source/Sources.xz":("a"*128,5)})
