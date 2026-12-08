@@ -25,6 +25,7 @@ def run(*args, **kw):
 
 def download(url, dest, cap):
     run("curl","--fail","--silent","--show-error","--proto","=https",
+        "--location","--proto-redir","=https","--max-redirs","5",
         "--connect-timeout","30","--max-time","900","--max-filesize",str(cap),
         "--retry","2","--output",str(dest),url)
     if dest.stat().st_size>cap: raise ValueError("download too large")
