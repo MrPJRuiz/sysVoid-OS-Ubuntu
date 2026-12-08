@@ -1,5 +1,7 @@
 import importlib.util
 import json
+import hashlib
+import tempfile
 from pathlib import Path
 import unittest
 
@@ -62,6 +64,30 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(index.checksums("a"*128+" 5 main/source/Sources.xz","sha512"),
                          {"main/source/Sources.xz":("a"*128,5)})
         with self.assertRaises(ValueError):index.checksums("a"*32+" 5 a")
+
+    def test_sha512_source_objects(self):
+        payload=b"source archive"
+        strong=hashlib.sha512(payload).hexdigest()
+        short=hashlib.sha256(payload).hexdigest()
+        line=f"{strong} {len(payload)} foo_1.dsc"
+        record={"Checksums-Sha512":line}
+        objects=index.source_objects(record)
+        self.assertEqual(objects,[{"name":"foo_1.dsc","size":len(payload),"digests":{"sha512":strong}}])
+        record["Checksums-Sha256"]=f"{short} {len(payload)} foo_1.dsc"
+        objects=index.source_objects(record)
+        lock={"archive":index.BASE,"complete_deb_manifest_resolution":True,
+              "sources":[{"package":"foo","version":"1","directory":"pool/main/f/foo","files":objects}]}
+        _,plan,total=mirror.plan(lock,set(),100)
+        self.assertEqual(total,len(payload))
+        hashes,size=next(iter(plan.values()))
+        with tempfile.TemporaryDirectory() as tmp:
+            p=Path(tmp)/"sample";p.write_bytes(payload)
+            self.assertTrue(mirror.verify(p,hashes,size))
+            p.write_bytes(b"x"*len(payload))
+            self.assertFalse(mirror.verify(p,hashes,size))
+        record["Checksums-Sha256"]=f"{short} 99 foo_1.dsc"
+        with self.assertRaises(ValueError):index.source_objects(record)
+        with self.assertRaises(ValueError):index.source_objects({"Checksums-Sha1":"a"*40+" 1 foo"})
 
     def test_mirror_guard(self):
         record={"package":"foo","version":"1","directory":"pool/main/f/foo",
