@@ -33,6 +33,24 @@ class SourceTests(unittest.TestCase):
         self.assertEqual(unknown,[{"line":4,"text":"missing-version","reason":"unrecognized manifest record"}])
         with self.assertRaises(ValueError):list(index.manifest_rows("missing-version"))
 
+    def test_layered_manifests(self):
+        raw={
+            "minimal.manifest.full":"--- /tmp/.manifest.full\tdate\n+++ /tmp/minimal.manifest.full\tdate\n@@ -0,0 +1,2 @@\n+foo 1\n+bar 2\n",
+            "minimal.en.manifest.full":"--- /tmp/minimal.manifest.full\tdate\n+++ /tmp/minimal.en.manifest.full\tdate\n@@ -1,2 +1,3 @@\n foo 1\n-bar 2\n+bar 3\n+baz 4\n",
+            "minimal.en.extra.manifest.full":""
+        }
+        result=index.reconstruct(raw)
+        self.assertEqual(result["minimal.manifest.full"],["foo 1","bar 2"])
+        self.assertEqual(result["minimal.en.manifest.full"],["foo 1","bar 3","baz 4"])
+        self.assertEqual(result["minimal.en.extra.manifest.full"],result["minimal.en.manifest.full"])
+        raw["minimal.en.manifest.full"]=raw["minimal.en.manifest.full"].replace("-bar 2","-bar 9")
+        with self.assertRaises(ValueError):index.reconstruct(raw)
+
+    def test_strong_hash_tables(self):
+        self.assertEqual(index.checksums("a"*128+" 5 main/source/Sources.xz","sha512"),
+                         {"main/source/Sources.xz":("a"*128,5)})
+        with self.assertRaises(ValueError):index.checksums("a"*32+" 5 a")
+
     def test_mirror_guard(self):
         record={"package":"foo","version":"1","directory":"pool/main/f/foo",
                 "files":[{"name":"foo_1.dsc","sha256":"a"*64,"size":10}]}
