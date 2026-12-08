@@ -1,1 +1,37 @@
-# sysVoid-OS-Ubuntu
+# sysVoid OS - Ubuntu
+
+Independent operating system distribution project based on the official
+Ubuntu 26.10 Desktop amd64 release.
+
+**Stage 0: pristine upstream baseline.** No operating system customization
+has been applied. The source lock pins the upstream ISO by SHA-256; the
+fetch script verifies Canonical's signed checksum manifest and the actual
+image bytes before use.
+
+| Property | Baseline |
+|---|---|
+| Upstream | Ubuntu 26.10 (Stonking Stingray) |
+| Architecture | amd64 (x86-64) |
+| Release | October 15, 2026 |
+| Standard support | Until July 2027 |
+| Modifications | None |
+
+## Obtain the original image
+
+On a Linux host with Python 3.11+, curl and GnuPG:
+
+```sh
+python3 scripts/fetch-upstream.py
+```
+
+The downloaded ISO is kept outside version control in downloads/.
+The GitHub workflow verifies the upstream baseline and publishes a small
+verification report, not a multi-gigabyte copy of Ubuntu.
+
+- [Pinned upstream release](upstream/ubuntu.lock.json)
+- [Upstream documentation and licensing notes](docs/UPSTREAM.md)
+- [Original independent sysVoid native OS project](https://github.com/MrPJRuiz/sysVoid-OS)
+
+This is a downstream development repository, not an official Ubuntu flavor
+or a fork of a single upstream source repository. Ubuntu and Canonical are
+trademarks of Canonical Ltd. Upstream package licenses remain applicable.
