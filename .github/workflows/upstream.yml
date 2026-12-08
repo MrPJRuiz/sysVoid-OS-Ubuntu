@@ -1,0 +1,29 @@
+name: Verify upstream Ubuntu baseline
+on:
+  push:
+    branches: [main]
+    paths: ['upstream/**', 'scripts/fetch-upstream.py', '.github/workflows/upstream.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: upstream-baseline
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Authenticate upstream checksum manifest and verify pinned ISO
+        run: python3 scripts/fetch-upstream.py
+      - name: Publish verification evidence only
+        uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-26.10-amd64-baseline-verification
+          path: |
+            upstream/ubuntu.lock.json
+            downloads/SHA256SUMS
+            downloads/SHA256SUMS.gpg
+            downloads/verification.json
+          if-no-files-found: error
