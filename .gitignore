@@ -1,0 +1,8 @@
+/build/
+/downloads/
+/output/
+*.iso
+*.img
+*.qcow2
+__pycache__/
+*.pyc
