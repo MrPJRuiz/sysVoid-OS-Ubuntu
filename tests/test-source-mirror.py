@@ -1,0 +1,41 @@
+import importlib.util
+import json
+from pathlib import Path
+import unittest
+
+ROOT=Path(__file__).resolve().parents[1]
+def load(name):
+    spec=importlib.util.spec_from_file_location(name,ROOT/"scripts"/(name+".py"))
+    m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m);return m
+
+index=load("index-sources")
+mirror=load("mirror-sources")
+
+class SourceTests(unittest.TestCase):
+    def test_exact_versions(self):
+        packages={("libfoo","1.2-1+b1"),("libfoo","1.1-1"),("missing","3")}
+        binary={("libfoo","1.2-1+b1","amd64"):{("foo","1.2-1")},
+                ("libfoo","1.1-1","amd64"):{("foo","1.1-1")}}
+        sources={("foo","1.2-1"):{"package":"foo","version":"1.2-1"},
+                 ("foo","1.1-1"):{"package":"foo","version":"1.1-1"}}
+        resolved,missing,chosen=index.resolve(packages,binary,sources)
+        self.assertEqual(len(resolved),2);self.assertEqual(len(chosen),2)
+        self.assertEqual(missing[0]["binary"],"missing")
+
+    def test_control(self):
+        records=list(index.paragraphs(["Package: foo","Source: bar (1:2-3)","Version: 1:2-3+b1",""]))
+        self.assertEqual(index.source_ref(records[0]),("bar","1:2-3"))
+        self.assertEqual(list(index.manifest_rows("foo:amd64 1:2-3\n")),[("foo:amd64","1:2-3")])
+
+    def test_mirror_guard(self):
+        record={"package":"foo","version":"1","directory":"pool/main/f/foo",
+                "files":[{"name":"foo_1.dsc","sha256":"a"*64,"size":10}]}
+        lock={"archive":index.BASE,"complete_deb_manifest_resolution":False,"sources":[record]}
+        with self.assertRaises(ValueError):mirror.plan(lock,set(),100)
+        self.assertEqual(mirror.plan(lock,{"foo"},100)[2],10)
+        with self.assertRaises(ValueError):mirror.plan(lock,{"foo"},9)
+        with self.assertRaises(ValueError):mirror.plan(lock,{"bar"},100)
+        record["directory"]="pool/main/f/.."
+        with self.assertRaises(ValueError):mirror.plan(lock,{"foo"},100)
+
+if __name__=="__main__":unittest.main()
