@@ -65,15 +65,31 @@ def source_ref(p):
     if not m: raise ValueError("bad Source field: "+source)
     return m[1],m[2] or p["Version"]
 
-def manifest_rows(text):
-    for line in text.splitlines():
-        if not line.strip(): continue
+PACKAGE = re.compile(r"[a-z0-9][a-z0-9+.-]*(?::[a-z0-9-]+)?")
+VERSION = re.compile(r"(?:[0-9]+:)?[0-9][A-Za-z0-9.+~:-]*")
+ARCH = re.compile(r"(?:amd64|i386|all|arm64|armhf|ppc64el|s390x|riscv64)")
+
+def parse_manifest(text):
+    rows=set();unknown=[]
+    for number,line in enumerate(text.splitlines(),1):
         fields=line.split()
-        if len(fields)!=2: raise ValueError("bad package manifest line")
-        package,version=fields
-        if not re.fullmatch(r"[a-z0-9][a-z0-9+.-]*(?::[a-z0-9-]+)?",package):
-            raise ValueError("bad binary package name")
-        yield package,version
+        if not fields: continue
+        # Two-column dpkg-query manifests, and explicit architecture
+        # columns. Any other format must be retained for inspection.
+        if len(fields)==2 and PACKAGE.fullmatch(fields[0]) and VERSION.fullmatch(fields[1]):
+            rows.add(tuple(fields));continue
+        if len(fields)==3 and PACKAGE.fullmatch(fields[0]) and ":" not in fields[0]:
+            if VERSION.fullmatch(fields[1]) and ARCH.fullmatch(fields[2]):
+                rows.add((fields[0]+":"+fields[2],fields[1]));continue
+            if ARCH.fullmatch(fields[1]) and VERSION.fullmatch(fields[2]):
+                rows.add((fields[0]+":"+fields[1],fields[2]));continue
+        unknown.append({"line":number,"text":line,"reason":"unrecognized manifest record"})
+    return rows,unknown
+
+def manifest_rows(text):
+    rows,unknown=parse_manifest(text)
+    if unknown: raise ValueError("unrecognized manifest record: "+repr(unknown[0]))
+    yield from sorted(rows)
 
 def iso_inventory(iso, work):
     if digest(iso)!=LOCK["sha256"]: raise ValueError("ISO is not locked upstream")
@@ -85,14 +101,17 @@ def iso_inventory(iso, work):
         if re.fullmatch(r"/casper/[A-Za-z0-9._-]+\.manifest",path) and not path.endswith((".remove.manifest",".manifest-remove")):
             paths.append(path)
     if not paths: raise ValueError("No ISO-embedded package manifests found")
-    packages=set();inventory=[]
+    packages=set();inventory=[];unparsed=[]
     for i,path in enumerate(sorted(set(paths))):
         local=work/f"manifest-{i}"
         run("xorriso","-osirrox","on","-indev",str(iso),"-extract",path,str(local))
-        rows=set(manifest_rows(local.read_text()))
+        rows,unknown=parse_manifest(local.read_text())
         packages.update(rows)
-        inventory.append({"path":path,"sha256":digest(local),"packages":len(rows)})
-    return packages,inventory
+        unparsed.extend({"path":path,**row} for row in unknown)
+        inventory.append({"path":path,"sha256":digest(local),"packages":len(rows),"unrecognized":len(unknown)})
+        print(f"{path}: {len(rows)} versioned package records; {len(unknown)} unrecognized",flush=True)
+        if unknown: print("First unrecognized record: "+repr(unknown[0]),flush=True)
+    return packages,inventory,unparsed
 
 def indexes(work, binaries):
     binary=defaultdict(set);sources={};conflicts=set();evidence=[]
@@ -149,15 +168,21 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--iso",type=Path,default=ROOT/"downloads"/LOCK["iso"])
     p.add_argument("--output",type=Path,default=ROOT/"output"/"source-lock.json")
+    p.add_argument("--inventory-output",type=Path,default=ROOT/"output"/"iso-inventory.json")
     a=p.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
-        packages,inventory=iso_inventory(a.iso,Path(tmp))
+        packages,inventory,unparsed=iso_inventory(a.iso,Path(tmp))
+        a.inventory_output.parent.mkdir(parents=True,exist_ok=True)
+        a.inventory_output.write_text(json.dumps({"iso_sha256":LOCK["sha256"],"manifests":inventory,
+            "packages":sorted(packages),"unparsed":unparsed},indent=2)+"\n")
+        print(f"Inventory: {len(packages)} distinct package/version entries; {len(unparsed)} unrecognized records",flush=True)
         binary,sources,evidence=indexes(Path(tmp),packages)
         resolved,missing,chosen=resolve(packages,binary,sources)
     report={"iso_sha256":LOCK["sha256"],"snapshot":DATE,"archive":BASE,
             "manifest_inventory":inventory,"index_evidence":evidence,"binary_count":len(packages),
             "resolved":resolved,"unresolved":missing,"sources":chosen,
-            "complete_deb_manifest_resolution":not missing,
+            "unparsed_manifest_records":unparsed,
+            "complete_deb_manifest_resolution":not missing and not unparsed,
             "scope":"ISO embedded DEB manifests only; separate snap, firmware and non-DEB audit required"}
     a.output.parent.mkdir(parents=True,exist_ok=True)
     a.output.write_text(json.dumps(report,indent=2)+"\n")
