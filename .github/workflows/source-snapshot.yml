@@ -1,0 +1,45 @@
+name: Ubuntu source snapshot qualification
+on:
+  push:
+    branches: [main]
+    paths: ['scripts/index-sources.py', 'scripts/mirror-sources.py', 'tests/test-source-mirror.py', '.github/workflows/source-snapshot.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: source-snapshot
+  cancel-in-progress: true
+jobs:
+  index:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install source inventory tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xorriso ubuntu-keyring dpkg-dev
+      - name: Verify pristine ISO
+        run: python3 scripts/fetch-upstream.py
+      - name: Index authenticated archive metadata and ISO manifests
+        run: python3 scripts/index-sources.py
+      - name: Publish source index including any unresolved versions
+        uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-26.10-source-lock
+          path: output/source-lock.json
+          if-no-files-found: error
+      - name: Materialize and extract a real base-files source package
+        run: |
+          python3 scripts/mirror-sources.py --lock output/source-lock.json --output output/mirror --package base-files --max-bytes 16777216 --apply
+          mkdir -p output/extracted
+          find output/mirror -name '*.dsc' -type f -print0 | while IFS= read -r -d '' source; do
+            dpkg-source -x "$source" "output/extracted/$(basename "$source" .dsc)"
+          done
+          test -n "$(find output/extracted -name control -type f -print -quit)"
+      - name: Retain verified source package sample
+        uses: actions/upload-artifact@v4
+        with:
+          name: ubuntu-base-files-source-sample
+          path: output/mirror/
+          if-no-files-found: error
