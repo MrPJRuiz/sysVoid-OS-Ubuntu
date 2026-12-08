@@ -35,3 +35,7 @@ verification report, not a multi-gigabyte copy of Ubuntu.
 This is a downstream development repository, not an official Ubuntu flavor
 or a fork of a single upstream source repository. Ubuntu and Canonical are
 trademarks of Canonical Ltd. Upstream package licenses remain applicable.
+
+## Source engineering
+
+The package-level snapshot tools are implemented; complete source resolution and mirroring still require qualification. See [source mirror and downstream builds](docs/SOURCE-MIRROR.md). No OS customizations have been applied.
