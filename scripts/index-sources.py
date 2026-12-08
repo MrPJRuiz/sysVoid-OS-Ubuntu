@@ -200,6 +200,20 @@ def iso_inventory(iso, work):
     if not packages: raise ValueError("No versioned package records reconstructed")
     return packages,inventory,unparsed,sorted(snaps)
 
+def source_objects(record):
+    fields={k.lower():v for k,v in record.items()}
+    algorithms=[a for a in ("sha512","sha256") if "checksums-"+a in fields]
+    if not algorithms:
+        raise ValueError("No supported strong source checksum: "+record.get("Package","?")+" fields="+str(sorted(record)))
+    tables={a:checksums(fields["checksums-"+a],a) for a in algorithms}
+    strongest=tables[algorithms[0]]
+    if not strongest: raise ValueError("Empty source checksum table")
+    for table in tables.values():
+        if {n:s for n,(_,s) in table.items()}!={n:s for n,(_,s) in strongest.items()}:
+            raise ValueError("Source checksum tables disagree")
+    return [{"name":n,"size":size,"digests":{a:tables[a][n][0] for a in algorithms}}
+            for n,(_,size) in sorted(strongest.items())]
+
 def indexes(work, binaries):
     binary=defaultdict(set);sources={};conflicts=set();evidence=[]
     wanted={(p.split(":")[0],v) for p,v in binaries}
@@ -222,6 +236,7 @@ def indexes(work, binaries):
                 download(BASE+"dists/"+suite+"/"+path,local,size)
                 if local.stat().st_size!=size or digest(local,algorithm)!=h: raise ValueError("index integrity mismatch")
                 evidence.append({"suite":suite,"path":path,"algorithm":algorithm,"digest":h,"size":size})
+                print(f"Authenticated {suite}/{path}",flush=True)
                 with (lzma.open if path.endswith(".xz") else gzip.open)(local,"rt",encoding="utf-8") as stream:
                     for p in paragraphs(stream):
                         if kind.startswith("binary"):
@@ -229,9 +244,8 @@ def indexes(work, binaries):
                                 binary[(p["Package"],p["Version"],p["Architecture"])].add(source_ref(p))
                         else:
                             key=(p["Package"],p["Version"])
-                            files=checksums(p["Checksums-Sha256"])
                             record={"package":key[0],"version":key[1],"directory":p["Directory"],
-                                    "files":[{"name":n,"sha256":x[0],"size":x[1]} for n,x in sorted(files.items())]}
+                                    "files":source_objects(p)}
                             if key in sources and sources[key]!=record: conflicts.add(key)
                             else: sources[key]=record
     for key in conflicts: sources.pop(key,None)
