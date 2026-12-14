@@ -6,3 +6,12 @@ pages:
   try-or-install:
     image: sysvoid.png
     image-dark: sysvoid.png
+  done:
+    image: sysvoid.png
+    image-dark: sysvoid.png
+  refresh:
+    image: sysvoid.png
+    image-dark: sysvoid.png
+  storage-icon:
+    image: mascot.png
+    image-dark: mascot.png

@@ -25,7 +25,7 @@ filename and GRUB menu distinguish this internal development image.
 
 ## sysVoid OS theme
 
-Install dconf-cli and GNU cpio in addition to the tools above. Use a native
+Install dpkg-dev, dconf-cli and GNU cpio in addition to the tools above. Use a native
 Linux checkout so the text files retain LF line endings.
 
 ```bash
@@ -47,7 +47,8 @@ Keep theme/ alongside the builder. The ISO loads a GRUB menu from
 theme/grub.txt and a Plymouth script from an appended initramfs archive.
 The archive uses the script plugin from the verified minimal layer.
 The installed system has a GRUB background preference. The live ISO's
-Plymouth changes are confined to its own initrd. Firmware, signed loaders,
+Plymouth startup uses that initrd. With --installer the live layer also
+selects the sysVoid theme for shutdown. Firmware, signed loaders,
 installer identity, package metadata and distribution identifiers stay
 upstream. Verify both BIOS and UEFI before promoting an image.
 
@@ -109,7 +110,7 @@ python3 scripts/build-image.py ~/baseline/ubuntu-26.10-desktop-amd64.iso \
 ```
 
 The build fetches Canonical's pinned source, enforces its dependency lock,
-and changes the Ubuntu flavor display string in a private source copy.
+and changes the flavor and new system labels in a private source copy.
 Archive the exact UI build with its notices and sources. Separate Flutter
 builds can produce different hashes. Only supply trusted build outputs.
 
@@ -120,3 +121,25 @@ release identity and installed filesystem are unchanged by this hook.
 A failed check leaves the stock UI available. Requalify after a snap
 refresh. Verify the language title and Try or Install choices on an
 offline VM. Product names such as Ubuntu Pro retain their upstream names.
+
+
+## Offline branding installation
+
+The sysVoid profile builds sysvoid-branding from the same checkout and
+stages the package with an executable /curtin/curtin-hooks in the base
+layer. The builder rejects existing curtin paths and verifies the staged
+modes and hashes. The qualification profile does not include this step.
+
+The hook runs on the live system with /target mounted. It first invokes
+Curtin's built-in hooks with the rendered installation configuration and
+target hook discovery disabled to avoid recursion. It then installs the
+local package via curtin in-target, including the initramfs trigger.
+Failures stop installation. Success removes the two staging files from
+the target. No extra repository, network access or first-boot service is
+required. The three custom installation slides are in English for all locales.
+
+For each new base or installer revision test with a blank VM disk offline.
+After booting without the ISO, verify the package and Plymouth selection
+as described in [BRANDING.md](BRANDING.md). Check that /curtin/curtin-hooks
+and /curtin/sysvoid-branding.deb are absent, log in and confirm that
+Continue opens the next eligible GNOME setup page.

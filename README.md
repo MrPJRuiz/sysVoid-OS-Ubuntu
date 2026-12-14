@@ -6,7 +6,7 @@ Ubuntu 26.10 Desktop amd64 release.
 **Foundation 0.1 — installation and recovery testing.** See the
 [VM runbook](docs/FOUNDATION.md) for BIOS, Secure Boot and recovery checks. The
 [branding package](docs/BRANDING.md) provides the installed splash, login
-logo and first-login welcome screen. It is installed separately. The
+logo and first-login welcome screen. The sysVoid ISO installs it offline. The
 [image builder](docs/CUSTOMIZATION.md) accepts additive filesystem profiles.
 Use profiles/sysvoid for the themed live image and profiles/qualification
 for the minimal test marker. Both are for internal testing. The upstream baseline

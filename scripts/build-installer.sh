@@ -34,6 +34,18 @@ assert source.count("ubuntu('Ubuntu'),")==1
 file.write_text(source.replace("ubuntu('Ubuntu'),","ubuntu('sysVoid OS'),"))
 pkg['rootUri']=dest.as_uri()
 cfg.write_text(json.dumps(data))
+# Brand only new target labels. Preserve existing OS names and media diagnostics.
+for page, count in (("confirm/confirm_page", 1), ("install/install_page", 1),
+                    ("done/done_page", 2), ("storage/guided_resize/storage_slider_view", 2),
+                    ("storage/guided_resize/storage_split_view", 2),
+                    ("storage/guided_resize/guided_resize_page", 4)):
+    path = Path("lib/pages", page + ".dart")
+    text = path.read_text()
+    for prefix in ("model.", "widget.", ""):
+        text = text.replace(prefix + "productInfo.toString()", "'sysVoid OS'")
+    if text.count("'sysVoid OS'") != count:
+        raise ValueError("Unexpected installer labels in " + page)
+    path.write_text(text)
 PY
 flutter assemble --output=build/sysvoid -dTargetPlatform=linux-x64 -dBuildMode=release -dTargetFile=lib/main.dart release_bundle_linux-x64_assets
 cp build/sysvoid/lib/libapp.so build/sysvoid/flutter_assets/NOTICES.Z "$out/"

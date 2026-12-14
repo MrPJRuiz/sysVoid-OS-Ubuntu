@@ -35,7 +35,7 @@ class ImageTests(unittest.TestCase):
         provision = image.ROOT / "profiles/sysvoid/usr/share/desktop-provision"
         config = (provision / "whitelabel.yaml").read_text()
         self.assertIn("app-name: sysVoid OS", config)
-        for page in ("locale", "try-or-install"):
+        for page in ("locale", "try-or-install", "refresh", "done"):
             self.assertIn(f"  {page}:\n    image: sysvoid.png\n    image-dark: sysvoid.png", config)
         live = image.profile_files(image.THEME / "live", set())
         hook = live["usr/share/sysvoid-installer/activate.sh"]
@@ -43,6 +43,38 @@ class ImageTests(unittest.TestCase):
         subprocess.run(["bash", "-n", image.ROOT / "scripts/build-installer.sh"], check=True)
         self.assertIn("sha256sum -c", hook.read_text())
         self.assertFalse((image.ROOT / "profiles/sysvoid/usr/share/sysvoid-installer").exists())
+
+    def test_live_slides(self):
+        provision = Path("usr/share/desktop-provision")
+        slides = image.THEME / "live" / provision / "slides"
+        for index in range(1, 4):
+            slide = ET.parse(slides / str(index) / "slide_en_US.html")
+            src = slide.find(".//img").attrib["src"]
+            base = image.ROOT / "profiles/sysvoid"
+            asset = (base / provision / "slides" / str(index) / src).resolve()
+            self.assertTrue(asset.is_relative_to(base) and asset.is_file())
+
+    def test_offline_branding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            files = {}
+            image.stage_branding(files, set(), Path(tmp))
+            self.assertEqual(image.file_mode(image.HOOK), "755")
+            self.assertEqual(image.file_mode(image.PACKAGE), "644")
+            subprocess.run(["sh", "-n", files[image.HOOK]], check=True)
+            package = subprocess.check_output(
+                ["dpkg-deb", "-f", files[image.PACKAGE], "Package"], text=True)
+            self.assertEqual(package.strip(), "sysvoid-branding")
+            # Never invoke curtin or dpkg against the build machine.
+            result = subprocess.run(["/bin/sh", files[image.HOOK]], env={
+                "TARGET_MOUNT_POINT": "/", "PATH": tmp})
+            self.assertNotEqual(result.returncode, 0)
+
+    def test_curtin_collisions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for files, original in (({}, {"curtin S 1 777 0 0 other"}),
+                                    ({image.HOOK: Path(tmp)}, set())):
+                with self.assertRaisesRegex(ValueError, "Existing curtin"):
+                    image.stage_branding(files, original, Path(tmp))
 
     def test_new_directory_cannot_replace_link(self):
         with tempfile.TemporaryDirectory() as tmp:

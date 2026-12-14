@@ -1,7 +1,7 @@
 # Installed sysVoid OS branding
 
 The sysvoid-branding Debian package targets installed sysVoid OS desktops
-based on Ubuntu 26.10. The ISO profile includes the GDM mascot and green OS lettering on the wallpaper. The installed boot splash and introduction still require the package.
+based on Ubuntu 26.10. The ISO profile includes the GDM mascot and green OS lettering on the wallpaper. The themed installer automatically installs the package for the boot splash and introduction.
 
 ## Build and verify
 
@@ -21,7 +21,7 @@ dpkg-deb --info sysvoid-branding_0.1.0-5_all.deb
 Use only trusted artifacts. The sidecar checksum checks transfer integrity.
 There is no public signed APT repository yet.
 
-## Install inside a disposable guest
+## Manual installation on earlier test images
 
 Create a cold backup using [the VM runbook](FOUNDATION.md) first. Copy the
 package to the guest or attach it as read-only media. Run these commands
@@ -80,5 +80,4 @@ Keep any local vendor customizations when merging this setting. Purging
 the package also removes the conffile.
 
 Use the [live installer build](CUSTOMIZATION.md#live-installer) for
-the sysVoid OS installer title. The branding package remains a separate
-post-install step.
+the sysVoid OS installer title. For existing installations use the manual upgrade instructions above.

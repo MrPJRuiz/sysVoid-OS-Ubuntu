@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Rootless additive image builder for the pinned Ubuntu 26.10 desktop ISO."""
 import argparse
+import base64
 import hashlib
 import json
 from pathlib import Path
@@ -105,6 +106,25 @@ def themed_boot(tree, files, work, changes):
     changes["casper/initrd"] = initrd
 
 
+HOOK = "curtin/curtin-hooks"
+PACKAGE = "curtin/sysvoid-branding.deb"
+
+
+def stage_branding(files, original, work):
+    if any(row.startswith(("curtin ", "curtin/")) for row in original) or any(
+            key == "curtin" or key.startswith("curtin/") for key in files):
+        raise ValueError("Existing curtin configuration")
+    output = work / "branding"
+    run("bash", ROOT / "scripts/build-branding.sh", output)
+    package, = output.glob("sysvoid-branding_*_all.deb")
+    files[HOOK] = THEME / "curtin-hooks.sh"
+    files[PACKAGE] = package
+
+
+def file_mode(name):
+    return "755" if name == HOOK else "644"
+
+
 def build(iso, profile, out, work, installer=None):
     if digest(iso) != LOCK["sha256"]:
         raise ValueError("Input differs from pinned ISO")
@@ -129,6 +149,7 @@ def build(iso, profile, out, work, installer=None):
     original = set(records(base, full=True))
     files = profile_files(profile, original)
     if ART in files:
+        stage_branding(files, original, work)
         database = work / "sysvoid.db"
         run("dconf", "compile", database, THEME / "defaults")
         if any(row.startswith("etc/dconf/db/sysvoid ") for row in original) or "etc/dconf/db/sysvoid" in files:
@@ -145,6 +166,16 @@ def build(iso, profile, out, work, installer=None):
         if any(row.startswith(target + " ") for row in rows):
             raise ValueError("Installer payload already present")
         additions[target] = installer
+        # Use the same transparent mascot as GDM for the small storage icon.
+        mascot = files["usr/share/pixmaps/sysvoid-mascot.svg"].read_text()
+        png = work / "mascot.png"
+        png.write_bytes(base64.b64decode(mascot.split("base64,", 1)[1].split('"', 1)[0], validate=True))
+        additions["usr/share/desktop-provision/images/mascot.png"] = png
+        # Live shutdown starts a fresh Plymouth daemon outside the initrd.
+        payload = work / "deb"
+        run("dpkg-deb", "-x", files[PACKAGE], payload)
+        for item in (payload / "usr/share/plymouth/themes/sysvoid").iterdir():
+            additions[item.relative_to(payload).as_posix()] = item
         folder = work / "installer"
         folder.mkdir()
         changes[LIVE] = add_layer(live, rows, additions, folder)
@@ -169,7 +200,7 @@ def add_layer(base, original, files, work):
         for i, (name, path) in enumerate(files.items()):
             data = work / f"payload{i}"
             data.write_bytes(path.read_bytes())
-            print(f"{name} F {root[2]} 644 0 0 cat {shlex.quote(str(data))}", file=definitions)
+            print(f"{name} F {root[2]} {file_mode(name)} 0 0 cat {shlex.quote(str(data))}", file=definitions)
     rebuilt = work / "rebuilt.squashfs"
     run("mksquashfs", empty, rebuilt, "-noappend", "-no-progress", "-exit-on-error",
         "-comp", "xz", "-root-time", root[2], "-root-mode", root[3],
@@ -177,7 +208,7 @@ def add_layer(base, original, files, work):
     check = work / "check"
     run("unsquashfs", "-no-progress", "-pf", check, rebuilt)
     updated = set(records(check, full=True))
-    expected = {f"{name} R {root[2]} 644 0 0 {path.stat().st_size} 0 {digest(path)}"
+    expected = {f"{name} R {root[2]} {file_mode(name)} 0 0 {path.stat().st_size} 0 {digest(path)}"
                 for name, path in files.items()}
     expected.update(directory_rows)
     if updated != original | expected:

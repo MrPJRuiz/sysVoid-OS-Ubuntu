@@ -93,3 +93,18 @@ one BIOS run. Both services started successfully on a networked copy.
 A restored Secure Boot guest reached GNOME from the NAS checkpoint and
 rebooted with no installation medium. Hardware validation, recovery of
 installed physical systems and complete downstream branding remain open.
+
+## Integrated branding checks
+
+Test the live installer offline. Check the new system label on the disk
+review, the three installation slides and the completion page. Before
+booting the disk, disconnect the ISO. Verify the installed splash, login
+mascot, first-login greeting and transition to Location Services. Run the
+package checks in [BRANDING.md](BRANDING.md) and check for a clean shutdown.
+
+In two Secure Boot QEMU tests the live session reached system power-off
+after unmounting the installed target, then reported optical read errors
+on sr0 after virtual DVD ejection. QEMU remained running. Keep this as an
+open live-media issue. Check the console with Escape and preserve the logs.
+Do not interrupt installation or stop a VM while the target is mounted.
+The BIOS live shutdown test completed normally.
