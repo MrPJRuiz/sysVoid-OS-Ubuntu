@@ -3,7 +3,8 @@
 Independent operating system distribution project based on the official
 Ubuntu 26.10 Desktop amd64 release.
 
-**Stage 2 — sysVoid OS desktop theme.** The
+**Foundation 0.1 — installation and recovery testing.** See the
+[VM runbook](docs/FOUNDATION.md) for BIOS, Secure Boot and recovery checks. The
 [image builder](docs/CUSTOMIZATION.md) accepts additive filesystem profiles.
 Use profiles/sysvoid for the themed live image and profiles/qualification
 for the minimal test marker. Both are for internal testing. The upstream baseline

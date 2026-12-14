@@ -184,7 +184,9 @@ def remaster(iso, tree, rebuilt, files, out, work):
         config = grub.read_text().replace("sysVoid development image (Ubuntu 26.10)", "sysVoid OS")
         config = config.replace("Ubuntu (safe graphics)", "sysVoid OS (safe graphics)")
         grub.write_text(config.replace("loadfont unicode", """loadfont unicode
-insmod all_video
+if [ "$grub_platform" = "pc" ]; then
+    insmod all_video
+fi
 insmod gfxterm
 insmod png
 insmod gfxmenu
