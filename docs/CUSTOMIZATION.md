@@ -1,0 +1,60 @@
+# Building a development ISO
+
+Use Ubuntu 26.10 amd64 on native Linux storage. Allow 50 GiB free for the
+image, extracted media, SquashFS exports and read-back. Install Python 3.11+,
+xorriso, squashfs-tools and grub-common. Run as a normal user. Keep the
+original ISO, profiles and output in separate locations.
+
+```bash
+cd ~/sysvoid-ubuntu
+python3 tests/test-image.py
+python3 scripts/build-image.py ~/baseline/ubuntu-26.10-desktop-amd64.iso \
+    profiles/qualification ~/qualification-01
+(cd ~/qualification-01 && sha256sum -c SHA256SUMS)
+```
+
+Each output directory must be new. A successful run writes SHA256SUMS last.
+The qualification profile adds /etc/sysvoid-build to the shared minimal
+layer. It also exercises a development GRUB label and five-second timeout.
+The Ubuntu volume identifier is retained for boot compatibility.
+
+## Adding a profile
+
+Create a new directory under profiles. The relative paths inside it map
+to paths in the shared minimal filesystem. For example, add a settings file
+under etc/xdg or a background under usr/share/backgrounds if the parent
+already exists. Supply that directory as the second argument. Only new
+regular files in existing directories are supported. They are installed
+as root with mode 0644. Links, overwrites and empty profiles are rejected.
+Check for shadowing by later language, standard or live layers. Package
+changes need a separate package build and updated manifests.
+
+The builder verifies the pinned input hash, exports SquashFS pseudo files
+without mounting the image, compares the full base contents and metadata,
+and updates size estimates and media checksums. It replays the upstream
+boot layout, extracts the resulting ISO and checks the media manifest,
+changed files and boot entries. The internal MD5 manifest is for media
+compatibility. Use SHA-256 for the ISO and NAS checkpoint.
+
+## Inventory and release scope
+
+upstream-assets.json lists media paths, hashes and links plus selected
+SquashFS records for firmware, Snap seeds and .snap files. A regular-file
+record ends with the SHA-256 of the payload. Hard links and symlinks
+identify their targets. The 41 layers contain 18 distinct Snap payloads,
+including Firefox revisions 9036 and 9057, pc and pc-kernel. The manifest
+inventory alone lists 15 revisions. The inventory covers 4,557 regular
+firmware file records across layers, counting repeated paths per layer.
+The kernel, initrd, EFI binaries, installer catalog and seed payloads
+are covered as files. Embedded archives are not recursively audited.
+
+Keep images internal pending redistribution review of proprietary firmware,
+Snaps, codecs, branding and other third-party assets. The rebuilt ISO has
+no Canonical signature. Test live boot and installation on disposable disks
+before release. Secure Boot and hardware compatibility require separate tests.
+
+## Saving results
+
+After sha256sum and boot checks, use scripts/checkpoint.py with the output
+directory and a new NAS directory under ISO. Confirm /mnt/h is mounted
+first. Keep logs and VM evidence separately. See [checkpoint instructions](SOURCE-MIRROR.md).

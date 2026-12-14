@@ -3,8 +3,10 @@
 Independent operating system distribution project based on the official
 Ubuntu 26.10 Desktop amd64 release.
 
-**Stage 0: pristine upstream baseline.** No operating system customization
-has been applied. The source lock pins the upstream ISO by SHA-256; the
+**Stage 1 — development image qualification.** The
+[image builder](docs/CUSTOMIZATION.md) accepts additive filesystem profiles.
+The qualification image is for internal testing. The upstream baseline
+remains unchanged. The source lock pins the upstream ISO by SHA-256 and the
 fetch script verifies Canonical's signed checksum manifest and the actual
 image bytes before use.
 
@@ -41,4 +43,4 @@ trademarks of Canonical Ltd. Upstream package licenses remain applicable.
 The signed October 13 snapshot resolves all 1,804 ISO DEB entries to
 1,012 source versions. The upstream base-files sample rebuild passed on
 Ubuntu 26.10 amd64. See [source mirror and downstream builds](docs/SOURCE-MIRROR.md)
-for scope and checkpoint instructions. No OS customizations have been applied.
+for scope and checkpoint instructions.
