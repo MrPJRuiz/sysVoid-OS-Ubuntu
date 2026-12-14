@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+if [ "$1" = remove ]; then
+    dpkg-trigger --no-await update-initramfs
+fi
