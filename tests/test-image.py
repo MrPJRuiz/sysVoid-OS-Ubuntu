@@ -3,6 +3,8 @@ from pathlib import Path
 import hashlib
 import tempfile
 import unittest
+import configparser
+import xml.etree.ElementTree as ET
 
 spec = importlib.util.spec_from_file_location("image", Path(__file__).resolve().parents[1] / "scripts/build-image.py")
 image = importlib.util.module_from_spec(spec)
@@ -10,6 +12,34 @@ spec.loader.exec_module(image)
 
 
 class ImageTests(unittest.TestCase):
+    def test_sysvoid_profile(self):
+        profile = image.ROOT / "profiles/sysvoid"
+        defaults = configparser.ConfigParser()
+        defaults.read(image.THEME / "defaults/00-sysvoid")
+        background = defaults["org/gnome/desktop/background"]
+        path = ET.parse(profile / "usr/share/gnome-background-properties/sysvoid.xml").findtext("wallpaper/filename")
+        self.assertEqual(background["picture-uri"], f"'file://{path}'")
+        self.assertEqual(background["picture-uri-dark"], background["picture-uri"])
+        for asset in (profile / image.ART, profile / path.lstrip("/")):
+            self.assertEqual(asset.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual(defaults["org/gnome/shell/extensions/dash-to-dock"]["dock-position"], "'BOTTOM'")
+        icons = profile / "usr/share/icons" / defaults["org/gnome/desktop/interface"]["icon-theme"].strip("'")
+        self.assertTrue((icons / "index.theme").is_file())
+        for icon in icons.rglob("*.svg"):
+            self.assertEqual(ET.parse(icon).getroot().tag, "{http://www.w3.org/2000/svg}svg")
+        for name in ("fill.png", "track.png", "sysvoid.script", "sysvoid.plymouth", "grub.txt"):
+            self.assertTrue((image.THEME / name).is_file())
+
+    def test_new_directory_cannot_replace_link(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            profile = Path(tmp)
+            (profile / "etc/new").mkdir(parents=True)
+            (profile / "etc/new/file").write_text("new")
+            original = {"etc D 1 755 0 0"}
+            self.assertIn("etc/new/file", image.profile_files(profile, original))
+            with self.assertRaises(ValueError):
+                image.profile_files(profile, original | {"etc/new S 1 777 0 0 other"})
+
     def test_record_integrity(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "sample"

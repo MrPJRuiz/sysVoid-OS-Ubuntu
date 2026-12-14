@@ -1,2 +1,5 @@
 *.sh text eol=lf
 *.py text eol=lf
+profiles/sysvoid/** text=auto eol=lf
+theme/** text=auto eol=lf
+*.png binary

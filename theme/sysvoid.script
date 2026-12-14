@@ -1,0 +1,37 @@
+Window.SetBackgroundTopColor(0,0,0);
+Window.SetBackgroundBottomColor(0,0,0);
+w = Window.GetWidth();
+h = Window.GetHeight();
+logo = Image("sysvoid.png");
+scale = Math.Min(w / logo.GetWidth(), h / logo.GetHeight());
+image = logo.Scale(logo.GetWidth() * scale, logo.GetHeight() * scale);
+brand = Sprite(image);
+brand.SetX((w - image.GetWidth()) / 2);
+brand.SetY((h - image.GetHeight()) / 2);
+track = Image("track.png");
+fill = Image("fill.png");
+back = Sprite(track.Scale(w * 0.28, 6));
+back.SetPosition(w * 0.36, h * 0.70, 2);
+bar = Sprite();
+bar.SetPosition(w * 0.36, h * 0.70, 3);
+fun progress(time, fraction) {
+    bar.SetImage(fill.Scale(1 + fraction * (Window.GetWidth() * 0.28 - 1), 6));
+}
+Plymouth.SetBootProgressFunction(progress);
+message = Sprite();
+fun show(text) {
+    label = Image.Text(text, 0.96, 0.94, 1);
+    global.message.SetImage(label);
+    global.message.SetPosition((Window.GetWidth() - label.GetWidth()) / 2, Window.GetHeight() * 0.82, 5);
+}
+fun password(prompt, bullets) {
+    stars = "";
+    for (i = 0; i < bullets; i++) stars += "*";
+    show(prompt + " " + stars);
+}
+fun question(prompt, answer) { show(prompt + " " + answer); }
+fun normal() { show(""); }
+Plymouth.SetDisplayPasswordFunction(password);
+Plymouth.SetDisplayQuestionFunction(question);
+Plymouth.SetDisplayNormalFunction(normal);
+Plymouth.SetMessageFunction(show);

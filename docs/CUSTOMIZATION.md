@@ -23,14 +23,42 @@ prefix. The first token also affects the live account name and Subiquity
 uses the second token to select its installer refresh channel. The ISO
 filename and GRUB menu distinguish this internal development image.
 
+## sysVoid OS theme
+
+Install dconf-cli and GNU cpio in addition to the tools above. Use a native
+Linux checkout so the text files retain LF line endings.
+
+```bash
+python3 scripts/build-image.py ~/baseline/ubuntu-26.10-desktop-amd64.iso \
+    profiles/sysvoid ~/sysvoid-themed-01
+(cd ~/sysvoid-themed-01 && sha256sum -c SHA256SUMS)
+```
+
+The sysVoid profile supplies a wallpaper, a GNOME wallpaper catalog entry,
+an icon theme inheriting Yaru-purple and GTK 4 styling for new accounts.
+The builder compiles theme/defaults into a system dconf database. User
+preferences take priority. New accounts receive the CSS from /etc/skel.
+To disable the CSS for a user, move their ~/.config/gtk-4.0/gtk.css
+aside and restart the affected applications. The CSS targets dark mode.
+Snap applications and software using other toolkits can render differently.
+
+The sysvoid.png file under usr/share/grub activates the themed build.
+Keep theme/ alongside the builder. The ISO loads a GRUB menu from
+theme/grub.txt and a Plymouth script from an appended initramfs archive.
+The archive uses the script plugin from the verified minimal layer.
+The installed system has a GRUB background preference. The live ISO's
+Plymouth changes are confined to its own initrd. Firmware, signed loaders,
+installer identity, package metadata and distribution identifiers stay
+upstream. Verify both BIOS and UEFI before promoting an image.
+
 ## Adding a profile
 
 Create a new directory under profiles. The relative paths inside it map
 to paths in the shared minimal filesystem. For example, add a settings file
-under etc/xdg or a background under usr/share/backgrounds if the parent
-already exists. Supply that directory as the second argument. Only new
-regular files in existing directories are supported. They are installed
-as root with mode 0644. Links, overwrites and empty profiles are rejected.
+under etc/xdg or a background under usr/share/backgrounds. Supply the
+profile directory as the second argument. New regular files are installed
+as root with mode 0644. New parent directories use mode 0755. Empty
+directories are omitted. Links, overwrites and empty profiles are rejected.
 Check for shadowing by later language, standard or live layers. Package
 changes need a separate package build and updated manifests.
 

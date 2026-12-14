@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=sysVoid OS
+Description=sysVoid OS
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/bgrt
+ScriptFile=/usr/share/plymouth/themes/bgrt/sysvoid.script

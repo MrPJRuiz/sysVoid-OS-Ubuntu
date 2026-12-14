@@ -12,6 +12,8 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = json.loads((ROOT / "upstream/ubuntu.lock.json").read_text())
 BASE = "casper/minimal.squashfs"
+THEME = ROOT / "theme"
+ART = "usr/share/grub/sysvoid.png"
 MARK = b"#\n# START OF DATA - DO NOT MODIFY\n#\n"
 
 
@@ -63,7 +65,7 @@ def profile_files(profile, original):
         name = item.relative_to(profile).as_posix()
         if item.is_symlink() or not re.fullmatch(r"[A-Za-z0-9_./+-]+", name):
             raise ValueError(f"Unsupported profile path {name}")
-        if item.is_dir() and name in directories:
+        if item.is_dir() and (name in directories or name not in occupied):
             continue
         if not item.is_file() or name in occupied:
             raise ValueError(f"Expected a new file under an existing directory: {name}")
@@ -71,6 +73,35 @@ def profile_files(profile, original):
     if not files:
         raise ValueError("Empty profile")
     return files
+
+
+def themed_boot(tree, files, work, changes):
+    """Append a live-only newc archive, preserving the original early microcode."""
+    changes["boot/grub/sysvoid.png"] = files[ART]
+    changes["boot/grub/sysvoid.txt"] = THEME / "grub.txt"
+    module = "usr/lib/x86_64-linux-gnu/plymouth/script.so"
+    folder = "usr/share/plymouth/themes/bgrt/"
+    payload = {
+        module: subprocess.check_output(["unsquashfs", "-cat", tree / BASE, module]),
+        folder + "bgrt.plymouth": (THEME / "sysvoid.plymouth").read_bytes(),
+        folder + "sysvoid.script": (THEME / "sysvoid.script").read_bytes(),
+        folder + "sysvoid.png": files[ART].read_bytes(),
+        folder + "track.png": (THEME / "track.png").read_bytes(),
+        folder + "fill.png": (THEME / "fill.png").read_bytes(),
+    }
+    stage = work / "splash"
+    for name, content in payload.items():
+        target = stage / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
+        target.chmod(0o644)
+    archive = subprocess.check_output(
+        ["cpio", "-o", "-H", "newc", "--owner=0:0", "--reproducible"],
+        cwd=stage, input=("\n".join(payload) + "\n").encode())
+    initrd = work / "initrd"
+    data = (tree / "casper/initrd").read_bytes()
+    initrd.write_bytes(data + bytes(-len(data) % 4) + archive)
+    changes["casper/initrd"] = initrd
 
 
 def build(iso, profile, out, work):
@@ -96,11 +127,23 @@ def build(iso, profile, out, work):
     base = work / "minimal"
     original = set(records(base, full=True))
     files = profile_files(profile, original)
+    if ART in files:
+        database = work / "sysvoid.db"
+        run("dconf", "compile", database, THEME / "defaults")
+        if any(row.startswith("etc/dconf/db/sysvoid ") for row in original) or "etc/dconf/db/sysvoid" in files:
+            raise ValueError("dconf database already exists")
+        files["etc/dconf/db/sysvoid"] = database
     root = next(line.split() for line in original if line.startswith("/ D "))
     empty = work / "empty"
     empty.mkdir()
     additions = work / "additions"
+    dirs = {row.split(" ", 1)[0] for row in original if " D " in row}
+    new_dirs = {p.as_posix() for name in files for p in Path(name).parents
+                if str(p) != "." and p.as_posix() not in dirs}
+    directory_rows = {f"{name} D {root[2]} 755 0 0" for name in new_dirs}
     with additions.open("w") as definitions:
+        for row in sorted(directory_rows):
+            print(row, file=definitions)
         for i, (name, path) in enumerate(files.items()):
             data = work / f"payload{i}"
             data.write_bytes(path.read_bytes())
@@ -114,6 +157,7 @@ def build(iso, profile, out, work):
     updated = set(records(check, full=True))
     expected = {f"{name} R {root[2]} 644 0 0 {path.stat().st_size} 0 {digest(path)}"
                 for name, path in files.items()}
+    expected.update(directory_rows)
     if updated != original | expected:
         raise ValueError(f"Unexpected filesystem differences: {list(updated ^ (original | expected))[:3]}")
     remaster(iso, tree, rebuilt, files, out, work)
@@ -135,6 +179,19 @@ def remaster(iso, tree, rebuilt, files, out, work):
     grub.write_text((tree / "boot/grub/grub.cfg").read_text().replace(
         "Try or Install Ubuntu", "sysVoid development image (Ubuntu 26.10)").replace(
         "set timeout=30", "set timeout=5"))
+    if ART in files:
+        themed_boot(tree, files, work, changes)
+        config = grub.read_text().replace("sysVoid development image (Ubuntu 26.10)", "sysVoid OS")
+        config = config.replace("Ubuntu (safe graphics)", "sysVoid OS (safe graphics)")
+        grub.write_text(config.replace("loadfont unicode", """loadfont unicode
+insmod all_video
+insmod gfxterm
+insmod png
+insmod gfxmenu
+set gfxmode=1920x1080,1280x720,auto
+terminal_output gfxterm
+set theme=($root)/boot/grub/sysvoid.txt
+export theme"""))
     run("grub-script-check", grub)
     changes["boot/grub/grub.cfg"] = grub
     sums = work / "md5sum.txt"
@@ -144,6 +201,9 @@ def remaster(iso, tree, rebuilt, files, out, work):
             if name in changes:
                 checksum = digest(changes[name], "md5")
             print(f"{checksum}  ./{name}", file=output)
+        for name, data in changes.items():
+            if not (tree / name).exists():
+                print(f"{digest(data, 'md5')}  ./{name}", file=output)
     changes[sums.name] = sums
     image = out / "sysvoid-26.10-dev-amd64.iso"
     args = []

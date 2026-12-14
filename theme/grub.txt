@@ -1,0 +1,25 @@
+title-text: ""
+desktop-image: "sysvoid.png"
+desktop-color: "#000000"
++ boot_menu {
+    left = 25%
+    top = 60%
+    width = 50%
+    height = 30%
+    item_color = "#e0ddeb"
+    selected_item_color = "#b9ff31"
+    item_height = 26
+    item_spacing = 3
+    item_padding = 2
+}
++ progress_bar {
+    id = "__timeout__"
+    left = 36%
+    width = 28%
+    top = 91%
+    height = 6
+    fg_color = "#b9ff31"
+    bg_color = "#48255c"
+    border_color = "#000000"
+    show_text = false
+}

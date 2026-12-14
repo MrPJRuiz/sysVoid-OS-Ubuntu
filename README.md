@@ -3,9 +3,10 @@
 Independent operating system distribution project based on the official
 Ubuntu 26.10 Desktop amd64 release.
 
-**Stage 1 — development image qualification.** The
+**Stage 2 — sysVoid OS desktop theme.** The
 [image builder](docs/CUSTOMIZATION.md) accepts additive filesystem profiles.
-The qualification image is for internal testing. The upstream baseline
+Use profiles/sysvoid for the themed live image and profiles/qualification
+for the minimal test marker. Both are for internal testing. The upstream baseline
 remains unchanged. The source lock pins the upstream ISO by SHA-256 and the
 fetch script verifies Canonical's signed checksum manifest and the actual
 image bytes before use.
