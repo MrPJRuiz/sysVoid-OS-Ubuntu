@@ -1,0 +1,18 @@
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="sysVoid test" Language="1033" Version="1.0.0"
+           Manufacturer="sysVoid" UpgradeCode="D37BDECE-9253-4475-BDBA-A90BF4D6CD12">
+    <Package InstallerVersion="200" Compressed="yes" InstallScope="perUser"/>
+    <Media Id="1" Cabinet="probe.cab" EmbedCab="yes"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="INSTALLDIR" Name="sysVoidProbe">
+          <Component Id="Marker" Guid="F1D23EE9-500E-4899-83DF-FDB18810B663">
+            <File Id="MarkerFile" Source="marker.txt"/>
+            <RegistryValue Root="HKCU" Key="Software\sysVoidProbe" Name="Installed" Type="string" Value="yes" KeyPath="yes"/>
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Main" Level="1"><ComponentRef Id="Marker"/></Feature>
+  </Product>
+</Wix>

@@ -9,5 +9,10 @@ test -f "$target/curtin/sysvoid-branding.deb"
 # original rendered config and explicitly disable target hook discovery.
 curtin --config "${CONFIG:?Missing curtin config}" --set curthooks/mode=builtin curthooks
 curtin in-target --target="$target" -- dpkg --install /curtin/sysvoid-branding.deb
+if [ -d "$target/curtin/windows" ]; then
+    curtin in-target --target="$target" -- dpkg --install --recursive /curtin/windows
+    rm -- "$target/curtin/windows/"*.deb
+    rmdir "$target/curtin/windows"
+fi
 rm -- "$target/curtin/sysvoid-branding.deb" "$target/curtin/curtin-hooks"
 rmdir --ignore-fail-on-non-empty "$target/curtin"

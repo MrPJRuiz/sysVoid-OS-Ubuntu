@@ -125,7 +125,21 @@ def file_mode(name):
     return "755" if name == HOOK else "644"
 
 
-def build(iso, profile, out, work, installer=None):
+def stage_windows(files, runtime, work):
+    locked = json.loads((ROOT / "upstream/windows-runtime.json").read_text())
+    by_hash = {digest(path): path for path in runtime.glob("*.deb")}
+    for name, metadata in locked.items():
+        path = by_hash.get(metadata["sha256"])
+        if path is None:
+            raise ValueError(f"Missing or mismatched runtime package: {name}")
+        files[f"curtin/windows/{name}.deb"] = path
+    output = work / "windows"
+    run("bash", ROOT / "scripts/build-windows.sh", output)
+    launcher, = output.glob("sysvoid-windows_*_amd64.deb")
+    files["curtin/windows/sysvoid-windows.deb"] = launcher
+
+
+def build(iso, profile, out, work, installer=None, windows=None):
     if digest(iso) != LOCK["sha256"]:
         raise ValueError("Input differs from pinned ISO")
     tree = work / "tree"
@@ -148,8 +162,12 @@ def build(iso, profile, out, work, installer=None):
     base = work / "minimal"
     original = set(records(base, full=True))
     files = profile_files(profile, original)
+    if windows and ART not in files:
+        raise ValueError("Windows support requires the sysVoid profile")
     if ART in files:
         stage_branding(files, original, work)
+        if windows:
+            stage_windows(files, windows, work)
         database = work / "sysvoid.db"
         run("dconf", "compile", database, THEME / "defaults")
         if any(row.startswith("etc/dconf/db/sysvoid ") for row in original) or "etc/dconf/db/sysvoid" in files:
@@ -292,7 +310,8 @@ if __name__ == "__main__":
     parser.add_argument("profile", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--installer", type=Path, help="sysVoid Flutter libapp.so for bootstrap 705")
+    parser.add_argument("--windows", type=Path, help="directory of locked Wine runtime packages")
     args = parser.parse_args()
     args.output.mkdir()
     with tempfile.TemporaryDirectory(dir=args.output.resolve().parent, prefix="sysvoid-") as tmp:
-        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer)
+        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer, args.windows)

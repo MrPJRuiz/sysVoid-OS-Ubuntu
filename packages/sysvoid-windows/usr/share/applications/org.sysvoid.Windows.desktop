@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=sysVoid Windows Apps
+Comment=Open a trusted Windows program or installer with Wine
+Icon=application-x-ms-dos-executable
+Exec=/usr/bin/sysvoid-windows open %f
+TryExec=/usr/bin/sysvoid-windows
+Terminal=false
+Categories=Utility;
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/x-msi;application/x-msdos-program;application/vnd.microsoft.portable-executable;

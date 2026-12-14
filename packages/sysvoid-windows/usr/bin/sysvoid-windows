@@ -1,0 +1,127 @@
+#!/usr/bin/python3 -I
+"""Launch trusted Windows software in named per-user Wine prefixes."""
+import argparse
+import fcntl
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+
+BIN = Path("/opt/wine-stable/bin")
+ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,47}")
+WARNING = ("Only open software you trust. Programs can access your files and network. "
+           "Separate Windows profiles are not security sandboxes.")
+
+
+def location(name):
+    if not ID.fullmatch(name):
+        raise ValueError("Use 1–48 lowercase letters, digits, hyphens or underscores. Start with a letter or digit.")
+    return Path.home() / ".local/share/sysvoid/windows" / name
+
+
+def prepare(name):
+    base = location(name)
+    base.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if base.is_symlink() or base.stat().st_uid != os.getuid():
+        raise ValueError("Invalid profile directory")
+    prefix = base / "prefix"
+    home = base / "home"
+    for path in (home, prefix):
+        if path.is_symlink():
+            raise ValueError("Invalid profile link")
+        path.mkdir(mode=0o700, exist_ok=True)
+    env = dict(os.environ)
+    for key in ("WINESERVER", "WINELOADER", "WINEDLLPATH"):
+        env.pop(key, None)
+    env.update(HOME=str(home), WINEPREFIX=str(prefix), WINEARCH="win64",
+               WINEDLLOVERRIDES="winemenubuilder.exe=d",
+               XDG_CONFIG_HOME=str(home / ".config"), XDG_DATA_HOME=str(home / ".local/share"),
+               XDG_CACHE_HOME=str(home / ".cache"))
+    with (base / "init.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        marker = base / "ready"
+        if not marker.exists():
+            # Do not prompt for Mono or Gecko downloads during offline setup.
+            # Applications still get Wine's usual runtime selection.
+            offline = dict(env, WINEDLLOVERRIDES=env["WINEDLLOVERRIDES"] + ";mscoree,mshtml=")
+            subprocess.run([BIN / "wine", "wineboot.exe", "-i"], env=offline, cwd=home, check=True)
+            subprocess.run([BIN / "wineserver", "-w"], env=env, check=True)
+            required = ("drive_c/windows/system32", "drive_c/Program Files",
+                        "drive_c/users", "system.reg", "user.reg", "userdef.reg")
+            if not all((prefix / entry).exists() for entry in required):
+                raise ValueError("Wine did not finish creating the Windows profile")
+            marker.touch()
+    return env
+
+
+def program(path):
+    path = Path(path).resolve(strict=True)
+    if not path.is_file() or path.suffix.lower() not in (".exe", ".msi"):
+        raise ValueError("Choose a local .exe or .msi file")
+    return path
+
+
+def command(path, args):
+    launcher = [BIN / "wine"]
+    if path.suffix.lower() == ".msi":
+        launcher.extend(["msiexec.exe", "/i"])
+    return [*launcher, str(path), *args]
+
+
+def dialog(*args):
+    result = subprocess.run(["/usr/bin/zenity", "--title=sysVoid Windows Apps", *args],
+                            stdout=subprocess.PIPE, text=True)
+    if result.returncode == 1:
+        raise SystemExit(0)
+    result.check_returncode()
+    return result.stdout.rstrip("\n")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, epilog=WARNING)
+    sub = parser.add_subparsers(dest="action", required=True)
+    sub.add_parser("list")
+    sub.add_parser("init").add_argument("profile")
+    run = sub.add_parser("run")
+    run.add_argument("profile")
+    run.add_argument("file")
+    run.add_argument("args", nargs=argparse.REMAINDER)
+    sub.add_parser("open").add_argument("file", nargs="?")
+    opts = parser.parse_args()
+    if os.geteuid() == 0:
+        parser.error("Run as a normal desktop user")
+    os.umask(0o077)
+    try:
+        if opts.action == "list":
+            root = location("default").parent
+            if root.exists():
+                for item in sorted(root.iterdir()):
+                    if ID.fullmatch(item.name) and not item.is_symlink() and (item / "ready").is_file():
+                        print(item.name)
+            return 0
+        if opts.action == "init":
+            prepare(opts.profile)
+            print(location(opts.profile) / "prefix/drive_c")
+            return 0
+        path = program(opts.file or dialog("--file-selection"))
+        if opts.action == "open":
+            suggested = re.sub("[^a-z0-9]+", "-", path.stem.lower()).strip("-")[:48] or "app"
+            opts.profile = dialog("--entry", "--no-markup", "--ok-label=Run",
+                                  "--entry-text=" + suggested,
+                                  "--text=" + f"{path}\n\n{WARNING}\n\nWindows profile (reuse the same name for this app):")
+            opts.args = []
+        result = subprocess.run(command(path, opts.args), env=prepare(opts.profile), cwd=path.parent)
+        if result.returncode and opts.action == "open":
+            raise ValueError(f"{path.name} exited with code {result.returncode}")
+        return result.returncode
+    except (ValueError, OSError, subprocess.CalledProcessError) as error:
+        if opts.action == "open":
+            dialog("--error", "--no-markup", "--text=" + str(error))
+        else:
+            print(error, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -14,6 +14,9 @@ remains unchanged. The source lock pins the upstream ISO by SHA-256 and the
 fetch script verifies Canonical's signed checksum manifest and the actual
 image bytes before use.
 
+The optional [Windows Apps build](docs/WINDOWS.md) adds offline Wine 11
+installation and a per-user EXE and MSI launcher. Only run trusted programs.
+
 | Property | Baseline |
 |---|---|
 | Upstream | Ubuntu 26.10 (Stonking Stingray) |

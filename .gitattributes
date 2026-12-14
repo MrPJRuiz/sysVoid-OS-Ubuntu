@@ -5,3 +5,5 @@ theme/** text=auto eol=lf
 *.png binary
 packages/sysvoid-branding/** text eol=lf
 profiles/sysvoid/usr/share/pixmaps/sysvoid-mascot.svg binary
+packages/sysvoid-windows/** text eol=lf
+tests/windows/** text eol=lf

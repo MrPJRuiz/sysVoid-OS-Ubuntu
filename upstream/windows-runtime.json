@@ -1,0 +1,112 @@
+{
+  "libasound2-plugins": {
+    "version": "1.2.12-2build1",
+    "architecture": "amd64",
+    "sha256": "93a23ae295da019a859076c74b91d0c050a523068dc144b9cbb33d9649fc25b5"
+  },
+  "libavcodec62": {
+    "version": "7:8.1.2-2ubuntu2",
+    "architecture": "amd64",
+    "sha256": "3f6db222dd8d9c26bf1d6ca140161bf630f4b3de43d9e3aee81c8e73085a8ccd"
+  },
+  "libavutil60": {
+    "version": "7:8.1.2-2ubuntu2",
+    "architecture": "amd64",
+    "sha256": "9d1e9ef96492a562e62cdb78fb9ca73e00a0a99f0a60f9ef9e9f8a90e7948e39"
+  },
+  "libcodec2-1.2": {
+    "version": "1.2.0-5",
+    "architecture": "amd64",
+    "sha256": "c27c1ff2d96c9021b56d8828142c57cf637743f5ba7a78297666099f0cacba74"
+  },
+  "libdav1d7": {
+    "version": "1.5.4-1",
+    "architecture": "amd64",
+    "sha256": "1d44c5608677e344caa6f70937f8db9447b85557080a5239faaa8517c71dcc05"
+  },
+  "libgsm1": {
+    "version": "1.0.24-1",
+    "architecture": "amd64",
+    "sha256": "6e75903f4dc330bf0922f11071b4813bff353c658ec869a0bef21d8259f694a1"
+  },
+  "libjack-jackd2-0": {
+    "version": "1.9.22~dfsg-6",
+    "architecture": "amd64",
+    "sha256": "22c3e5010f7dadfa0f361db607947a3798cec245cb250f1a670ad674d8952826"
+  },
+  "librav1e0.8": {
+    "version": "0.8.1-11",
+    "architecture": "amd64",
+    "sha256": "03ab41d3860bbfe19b1d289122b64d4ed0e5b27b8137e21e335ef8846557a996"
+  },
+  "libshine3": {
+    "version": "3.1.1-4",
+    "architecture": "amd64",
+    "sha256": "780dc4d35df190048e98ea9c1a2b07c9216d1281c0a3e5f7b88ae22e71e3f966"
+  },
+  "libsoxr0": {
+    "version": "0.1.3-4.1",
+    "architecture": "amd64",
+    "sha256": "fea29b07ff35638b714c1607cf0969e238dceda43e1b44cee9bcefacfb5c988a"
+  },
+  "libsvtav1enc4": {
+    "version": "4.1.0+dfsg-1",
+    "architecture": "amd64",
+    "sha256": "7569205bde755a7e726a830e9aa96f2e3349777c560e41e5d05289c15cf0ffbe"
+  },
+  "libswresample6": {
+    "version": "7:8.1.2-2ubuntu2",
+    "architecture": "amd64",
+    "sha256": "83fbe111b3e6d4e1414ad9818d3aa29a282e9413bc02d54fd774fa7436aae0dd"
+  },
+  "libva-x11-2": {
+    "version": "2.24.1-2",
+    "architecture": "amd64",
+    "sha256": "6d860c87d3b673eab622895a4ef96a5293da7964d557ed00920a22b993b2cfee"
+  },
+  "libvdpau1": {
+    "version": "1.5-4",
+    "architecture": "amd64",
+    "sha256": "17eb769efb57cd6281b7cdb55587fd7e45e53816d4b1b89bbf9f78781ec46f15"
+  },
+  "libvpl2": {
+    "version": "1:2.16.0-1",
+    "architecture": "amd64",
+    "sha256": "9eeeb743928a908c51b28752596dc1ebc7c12ec83fe8672f2df6e5329065e070"
+  },
+  "libx264-165": {
+    "version": "2:0.165.3223+git20250910.0480cb0-1",
+    "architecture": "amd64",
+    "sha256": "19650c69561ea3426f35f69c5399c503963904a31a78f19bd9a9b0351cce50be"
+  },
+  "libx265-216": {
+    "version": "4.2-3",
+    "architecture": "amd64",
+    "sha256": "d3afe29796650bf76e48735a9c5477b01e54d3c28d18471d3ffe8ea405c875b9"
+  },
+  "libxvidcore4": {
+    "version": "2:1.3.7-3",
+    "architecture": "amd64",
+    "sha256": "8d16af6b2ad24eb312f471f7dbea7098947b25359a4c8f3f4a3e2e1065b96074"
+  },
+  "libzvbi-common": {
+    "version": "0.2.45-1",
+    "architecture": "all",
+    "sha256": "4b10f0d2d5f5fc901ab648eb5ef86e90747f4074a23cf4c57259474c370dbd06"
+  },
+  "libzvbi0t64": {
+    "version": "0.2.45-1",
+    "architecture": "amd64",
+    "sha256": "2a64776863a482f64f37a1c565eecd8b0cf0dabfaa82334a1413618cb2a7df44"
+  },
+  "ocl-icd-libopencl1": {
+    "version": "2.3.4-1",
+    "architecture": "amd64",
+    "sha256": "35e68bb0edf3e1a45c9461b2b311b60438fbf36b135c66f6da09a14dba7f5cf5"
+  },
+  "wine-stable": {
+    "version": "11.0.0.0~stonking-1",
+    "architecture": "amd64",
+    "sha256": "a5d6dcd5695bf62adb3685e1193fb1e7ab3d743b8304134ee0e0aa21b7c0868d"
+  }
+}
