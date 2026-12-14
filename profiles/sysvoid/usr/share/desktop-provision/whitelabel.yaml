@@ -1,4 +1,8 @@
+app-name: sysVoid OS
 pages:
   locale:
+    image: sysvoid.png
+    image-dark: sysvoid.png
+  try-or-install:
     image: sysvoid.png
     image-dark: sysvoid.png

@@ -1,6 +1,7 @@
 import importlib.util
 from pathlib import Path
 import hashlib
+import subprocess
 import tempfile
 import unittest
 import configparser
@@ -29,6 +30,19 @@ class ImageTests(unittest.TestCase):
             self.assertEqual(ET.parse(icon).getroot().tag, "{http://www.w3.org/2000/svg}svg")
         for name in ("fill.png", "track.png", "sysvoid.script", "sysvoid.plymouth", "grub.txt"):
             self.assertTrue((image.THEME / name).is_file())
+
+    def test_installer_branding(self):
+        provision = image.ROOT / "profiles/sysvoid/usr/share/desktop-provision"
+        config = (provision / "whitelabel.yaml").read_text()
+        self.assertIn("app-name: sysVoid OS", config)
+        for page in ("locale", "try-or-install"):
+            self.assertIn(f"  {page}:\n    image: sysvoid.png\n    image-dark: sysvoid.png", config)
+        live = image.profile_files(image.THEME / "live", set())
+        hook = live["usr/share/sysvoid-installer/activate.sh"]
+        subprocess.run(["sh", "-n", hook], check=True)
+        subprocess.run(["bash", "-n", image.ROOT / "scripts/build-installer.sh"], check=True)
+        self.assertIn("sha256sum -c", hook.read_text())
+        self.assertFalse((image.ROOT / "profiles/sysvoid/usr/share/sysvoid-installer").exists())
 
     def test_new_directory_cannot_replace_link(self):
         with tempfile.TemporaryDirectory() as tmp:

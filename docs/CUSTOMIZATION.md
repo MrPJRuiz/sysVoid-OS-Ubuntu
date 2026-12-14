@@ -91,3 +91,32 @@ before release. Secure Boot and hardware compatibility require separate tests.
 After sha256sum and boot checks, use scripts/checkpoint.py with the output
 directory and a new NAS directory under ISO. Confirm /mnt/h is mounted
 first. Keep logs and VM evidence separately. See [checkpoint instructions](SOURCE-MIRROR.md).
+
+## Live installer
+
+For the branded installer use this build instead of the theme-only example.
+Use a native amd64 Linux tree, Git, tar and the Flutter 3.44.1 stable SDK
+pinned by bootstrap 26.10.0.1. The Dart snapshot format must match the
+engine in snap revision 705. The Linux SDK archive SHA-256 is
+`287937458126a53284ed112c8c7dbc647bea2d09ab65d46e2d5cf94e901aac69`.
+
+```bash
+bash scripts/build-installer.sh ~/installer-01
+(cd ~/installer-01 && sha256sum -c SHA256SUMS)
+python3 scripts/build-image.py ~/baseline/ubuntu-26.10-desktop-amd64.iso \
+    profiles/sysvoid ~/sysvoid-installer-01 --installer ~/installer-01/libapp.so
+(cd ~/sysvoid-installer-01 && sha256sum -c SHA256SUMS)
+```
+
+The build fetches Canonical's pinned source, enforces its dependency lock,
+and changes the Ubuntu flavor display string in a private source copy.
+Archive the exact UI build with its notices and sources. Separate Flutter
+builds can produce different hashes. Only supply trusted build outputs.
+
+The live layer adds the UI and a post-seeding hook. The hook checks the
+active snap revision and original UI hash before mounting the rebuilt UI
+read-only over the live Flutter library. The snap file, installer backend,
+release identity and installed filesystem are unchanged by this hook.
+A failed check leaves the stock UI available. Requalify after a snap
+refresh. Verify the language title and Try or Install choices on an
+offline VM. Product names such as Ubuntu Pro retain their upstream names.

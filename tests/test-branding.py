@@ -55,6 +55,10 @@ class BrandingTests(unittest.TestCase):
                 ("plymouth/themes/sysvoid/sysvoid.png", profile / "usr/share/grub/sysvoid.png"),
             ):
                 self.assertEqual((extracted / "usr/share" / target).read_bytes(), source.read_bytes())
+            vendor = "/etc/gnome-initial-setup/vendor.conf"
+            self.assertIn(vendor, (extracted / "DEBIAN/conffiles").read_text().splitlines())
+            self.assertEqual((extracted / vendor[1:]).read_text().splitlines(),
+                             ["[pages]", "new_user_only=welcome;"])
             self.assertFalse((extracted / "etc/os-release").exists())
             self.assertFalse((extracted / "usr/lib/os-release").exists())
 

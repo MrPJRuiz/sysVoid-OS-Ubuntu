@@ -12,6 +12,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = json.loads((ROOT / "upstream/ubuntu.lock.json").read_text())
 BASE = "casper/minimal.squashfs"
+LIVE = "casper/minimal.standard.live.squashfs"
 THEME = ROOT / "theme"
 ART = "usr/share/grub/sysvoid.png"
 MARK = b"#\n# START OF DATA - DO NOT MODIFY\n#\n"
@@ -104,7 +105,7 @@ def themed_boot(tree, files, work, changes):
     changes["casper/initrd"] = initrd
 
 
-def build(iso, profile, out, work):
+def build(iso, profile, out, work, installer=None):
     if digest(iso) != LOCK["sha256"]:
         raise ValueError("Input differs from pinned ISO")
     tree = work / "tree"
@@ -121,7 +122,7 @@ def build(iso, profile, out, work):
         pseudo = work / layer.stem
         run("unsquashfs", "-no-progress", "-pf", pseudo, layer)
         assets["layers"][layer.name] = list(records(pseudo))
-        if layer.name != "minimal.squashfs":
+        if layer.name != "minimal.squashfs" and not (installer and layer.name == Path(LIVE).name):
             pseudo.unlink()
     (out / "upstream-assets.json").write_text(json.dumps(assets, indent=2) + "\n")
     base = work / "minimal"
@@ -133,6 +134,27 @@ def build(iso, profile, out, work):
         if any(row.startswith("etc/dconf/db/sysvoid ") for row in original) or "etc/dconf/db/sysvoid" in files:
             raise ValueError("dconf database already exists")
         files["etc/dconf/db/sysvoid"] = database
+    changes = {BASE: add_layer(base, original, files, work)}
+    if installer:
+        live = work / Path(LIVE).stem
+        rows = set(records(live, full=True))
+        if not any("ubuntu-desktop-bootstrap_705.snap R " in row for row in rows):
+            raise ValueError("Expected bootstrap revision 705")
+        additions = profile_files(THEME / "live", rows)
+        target = "usr/share/sysvoid-installer/libapp.so"
+        if any(row.startswith(target + " ") for row in rows):
+            raise ValueError("Installer payload already present")
+        additions[target] = installer
+        folder = work / "installer"
+        folder.mkdir()
+        changes[LIVE] = add_layer(live, rows, additions, folder)
+        key = "casper/minimal.standard.live.size"
+        changes[key] = folder / "size"
+        changes[key].write_text(str(int((tree / key).read_text()) + layer_size(additions)) + "\n")
+    remaster(iso, tree, changes, files, out, work)
+
+
+def add_layer(base, original, files, work):
     root = next(line.split() for line in original if line.startswith("/ D "))
     empty = work / "empty"
     empty.mkdir()
@@ -148,7 +170,7 @@ def build(iso, profile, out, work):
             data = work / f"payload{i}"
             data.write_bytes(path.read_bytes())
             print(f"{name} F {root[2]} 644 0 0 cat {shlex.quote(str(data))}", file=definitions)
-    rebuilt = work / "minimal.squashfs"
+    rebuilt = work / "rebuilt.squashfs"
     run("mksquashfs", empty, rebuilt, "-noappend", "-no-progress", "-exit-on-error",
         "-comp", "xz", "-root-time", root[2], "-root-mode", root[3],
         "-root-uid", root[4], "-root-gid", root[5], "-pf", base, "-pf", additions)
@@ -160,12 +182,15 @@ def build(iso, profile, out, work):
     expected.update(directory_rows)
     if updated != original | expected:
         raise ValueError(f"Unexpected filesystem differences: {list(updated ^ (original | expected))[:3]}")
-    remaster(iso, tree, rebuilt, files, out, work)
+    return rebuilt
 
 
-def remaster(iso, tree, rebuilt, files, out, work):
-    extra = sum(((p.stat().st_size + 4095) // 4096 + 1) * 4096 for p in files.values())
-    changes = {BASE: rebuilt}
+def layer_size(files):
+    return sum(((p.stat().st_size + 4095) // 4096 + 1) * 4096 for p in files.values())
+
+
+def remaster(iso, tree, changes, files, out, work):
+    extra = layer_size(files)
     # Sibling .size files describe individual layer deltas.
     size = "casper/minimal.size"
     changes[size] = work / "minimal.size"
@@ -235,7 +260,8 @@ if __name__ == "__main__":
     parser.add_argument("iso", type=Path)
     parser.add_argument("profile", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--installer", type=Path, help="sysVoid Flutter libapp.so for bootstrap 705")
     args = parser.parse_args()
     args.output.mkdir()
     with tempfile.TemporaryDirectory(dir=args.output.resolve().parent, prefix="sysvoid-") as tmp:
-        build(args.iso.resolve(), args.profile, args.output, Path(tmp))
+        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer)

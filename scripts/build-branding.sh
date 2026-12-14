@@ -29,7 +29,7 @@ for script in preinst postinst prerm postrm; do
 done
 (
     cd "$stage"
-    find usr -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums
+    find usr etc -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums
 )
 dpkg-deb --root-owner-group --build "$stage" "$work/"
 deb="$(find "$work" -maxdepth 1 -name '*.deb' -print -quit)"
