@@ -25,6 +25,14 @@ if [[ ! -s /etc/ssl/certs/ca-certificates.crt ]]; then
   bootstrap=(-o Acquire::https::CAInfo=/run/runner-ca.crt)
 fi
 apt-get "${bootstrap[@]}" update --error-on=any
+# The rolling container tag can have newer essential libraries than the
+# snapshot. Align installed packages inside this disposable container.
+cat >/etc/apt/preferences.d/sysvoid-snapshot <<'EOF'
+Package: *
+Pin: origin snapshot.ubuntu.com
+Pin-Priority: 1001
+EOF
+apt-get "${bootstrap[@]}" -y --allow-downgrades --no-remove dist-upgrade
 apt-get "${bootstrap[@]}" install -y --no-install-recommends build-essential dpkg-dev fakeroot ca-certificates
 useradd -m -s /bin/bash builder
 install -d -o builder -g builder /work
