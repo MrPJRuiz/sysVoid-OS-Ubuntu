@@ -18,8 +18,14 @@ Components: main restricted universe multiverse
 Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 Check-Valid-Until: no
 EOF
-apt-get update
-apt-get install -y --no-install-recommends build-essential dpkg-dev fakeroot ca-certificates
+# Minimal images may lack a CA store before ca-certificates is installed.
+bootstrap=()
+if [[ ! -s /etc/ssl/certs/ca-certificates.crt ]]; then
+  test -s /run/runner-ca.crt
+  bootstrap=(-o Acquire::https::CAInfo=/run/runner-ca.crt)
+fi
+apt-get "${bootstrap[@]}" update --error-on=any
+apt-get "${bootstrap[@]}" install -y --no-install-recommends build-essential dpkg-dev fakeroot ca-certificates
 useradd -m -s /bin/bash builder
 install -d -o builder -g builder /work
 mapfile -d '' dsclist < <(find /mirror/pool -name '*.dsc' -type f -print0)

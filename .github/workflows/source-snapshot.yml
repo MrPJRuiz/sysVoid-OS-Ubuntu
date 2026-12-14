@@ -53,6 +53,7 @@ jobs:
           docker pull --platform linux/amd64 ubuntu:26.10
           docker image inspect ubuntu:26.10 > output/build-results/container-image.json
           docker run --rm --platform linux/amd64 --security-opt no-new-privileges \
+            --mount "type=bind,src=/etc/ssl/certs/ca-certificates.crt,dst=/run/runner-ca.crt,readonly" \
             --mount "type=bind,src=$PWD/output/mirror,dst=/mirror,readonly" \
             --mount "type=bind,src=$PWD/scripts/build-upstream-sample.sh,dst=/build.sh,readonly" \
             --mount "type=bind,src=$PWD/output/build-results,dst=/results" \
