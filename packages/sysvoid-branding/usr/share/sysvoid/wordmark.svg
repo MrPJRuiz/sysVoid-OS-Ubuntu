@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="380" height="80" viewBox="0 0 380 80">
   <g transform="translate(19 0) skewX(-12)" fill="#faf7ff">
-    <text x="180" y="58" font-family="Ubuntu Sans, sans-serif" font-weight="900" font-size="62" letter-spacing="-2" text-anchor="middle">sys<tspan fill="#ba6deb">Void</tspan> OS</text>
+    <text x="180" y="58" font-family="Ubuntu Sans, sans-serif" font-weight="900" font-size="62" letter-spacing="-2" text-anchor="middle">sys<tspan fill="#ba6deb">Void</tspan> <tspan fill="#b9ff31">OS</tspan></text>
   </g>
 </svg>

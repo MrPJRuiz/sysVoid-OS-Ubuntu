@@ -44,6 +44,17 @@ class BrandingTests(unittest.TestCase):
             self.assertEqual((extracted / wallpaper).read_bytes(), (profile / wallpaper).read_bytes())
             src = extracted / "usr/share/sysvoid/welcome.py"
             compile(src.read_bytes(), str(src), "exec")
+            self.assertNotIn("Ubuntu", src.read_text())
+            self.assertNotIn("/usr/share/backgrounds", src.read_text())
+            provision = profile / "usr/share/desktop-provision"
+            config = (provision / "whitelabel.yaml").read_text()
+            for key in ("image", "image-dark"):
+                self.assertIn(f"{key}: sysvoid.png", config)
+            for target, source in (
+                ("sysvoid/setup.png", provision / "images/sysvoid.png"),
+                ("plymouth/themes/sysvoid/sysvoid.png", profile / "usr/share/grub/sysvoid.png"),
+            ):
+                self.assertEqual((extracted / "usr/share" / target).read_bytes(), source.read_bytes())
             self.assertFalse((extracted / "etc/os-release").exists())
             self.assertFalse((extracted / "usr/lib/os-release").exists())
 

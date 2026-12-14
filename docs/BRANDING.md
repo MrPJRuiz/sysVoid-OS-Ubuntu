@@ -12,10 +12,10 @@ SOURCE_DATE_EPOCH to a fixed release timestamp unless explicitly supplied.
 ```bash
 cd ~/sysvoid-ubuntu
 python3 tests/test-branding.py
-bash scripts/build-branding.sh ~/sysvoid-pkg-03
-cd ~/sysvoid-pkg-03
-sha256sum -c sysvoid-branding_0.1.0-3_all.deb.sha256
-dpkg-deb --info sysvoid-branding_0.1.0-3_all.deb
+bash scripts/build-branding.sh ~/sysvoid-pkg-04
+cd ~/sysvoid-pkg-04
+sha256sum -c sysvoid-branding_0.1.0-4_all.deb.sha256
+dpkg-deb --info sysvoid-branding_0.1.0-4_all.deb
 ```
 
 Use only trusted artifacts. The sidecar checksum checks transfer integrity.
@@ -28,7 +28,7 @@ package to the guest or attach it as read-only media. Run these commands
 in the guest from the directory containing the package.
 
 ```bash
-sudo apt install ./sysvoid-branding_0.1.0-3_all.deb
+sudo apt install ./sysvoid-branding_0.1.0-4_all.deb
 sudo dpkg --verify sysvoid-branding
 readlink -f /etc/alternatives/default.plymouth
 sudo lsinitrd | grep sysvoid
@@ -59,3 +59,12 @@ enabled and displayed the branded Plymouth, GDM and GNOME introduction.
 The Ubuntu wizard opened on Continue. The VM disk was unencrypted.
 Encrypted unlock prompts, physical systems and subsequent kernel updates
 still require qualification.
+
+## Setup artwork in 0.1.0-4
+
+The image profile supplies the language page logo through desktop-provision
+whitelabel settings for both color schemes. The stock installer controls
+its title through the Ubuntu flavor list. The signed snap is unchanged.
+The package uses the same horizontal logo on a separate gradient panel
+before GNOME initial setup. GRUB on the ISO and both Plymouth themes
+share the stacked artwork from the profile.

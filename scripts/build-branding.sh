@@ -19,6 +19,7 @@ cp theme/{sysvoid.script,fill.png,track.png} profiles/sysvoid/usr/share/grub/sys
 mkdir -p "$stage/usr/share/backgrounds"
 cp profiles/sysvoid/usr/share/backgrounds/sysvoid.png "$stage/usr/share/backgrounds/"
 cp profiles/sysvoid/usr/share/pixmaps/sysvoid-mascot.svg "$stage/usr/share/sysvoid/mascot.svg"
+cp profiles/sysvoid/usr/share/desktop-provision/images/sysvoid.png "$stage/usr/share/sysvoid/setup.png"
 sed 's|/themes/bgrt|/themes/sysvoid|g' theme/sysvoid.plymouth > "$theme/sysvoid.plymouth"
 find "$stage" -type d -exec chmod 0755 {} +
 find "$stage" -type f -exec chmod 0644 {} +
