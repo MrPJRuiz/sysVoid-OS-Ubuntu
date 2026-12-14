@@ -1,7 +1,7 @@
 name: Image profile tests
 on:
   push:
-    paths: ['scripts/fetch-windows-runtime.py', 'scripts/build-windows.sh', 'packages/sysvoid-windows/**', 'upstream/windows-runtime.json', 'tests/test-windows.py', 'tests/windows/**', 'scripts/build-image.py', 'scripts/build-installer.sh', 'scripts/foundation-vm.py', 'scripts/checkpoint.py', 'scripts/build-branding.sh', 'tests/test-image.py', 'tests/test-foundation.py', 'tests/test-branding.py', 'packages/sysvoid-branding/**', 'profiles/**', 'theme/**', '.github/workflows/image-tests.yml']
+    paths: ['packages/sysvoid-games/**', 'tests/games/**', 'tests/test-games.py', 'scripts/build-games.py', 'upstream/games.json', 'scripts/fetch-windows-runtime.py', 'scripts/build-windows.sh', 'packages/sysvoid-windows/**', 'upstream/windows-runtime.json', 'tests/test-windows.py', 'tests/windows/**', 'scripts/build-image.py', 'scripts/build-installer.sh', 'scripts/foundation-vm.py', 'scripts/checkpoint.py', 'scripts/build-branding.sh', 'tests/test-image.py', 'tests/test-foundation.py', 'tests/test-branding.py', 'packages/sysvoid-branding/**', 'profiles/**', 'theme/**', '.github/workflows/image-tests.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,3 +18,4 @@ jobs:
       - run: python3 tests/test-foundation.py
       - run: python3 tests/test-branding.py
       - run: python3 tests/test-windows.py
+      - run: python3 tests/test-games.py

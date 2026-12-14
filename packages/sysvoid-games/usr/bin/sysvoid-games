@@ -1,0 +1,99 @@
+#!/usr/bin/python3 -I
+"""Launch trusted Windows games in Wine with a dedicated renderer profile."""
+import argparse
+import fcntl
+import os
+from pathlib import Path
+import re
+import runpy
+import subprocess
+import sys
+
+LIB = Path("/usr/lib/sysvoid-games")
+DLLS = ("d3d8", "d3d9", "d3d10core", "d3d11", "dxgi", "d3d12", "d3d12core")
+
+
+def configure(prefix, library=LIB):
+    """Link only packaged DLLs in a dedicated game prefix. Keep original Wine files."""
+    windows = prefix / "drive_c/windows"
+    changes = []
+    for arch, folder in (("x64", "system32"), ("x32", "syswow64")):
+        dest = windows / folder
+        if not dest.is_dir() or dest.resolve() != dest:
+            raise ValueError(f"Invalid Windows system directory: {dest}")
+        for stem in DLLS:
+            dll = stem + ".dll"
+            target = dest / dll
+            source = library / arch / dll
+            backup = target.with_suffix(".dll.sysvoid-original")
+            if not source.is_file():
+                raise ValueError(f"Missing game runtime: {source}")
+            if target.is_symlink() and target.readlink() == source:
+                continue
+            if target.is_symlink() or target.exists():
+                with target.open("rb") as stream:
+                    builtin = stream.read(80)[64:] == b"Wine builtin DLL"
+                if not builtin or backup.exists() or backup.is_symlink():
+                    raise ValueError(f"Keeping existing {target}. Choose a new game profile.")
+            changes.append((source, target, backup))
+    for source, target, backup in changes:
+        if target.exists():
+            target.rename(backup)
+        target.symlink_to(source)
+
+
+def profile_id(renderer, name):
+    if not re.fullmatch("[a-z0-9][a-z0-9_-]{0,35}", name):
+        raise ValueError("Use 1–36 lowercase letters, digits, hyphens or underscores. Start with a letter or digit.")
+    return f"game-{renderer}-{name}"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--renderer", choices=("vulkan", "wine"), default="vulkan")
+    parser.add_argument("--hud", action="store_true", help="show DXVK device and frame rate")
+    parser.add_argument("--profile", help="trusted CLI launch without a confirmation dialog")
+    parser.add_argument("file", nargs="?")
+    parser.add_argument("args", nargs=argparse.REMAINDER)
+    opt = parser.parse_args()
+    if os.geteuid() == 0:
+        parser.error("Run as a regular desktop user")
+    os.umask(0o077)
+    app = runpy.run_path("/usr/bin/sysvoid-windows")
+    dialog = app["dialog"]
+    gui = opt.profile is None
+    if not gui and not opt.file:
+        parser.error("Provide a game or installer path")
+    try:
+        path = app["program"](opt.file or dialog("--file-selection"))
+        name = opt.profile
+        if gui:
+            suggested = re.sub("[^a-z0-9]+", "-", path.stem.lower()).strip("-")[:36] or "game"
+            name = dialog("--entry", "--no-markup", "--ok-label=Play", "--entry-text=" + suggested,
+                          "--text=" + f"sysVoid Games · {opt.renderer}\n{path}\n\n{app['WARNING']}\n\nGame profile (reuse the installer profile to play):")
+        profile = profile_id(opt.renderer, name)
+        env = app["prepare"](profile)
+        base = app["location"](profile)
+        if opt.renderer == "vulkan":
+            with (base / "init.lock").open("a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                configure(base / "prefix")
+            env["WINEDLLOVERRIDES"] += ";" + ",".join(DLLS) + "=n"
+            env["DXVK_LOG_PATH"] = str(base)
+            env["VKD3D_LOG_FILE"] = str(base / "vkd3d.log")
+            if opt.hud:
+                env["DXVK_HUD"] = "devinfo,fps"
+        result = subprocess.run(app["command"](path, opt.args), cwd=path.parent, env=env)
+        if result.returncode and gui:
+            raise ValueError(f"{path.name} exited with code {result.returncode}. Check logs in {base}.")
+        return result.returncode
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        if gui:
+            dialog("--error", "--no-markup", "--text=" + str(error))
+        else:
+            print(error, file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

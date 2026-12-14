@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=sysVoid Games
+Comment=Launch a trusted Windows game using Vulkan
+Exec=/usr/bin/sysvoid-games %f
+Icon=applications-games
+Terminal=false
+Categories=Game;
+MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;

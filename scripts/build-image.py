@@ -139,7 +139,7 @@ def stage_windows(files, runtime, work):
     files["curtin/windows/sysvoid-windows.deb"] = launcher
 
 
-def build(iso, profile, out, work, installer=None, windows=None):
+def build(iso, profile, out, work, installer=None, windows=None, games=None):
     if digest(iso) != LOCK["sha256"]:
         raise ValueError("Input differs from pinned ISO")
     tree = work / "tree"
@@ -162,12 +162,19 @@ def build(iso, profile, out, work, installer=None, windows=None):
     base = work / "minimal"
     original = set(records(base, full=True))
     files = profile_files(profile, original)
+    if games and not windows:
+        raise ValueError("Games require the Windows runtime")
     if windows and ART not in files:
         raise ValueError("Windows support requires the sysVoid profile")
     if ART in files:
         stage_branding(files, original, work)
         if windows:
             stage_windows(files, windows, work)
+            if games:
+                output = work / "games"
+                run("python3", ROOT / "scripts/build-games.py", games, output)
+                package, = output.glob("sysvoid-games_*_amd64.deb")
+                files["curtin/windows/sysvoid-games.deb"] = package
         database = work / "sysvoid.db"
         run("dconf", "compile", database, THEME / "defaults")
         if any(row.startswith("etc/dconf/db/sysvoid ") for row in original) or "etc/dconf/db/sysvoid" in files:
@@ -311,7 +318,8 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--installer", type=Path, help="sysVoid Flutter libapp.so for bootstrap 705")
     parser.add_argument("--windows", type=Path, help="directory of locked Wine runtime packages")
+    parser.add_argument("--games", type=Path, help="verified game runtime cache (requires --windows)")
     args = parser.parse_args()
     args.output.mkdir()
     with tempfile.TemporaryDirectory(dir=args.output.resolve().parent, prefix="sysvoid-") as tmp:
-        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer, args.windows)
+        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer, args.windows, args.games)

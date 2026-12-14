@@ -7,3 +7,5 @@ packages/sysvoid-branding/** text eol=lf
 profiles/sysvoid/usr/share/pixmaps/sysvoid-mascot.svg binary
 packages/sysvoid-windows/** text eol=lf
 tests/windows/** text eol=lf
+packages/sysvoid-games/** text eol=lf
+tests/games/** text eol=lf
