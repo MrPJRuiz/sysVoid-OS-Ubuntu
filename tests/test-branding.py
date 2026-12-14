@@ -23,7 +23,7 @@ class BrandingTests(unittest.TestCase):
             extracted = tmp / "pkg"
             subprocess.run(["dpkg-deb", "-R", results[0], extracted], check=True)
             subprocess.run(["md5sum", "--quiet", "-c", "DEBIAN/md5sums"], cwd=extracted, check=True)
-            for hook in ("postinst", "prerm", "postrm"):
+            for hook in ("preinst", "postinst", "prerm", "postrm"):
                 path = extracted / "DEBIAN" / hook
                 self.assertTrue(path.stat().st_mode & 0o111)
                 subprocess.run(["sh", "-n", path], check=True)
@@ -31,6 +31,17 @@ class BrandingTests(unittest.TestCase):
                 if line.startswith(("ImageDir=", "ScriptFile=")):
                     self.assertTrue((extracted / line.split("=")[1].lstrip("/")).exists())
             ET.parse(extracted / "usr/share/sysvoid/wordmark.svg")
+            profile = ROOT / "profiles/sysvoid"
+            mascot = profile / "usr/share/pixmaps/sysvoid-mascot.svg"
+            for base, filename in ((profile, "94-sysvoid"), (extracted, "95-sysvoid")):
+                config = (base / "usr/share/gdm/dconf" / filename).read_text()
+                asset = base / config.split("logo='/")[1].split("'")[0]
+                self.assertEqual(asset.read_bytes(), mascot.read_bytes())
+                svg = ET.parse(asset).getroot()
+                for dimension in ("width", "height"):
+                    self.assertTrue(64 <= int(svg.get(dimension)) <= 128)
+            wallpaper = "usr/share/backgrounds/sysvoid.png"
+            self.assertEqual((extracted / wallpaper).read_bytes(), (profile / wallpaper).read_bytes())
             src = extracted / "usr/share/sysvoid/welcome.py"
             compile(src.read_bytes(), str(src), "exec")
             self.assertFalse((extracted / "etc/os-release").exists())

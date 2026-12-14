@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+# Preserve the wallpaper shipped outside dpkg by the installation profile.
+case "$1" in
+    install|upgrade)
+        dpkg-divert --package sysvoid-branding --add --rename /usr/share/backgrounds/sysvoid.png
+        ;;
+esac

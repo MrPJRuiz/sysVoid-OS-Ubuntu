@@ -1,5 +1,10 @@
 #!/bin/sh
 set -eu
+case "$1" in
+    remove|abort-install)
+        dpkg-divert --package sysvoid-branding --remove --rename /usr/share/backgrounds/sysvoid.png
+        ;;
+esac
 if [ "$1" = remove ]; then
     dpkg-trigger --no-await update-initramfs
 fi

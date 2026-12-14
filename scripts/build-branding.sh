@@ -16,10 +16,13 @@ cp -R packages/sysvoid-branding "$stage"
 theme="$stage/usr/share/plymouth/themes/sysvoid"
 mkdir -p "$theme"
 cp theme/{sysvoid.script,fill.png,track.png} profiles/sysvoid/usr/share/grub/sysvoid.png "$theme/"
+mkdir -p "$stage/usr/share/backgrounds"
+cp profiles/sysvoid/usr/share/backgrounds/sysvoid.png "$stage/usr/share/backgrounds/"
+cp profiles/sysvoid/usr/share/pixmaps/sysvoid-mascot.svg "$stage/usr/share/sysvoid/mascot.svg"
 sed 's|/themes/bgrt|/themes/sysvoid|g' theme/sysvoid.plymouth > "$theme/sysvoid.plymouth"
 find "$stage" -type d -exec chmod 0755 {} +
 find "$stage" -type f -exec chmod 0644 {} +
-for script in postinst prerm postrm; do
+for script in preinst postinst prerm postrm; do
     sh -n "$stage/DEBIAN/$script"
     chmod 0755 "$stage/DEBIAN/$script"
 done

@@ -1,9 +1,7 @@
 # Installed sysVoid OS branding
 
 The sysvoid-branding Debian package targets installed sysVoid OS desktops
-based on Ubuntu 26.10. Version 0.1.0-2 was tested on a disposable Secure
-Boot VM restored from the Foundation checkpoint. The existing ISO still
-ships its own live splash. This package is a separate post-install step.
+based on Ubuntu 26.10. The ISO profile includes the GDM mascot and green OS lettering on the wallpaper. The installed boot splash and introduction still require the package.
 
 ## Build and verify
 
@@ -14,10 +12,10 @@ SOURCE_DATE_EPOCH to a fixed release timestamp unless explicitly supplied.
 ```bash
 cd ~/sysvoid-ubuntu
 python3 tests/test-branding.py
-bash scripts/build-branding.sh ~/sysvoid-pkg-02
-cd ~/sysvoid-pkg-02
-sha256sum -c sysvoid-branding_0.1.0-2_all.deb.sha256
-dpkg-deb --info sysvoid-branding_0.1.0-2_all.deb
+bash scripts/build-branding.sh ~/sysvoid-pkg-03
+cd ~/sysvoid-pkg-03
+sha256sum -c sysvoid-branding_0.1.0-3_all.deb.sha256
+dpkg-deb --info sysvoid-branding_0.1.0-3_all.deb
 ```
 
 Use only trusted artifacts. The sidecar checksum checks transfer integrity.
@@ -30,7 +28,7 @@ package to the guest or attach it as read-only media. Run these commands
 in the guest from the directory containing the package.
 
 ```bash
-sudo apt install ./sysvoid-branding_0.1.0-2_all.deb
+sudo apt install ./sysvoid-branding_0.1.0-3_all.deb
 sudo dpkg --verify sysvoid-branding
 readlink -f /etc/alternatives/default.plymouth
 sudo lsinitrd | grep sysvoid
@@ -38,12 +36,12 @@ sudo lsinitrd | grep sysvoid
 
 Wait for the initramfs update to finish before rebooting. A manual
 Plymouth alternative selection takes priority over the package default.
-On a new login, GDM should display the sysVoid OS wordmark. A first-time
+On a new login, GDM should display the 112 px sysVoid mascot. A first-time
 GNOME account gets an introduction before Ubuntu's existing setup wizard.
 Continue or close the window to proceed. The upstream first-login condition
 controls when this runs. Existing accounts that finished setup can preview
 it with `python3 -I /usr/share/sysvoid/welcome.py`. The desktop wallpaper
-comes from the sysVoid image profile. Other desktops get a wordmark fallback.
+is also bundled for older installations. A dpkg diversion preserves the previous wallpaper and restores it on removal.
 
 To upgrade, install the newer local package with apt. To remove it, use
 `sudo apt purge sysvoid-branding` and reboot after the initramfs rebuild.
