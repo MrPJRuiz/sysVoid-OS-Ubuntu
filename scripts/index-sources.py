@@ -15,7 +15,7 @@ from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = json.loads((ROOT/"upstream/ubuntu.lock.json").read_text())
-DATE = "20261016T000000Z"
+DATE = "20261013T120000Z"
 BASE = "https://snapshot.ubuntu.com/ubuntu/" + DATE + "/"
 KEY = "/usr/share/keyrings/ubuntu-archive-keyring.gpg"
 COMPONENTS = ("main","restricted","universe","multiverse")
@@ -244,8 +244,16 @@ def indexes(work, binaries):
                                 binary[(p["Package"],p["Version"],p["Architecture"])].add(source_ref(p))
                         else:
                             key=(p["Package"],p["Version"])
+                            try:
+                                files=source_objects(p)
+                            except ValueError as error:
+                                conflicts.add(key)
+                                evidence[-1].setdefault("rejected_sources",[]).append(
+                                    {"package":key[0],"version":key[1],"reason":str(error)})
+                                print(f"Rejected {key}: {error}",flush=True)
+                                continue
                             record={"package":key[0],"version":key[1],"directory":p["Directory"],
-                                    "files":source_objects(p)}
+                                    "files":files}
                             if key in sources and sources[key]!=record: conflicts.add(key)
                             else: sources[key]=record
     for key in conflicts: sources.pop(key,None)

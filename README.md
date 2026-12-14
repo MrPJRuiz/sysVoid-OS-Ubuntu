@@ -38,4 +38,7 @@ trademarks of Canonical Ltd. Upstream package licenses remain applicable.
 
 ## Source engineering
 
-The package-level snapshot tools are implemented; complete source resolution and mirroring still require qualification. See [source mirror and downstream builds](docs/SOURCE-MIRROR.md). No OS customizations have been applied.
+The signed October 13 snapshot resolves all 1,804 ISO DEB entries to
+1,012 source versions. The upstream base-files sample rebuild passed on
+Ubuntu 26.10 amd64. See [source mirror and downstream builds](docs/SOURCE-MIRROR.md)
+for scope and checkpoint instructions. No OS customizations have been applied.

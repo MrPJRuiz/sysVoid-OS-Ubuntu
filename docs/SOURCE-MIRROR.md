@@ -8,11 +8,15 @@ one giant upstream Git repository.
 
 The indexer reads manifests embedded inside the checksum-locked ISO
 and resolves exact binary package versions to their exact source versions
-using signed binary and source indexes at snapshot 20261016T000000Z.
+using signed binary and source indexes at snapshot 20261013T120000Z.
 It records every unresolved entry instead of selecting an approximate
-version. This snapshot time is an initial release-era choice, not proof
-that every ISO package remains in that snapshot. If versions are missing,
-additional authenticated historical snapshots are needed.
+version. The October 16 snapshot lacked version 0.230ubuntu of both
+language-selector-common and language-selector-gnome. The October 13
+snapshot resolves all 1,804 entries to 1,012 source versions across 24
+authenticated indexes. Seven unrelated source records failed strong
+checksum consistency checks. See rejected_sources under index_evidence.
+A rejected package/version stays excluded across all suites and components.
+If an ISO binary requires it, the full mirror gate remains closed.
 
 On a Linux build host with Python 3.11+, curl, GnuPG, xorriso, ubuntu-keyring
 and dpkg-dev:
@@ -21,19 +25,40 @@ and dpkg-dev:
     python3 scripts/index-sources.py
 
 The resulting output/source-lock.json contains source filenames, sizes,
-SHA-256 checksums, binary-to-source mappings and all gaps.
+strong checksums, binary-to-source mappings and all gaps.
 
 Plan a full mirror on persistent storage with adequate space:
 
     python3 scripts/mirror-sources.py --lock output/source-lock.json --output /path/to/source-mirror --max-bytes 107374182400
 
-Add --apply only after verifying the plan and storage capacity. It refuses
+Add --apply only after verifying the plan and storage capacity. Use
+--jobs 6 for six concurrent transfers (default one, maximum eight).
+The mirror refuses
 an incomplete lock unless an explicit --package subset is requested.
 Existing verified objects are reused; mismatched objects are rejected.
 The budget is a ceiling, not an estimate of actual required storage.
 Keep the lock alongside the mirror. Do not commit multi-gigabyte tarballs
 to Git. GitHub Actions retains a source sample and metadata for inspection;
 it is not durable storage for the entire archive.
+
+## WSL checkpoints
+
+Run builds, ISO downloads and mirror operations on native Linux storage.
+The H drive mount rejected hard links during qualification. Confirm that
+the intended share is mounted with `findmnt /mnt/h` before saving results.
+Use a new checkpoint directory for each completed, stationary input tree.
+
+    nas=/mnt/h/Development/sysVoid-OS-Ubuntu
+    mountpoint -q /mnt/h || exit 1
+    dest="$nas/State/$(git rev-parse --short HEAD)-$(date -u +%Y%m%dT%H%M%SZ)"
+    python3 scripts/checkpoint.py output "$dest"
+    (cd "$dest" && test -f COMPLETE && sha256sum -c SHA256SUMS)
+
+Use Builds for package results, ISO for verified images, Logs for run logs
+and Backups for Git bundles. Each checkpoint contains files/ and a checksum
+manifest. The writer refuses existing destinations and symlinks. Ignore
+directories without COMPLETE after interruption. Use tar first for a
+large pool or when permissions and empty directories must be preserved.
 
 ## Downstream package build model
 
@@ -46,8 +71,9 @@ it is not durable storage for the entire archive.
   environment using a verified archive snapshot for dependencies. For a
   prepared source package, the standard invocation is
   `sbuild --dist=stonking --arch=amd64 path/to/package.dsc`.
-  Provisioning the isolated build environment, recording dependency locks,
-  and qualifying package builds are still open work.
+  The base-files 14.2ubuntu2 sample built in a disposable Ubuntu 26.10
+  amd64 chroot with snapshot APT sources and a recorded package inventory.
+  Reproducibility and general sbuild provisioning remain open.
 - Test rebuilt packages before publishing a signed downstream APT
   repository; do not replace upstream package signatures or disable
   signature checks.

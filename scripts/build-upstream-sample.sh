@@ -12,7 +12,7 @@ umask 022
 rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*.sources /etc/apt/sources.list.d/*.list
 cat >/etc/apt/sources.list.d/sysvoid-snapshot.sources <<'EOF'
 Types: deb deb-src
-URIs: https://snapshot.ubuntu.com/ubuntu/20261016T000000Z/
+URIs: https://snapshot.ubuntu.com/ubuntu/20261013T120000Z/
 Suites: stonking stonking-updates stonking-security
 Components: main restricted universe multiverse
 Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg

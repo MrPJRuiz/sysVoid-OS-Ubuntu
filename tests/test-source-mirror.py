@@ -4,6 +4,7 @@ import hashlib
 import tempfile
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 ROOT=Path(__file__).resolve().parents[1]
 def load(name):
@@ -12,8 +13,61 @@ def load(name):
 
 index=load("index-sources")
 mirror=load("mirror-sources")
+archive=load("checkpoint")
+
+class CheckpointTests(unittest.TestCase):
+    def test_verified_and_exclusive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src"
+            dst = Path(tmp) / "dst"
+            (src / "pool").mkdir(parents=True)
+            (src / "pool/file").write_bytes(b"abc")
+            archive.checkpoint(src, dst)
+            self.assertTrue((dst / "COMPLETE").exists())
+            self.assertEqual((dst / "SHA256SUMS").read_text(),
+                             hashlib.sha256(b"abc").hexdigest() + "  files/pool/file\n")
+            with self.assertRaises(FileExistsError):
+                archive.checkpoint(src, dst)
+            with self.assertRaises(ValueError):
+                archive.checkpoint(src, src / "nested")
+
+    def test_incomplete_copy(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            src = Path(tmp) / "src"
+            dst = Path(tmp) / "dst"
+            src.mkdir()
+            (src / "file").write_bytes(b"abc")
+            with patch.object(archive.shutil, "copyfileobj"), self.assertRaises(OSError):
+                archive.checkpoint(src, dst)
+            self.assertFalse((dst / "COMPLETE").exists())
 
 class SourceTests(unittest.TestCase):
+    def test_rejected_source_cannot_be_restored_by_another_component(self):
+        import lzma
+        binary = b"Package: foo\nVersion: 1\nArchitecture: all\n"
+        source = ("Package: foo\nVersion: 1\nDirectory: pool/main/f/foo\n"
+                  "Checksums-Sha256:\n " + "a"*64 + " 1 foo.dsc\n")
+        invalid = source + "Checksums-Sha512:\n " + "b"*128 + " 2 foo.dsc\n"
+        files = {}
+        release = "Suite: test\nSHA256:\n"
+        for component, record in [("main", invalid), ("universe", source)]:
+            for kind, data in [("binary-amd64/Packages", binary),
+                               ("source/Sources", record.encode())]:
+                name = f"{component}/{kind}.xz"
+                blob = lzma.compress(data)
+                files[index.BASE+"dists/test/"+name] = blob
+                release += f" {hashlib.sha256(blob).hexdigest()} {len(blob)} {name}\n"
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.object(index, "SUITES", ["test"]), \
+             patch.object(index, "COMPONENTS", ["main", "universe"]), \
+             patch.object(index, "download", lambda url, dest, cap: dest.write_bytes(files.get(url,b""))), \
+             patch.object(index, "run", lambda *args: (Path(tmp)/"Release").write_text(release)):
+            wanted = {("foo", "1")}
+            binaries, sources, evidence = index.indexes(Path(tmp), wanted)
+            self.assertEqual(evidence[1]["rejected_sources"][0]["package"], "foo")
+            self.assertFalse(sources)
+            self.assertEqual(len(index.resolve(wanted, binaries, sources)[1]), 1)
+
     def test_exact_versions(self):
         packages={("libfoo","1.2-1+b1"),("libfoo","1.1-1"),("missing","3")}
         binary={("libfoo","1.2-1+b1","amd64"):{("foo","1.2-1")},
@@ -88,6 +142,22 @@ class SourceTests(unittest.TestCase):
         record["Checksums-Sha256"]=f"{short} 99 foo_1.dsc"
         with self.assertRaises(ValueError):index.source_objects(record)
         with self.assertRaises(ValueError):index.source_objects({"Checksums-Sha1":"a"*40+" 1 foo"})
+
+    def test_parallel_resume(self):
+        payload = b"sample"
+        hashes = {"sha256": hashlib.sha256(payload).hexdigest()}
+        objects = {f"pool/main/a/abc/{n}.dsc": (hashes, len(payload)) for n in range(4)}
+        def download(command, **kwargs):
+            Path(command[command.index("--output")+1]).write_bytes(payload)
+        with tempfile.TemporaryDirectory() as tmp, patch.object(mirror.subprocess, "run", download):
+            root = Path(tmp)
+            report = mirror.fetch(index.BASE, objects, root, 2)
+            self.assertEqual(report, {"verified_objects": 4, "bytes": 24})
+            with patch.object(mirror.subprocess, "run", side_effect=AssertionError):
+                mirror.fetch(index.BASE, objects, root, 2)
+                (root / next(iter(objects))).write_bytes(b"broken")
+                with self.assertRaises(ValueError):
+                    mirror.fetch(index.BASE, objects, root, 2)
 
     def test_mirror_guard(self):
         record={"package":"foo","version":"1","directory":"pool/main/f/foo",

@@ -3,6 +3,7 @@
 Run on a persistent Linux build host. Never execute downloaded source.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -45,8 +46,9 @@ def plan(lock, names, budget):
     if total>budget: raise ValueError(f"Mirror needs {total} bytes; budget is {budget}")
     return base,objects,total
 
-def fetch(base,objects,out):
-    for name,(hashes,size) in sorted(objects.items()):
+def fetch(base,objects,out,jobs=1):
+    def transfer(name):
+        hashes,size=objects[name]
         dest=out/name
         dest.parent.mkdir(parents=True,exist_ok=True)
         if dest.is_symlink():raise ValueError("Symlink destination")
@@ -54,7 +56,7 @@ def fetch(base,objects,out):
         if dest.exists():
             if not verify(dest,hashes,size):
                 raise ValueError("Existing source object mismatch: "+name)
-            continue
+            return
         with tempfile.TemporaryDirectory(prefix=".source-",dir=dest.parent) as tmp:
             part=Path(tmp)/"source"
             subprocess.run(["curl","--fail","--silent","--show-error","--proto","=https",
@@ -63,6 +65,9 @@ def fetch(base,objects,out):
                  "--max-filesize",str(size),"--output",str(part),base+name],check=True)
             if not verify(part,hashes,size):raise ValueError("Source checksum mismatch: "+name)
             os.link(part,dest)
+    with ThreadPoolExecutor(max_workers=jobs) as workers:
+        for _ in workers.map(transfer,sorted(objects)):
+            pass
     return {"verified_objects":len(objects),"bytes":sum(s for h,s in objects.values())}
 
 def main():
@@ -72,13 +77,14 @@ def main():
     p.add_argument("--package",action="append",default=[])
     p.add_argument("--max-bytes",type=int,required=True)
     p.add_argument("--apply",action="store_true")
+    p.add_argument("--jobs",type=int,choices=range(1,9),default=1)
     a=p.parse_args()
     lock=json.loads(a.lock.read_text())
     base,objects,total=plan(lock,set(a.package),a.max_bytes)
     print(json.dumps({"objects":len(objects),"bytes":total,"apply":a.apply},indent=2))
     if a.apply:
         a.output.mkdir(parents=True,exist_ok=True)
-        report=fetch(base,objects,a.output)
+        report=fetch(base,objects,a.output,a.jobs)
         report.update({"snapshot":lock["snapshot"],"lock_sha256":digest(a.lock),"selected_packages":a.package,
                        "scope":"explicit subset" if a.package else "resolved ISO DEB manifest sources"})
         (a.output/"mirror-verification.json").write_text(json.dumps(report,indent=2)+"\n")
