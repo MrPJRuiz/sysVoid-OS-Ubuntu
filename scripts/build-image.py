@@ -130,9 +130,7 @@ def remaster(iso, tree, rebuilt, files, out, work):
     changes[catalog] = work / "install-sources.yaml"
     changes[catalog].write_text(re.sub(r"(?m)^(\s*size: )(\d+)$",
         lambda m: m[1] + str(int(m[2]) + extra), (tree / catalog).read_text()))
-    info = work / "info"
-    info.write_text("sysVoid internal development image based on Ubuntu 26.10 amd64\n")
-    changes[".disk/info"] = info
+    # Preserve the upstream installer identity. Label development media in GRUB.
     grub = work / "grub.cfg"
     grub.write_text((tree / "boot/grub/grub.cfg").read_text().replace(
         "Try or Install Ubuntu", "sysVoid development image (Ubuntu 26.10)").replace(
@@ -156,6 +154,8 @@ def remaster(iso, tree, rebuilt, files, out, work):
     verify = work / "verify"
     run("xorriso", "-osirrox", "on", "-indev", image, "-extract", "/", verify)
     subprocess.run(["md5sum", "--quiet", "-c", "md5sum.txt"], cwd=verify, check=True)
+    if (verify / ".disk/info").read_bytes() != (tree / ".disk/info").read_bytes():
+        raise ValueError("Installer media identity changed")
     for name, data in changes.items():
         if digest(verify / name) != digest(data):
             raise ValueError(f"Image read-back failed: {name}")

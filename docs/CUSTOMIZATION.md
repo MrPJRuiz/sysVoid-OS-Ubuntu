@@ -17,6 +17,11 @@ Each output directory must be new. A successful run writes SHA256SUMS last.
 The qualification profile adds /etc/sysvoid-build to the shared minimal
 layer. It also exercises a development GRUB label and five-second timeout.
 The Ubuntu volume identifier is retained for boot compatibility.
+Preserve the entire .disk/info file as upstream provenance. A custom
+description triggered an installer error even with the Ubuntu release
+prefix. The first token also affects the live account name and Subiquity
+uses the second token to select its installer refresh channel. The ISO
+filename and GRUB menu distinguish this internal development image.
 
 ## Adding a profile
 
