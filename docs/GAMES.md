@@ -273,7 +273,16 @@ adapter feature level reported through VKD3D-Proton. Rendering with level
 or newer shader models. Verify on the actual GPU.
 
 The combined command exits zero only when both architectures report native
-runtime checks and feature level 12.0 or higher. A nonzero exit includes
+runtime checks, feature level 12.0 or higher and a verified integrated or
+discrete adapter. The probe matches the D3D12 device LUID to a DXGI adapter.
+The launcher then checks its name against the Vulkan device list. Duplicate
+or translated names can leave real hardware unverified. A driver string is
+reported only for a unique match. Software rendering fails the hardware check.
+
+Use `sysvoid-games --list-gpus` and run
+`sysvoid-games --profile demo --gpu 0 --check` with the desired index.
+The Gaming Center check uses the GPU chooser and Boost adapter preference.
+Verify that each architecture reports the expected device and driver. A nonzero exit includes
 partial results. Look in checks.log beside the profile prefix. The standalone
 render12 probes return 40 or 41 after successful rendering at 11.0 or 11.1.
 Other errors identify stages in tests/games/render12.c. Runtime probes

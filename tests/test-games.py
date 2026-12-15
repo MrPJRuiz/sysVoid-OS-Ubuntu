@@ -96,6 +96,28 @@ GPU1:
         self.assertEqual(choose(devices[:1]), {})
         self.assertEqual(choose(devices + [("Other", "DISCRETE_GPU")]), {})
 
+    def test_adapter_matches_render_device(self):
+        check = games["adapter_result"]
+        devices = [("AMD Radeon", "INTEGRATED_GPU", "1.4", "Mesa"),
+                   ("NVIDIA RTX", "DISCRETE_GPU", "1.4", "NVIDIA")]
+        for name, _, _, driver in devices:
+            line = f"SVGPU 12.2 0 {name}\n"
+            report, ok = check(line, devices, name)
+            self.assertTrue(ok)
+            self.assertIn(driver, report)
+            self.assertFalse(check(line, devices * 2, None)[1])
+            self.assertFalse(check(line, devices, "Other")[1])
+            self.assertFalse(check(line, [], None)[1])
+
+    def test_software_and_unverified_adapters(self):
+        check = games["adapter_result"]
+        cpu = [("llvmpipe", "CPU software rendering", "1.4", "Mesa")]
+        for line in ("SVGPU 11.1 0 llvmpipe", "SVGPU 12.0 1 WARP"):
+            detail, ok = check(line, cpu, None)
+            self.assertFalse(ok)
+            self.assertIn("software", detail)
+        self.assertFalse(check("", cpu, None)[1])
+
     def test_render_result_levels(self):
         result = games["check_result"]
         self.assertIn("12.0 or higher", result("render12", 0))

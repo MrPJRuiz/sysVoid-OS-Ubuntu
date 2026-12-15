@@ -39,6 +39,29 @@ static D3D12_SHADER_BYTECODE compile(const char *entry, const char *model, int e
     return code;
 }
 
+// Match the rendering device, which need not be DXGI adapter zero.
+static void report_adapter(ID3D12Device *device, D3D_FEATURE_LEVEL level) {
+    IDXGIFactory1 *factory;
+    IDXGIAdapter1 *adapter;
+    DXGI_ADAPTER_DESC1 desc;
+    LUID id = ID3D12Device_GetAdapterLuid(device);
+    if (FAILED(CreateDXGIFactory1(&IID_IDXGIFactory1,(void **)&factory))) return;
+    for (UINT i=0; IDXGIFactory1_EnumAdapters1(factory,i,&adapter)==S_OK; ++i) {
+        HRESULT hr = IDXGIAdapter1_GetDesc1(adapter,&desc);
+        IDXGIAdapter1_Release(adapter);
+        if (FAILED(hr) || id.LowPart!=desc.AdapterLuid.LowPart || id.HighPart!=desc.AdapterLuid.HighPart)
+            continue;
+        char name[512], line[640];
+        DWORD written;
+        if (!WideCharToMultiByte(CP_UTF8,0,desc.Description,-1,name,sizeof(name),NULL,NULL)) break;
+        int len = wsprintfA(line,"SVGPU %u.%u %u %s\n",level>>12,(level>>8)&15,
+                            !!(desc.Flags & DXGI_ADAPTER_FLAG_SOFTWARE),name);
+        WriteFile(GetStdHandle(STD_OUTPUT_HANDLE),line,len,&written,NULL);
+        break;
+    }
+    IDXGIFactory1_Release(factory);
+}
+
 void start(void) {
     ID3D12Device *device;
     ID3D12CommandQueue *queue;
@@ -145,6 +168,7 @@ void start(void) {
     if (pixels[H/2*W+W/2] != 0xff00ff00 || pixels[0] != 0xff000000) ExitProcess(31);
     ID3D12Resource_Unmap(readback,0,NULL);
     CHECK(32, IDXGISwapChain_Present(swap,1,0));
+    report_adapter(device,caps.MaxSupportedFeatureLevel);
     char title[120];
     wsprintfA(title,"sysVoid OS  |  Direct3D 12  |  Feature level %u.%u  |  Shader readback passed",
               caps.MaxSupportedFeatureLevel >> 12, (caps.MaxSupportedFeatureLevel >> 8) & 15);

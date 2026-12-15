@@ -502,6 +502,9 @@ def main():
                                      "muted", wrap=True))
                 if index != 2:
                     def diagnose():
+                        check_args = [LAUNCHER, "--profile", name, "--check", "--preset", PRESETS[preset.get_selected()]]
+                        if mode.get_selected() == 1:
+                            check_args.append("--choose-gpu")
                         content.set_sensitive(False)
                         message.set_text("Testing both architectures. Two shader windows may appear.")
                         def finish(text):
@@ -511,7 +514,7 @@ def main():
                             return False
                         def worker():
                             try:
-                                result = subprocess.run([LAUNCHER, "--profile", name, "--check"],
+                                result = subprocess.run(check_args,
                                                         text=True, capture_output=True, timeout=360)
                                 report = result.stdout.strip() or result.stderr.strip()[-500:] or "No results returned."
                             except (OSError, subprocess.TimeoutExpired) as error:

@@ -126,7 +126,27 @@ def check_result(test, code):
     return f"{test} failed at stage {code}"
 
 
+def adapter_result(output, devices, selected):
+    lines = re.findall(r"^SVGPU (1[12]\.[012]) ([01]) ([^\r\n]+)$", output, re.M)
+    if len(lines) != 1:
+        return "Rendering adapter unverified", False
+    level, software, name = lines[0]
+    matches = [d for d in devices if d[0] == name]
+    detail = f"{name} · FL {level}"
+    if software == "1" or any(d[1].startswith("CPU") for d in matches):
+        return detail + " · software rendering", False
+    if selected and name != selected:
+        return detail + " · requested GPU differs", False
+    if len(matches) != 1 or matches[0][1] not in ("DISCRETE_GPU", "INTEGRATED_GPU"):
+        return detail + " · hardware unverified", False
+    return detail + " · " + matches[0][3], True
+
+
 def check_profile(app, base, env):
+    try:
+        devices = probe()
+    except ValueError:
+        devices = []
     checks = LIB / "checks"
     failed = False
     with (base / "checks.log").open("ab") as log:
@@ -136,9 +156,18 @@ def check_profile(app, base, env):
                 if not file.is_file():
                     raise ValueError(f"Missing diagnostic program: {file}")
                 try:
-                    result = subprocess.run(app["command"](file, []), cwd=base, env=env,
-                                            stdout=log, stderr=log, timeout=75)
+                    with tempfile.TemporaryFile() as output:
+                        result = subprocess.run(app["command"](file, []), cwd=base, env=env,
+                                                stdout=output, stderr=log, timeout=75)
+                        output.seek(0)
+                        data = output.read(4096)
+                        log.write(data)
                     detail = check_result(test, result.returncode)
+                    if test == "render12" and result.returncode in (0, 40, 41):
+                        adapter, verified = adapter_result(data.decode("utf-8", "replace"), devices,
+                                                           env.get("VKD3D_FILTER_DEVICE_NAME"))
+                        detail += "\n" + adapter
+                        failed |= not verified
                     failed |= result.returncode != 0
                 except subprocess.TimeoutExpired:
                     failed = True
