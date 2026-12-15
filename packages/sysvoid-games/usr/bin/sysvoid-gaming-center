@@ -1,0 +1,294 @@
+#!/usr/bin/python3 -I
+"""Desktop library for sysVoid Games. Launch only after a user action."""
+import os
+from pathlib import Path
+import re
+import sqlite3
+import subprocess
+import sys
+
+LAUNCHER = "/usr/bin/sysvoid-games"
+DATA = Path.home() / ".local/share/sysvoid"
+MODES = ("Vulkan", "Vulkan · choose GPU", "Wine")
+
+
+def library(directory):
+    directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+    db = sqlite3.connect(directory / "games.sqlite")
+    db.row_factory = sqlite3.Row
+    db.execute("""CREATE TABLE IF NOT EXISTS games (
+        id INTEGER PRIMARY KEY, title TEXT NOT NULL, path TEXT NOT NULL,
+        profile TEXT NOT NULL, mode INTEGER NOT NULL, hud INTEGER NOT NULL,
+        UNIQUE(path, profile, mode))""")
+    return db
+
+
+def save(db, key, values):
+    with db:
+        if key is None:
+            return db.execute("INSERT INTO games(title,path,profile,mode,hud) VALUES(?,?,?,?,?)",
+                              values).lastrowid
+        db.execute("UPDATE games SET title=?,path=?,profile=?,mode=?,hud=? WHERE id=?",
+                   (*values, key))
+        return key
+
+
+def command(path, profile, mode, hud):
+    if not re.fullmatch("[a-z0-9][a-z0-9_-]{0,35}", profile):
+        raise ValueError("Use 1–36 lowercase letters, digits, hyphens or underscores. Start with a letter or digit.")
+    file = Path(path).expanduser().resolve(strict=True)
+    if not file.is_file() or file.suffix.lower() not in (".exe", ".msi"):
+        raise ValueError("Choose a Windows EXE or MSI file.")
+    if mode not in range(len(MODES)):
+        raise ValueError("Unknown graphics setting.")
+    args = [LAUNCHER, "--profile", profile]
+    if mode == 2:
+        args.extend(["--renderer", "wine"])
+    else:
+        if mode == 1:
+            args.append("--choose-gpu")
+        if hud:
+            args.append("--hud")
+    return args + [str(file)]
+
+
+def main():
+    import gi
+    gi.require_version("Gdk", "4.0")
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import Gdk, Gio, GLib, Gtk
+
+    os.umask(0o077)
+    db = library(DATA)
+    app = Gtk.Application(application_id="org.sysvoid.Games",
+                          flags=Gio.ApplicationFlags.NON_UNIQUE)
+
+    def label(text, style="", **kwargs):
+        item = Gtk.Label(label=text, xalign=0, **kwargs)
+        if style:
+            item.add_css_class(style)
+        return item
+
+    def button(title, action, primary=False):
+        item = Gtk.Button(label=title)
+        if primary:
+            item.add_css_class("play")
+        item.connect("clicked", lambda *_: action())
+        return item
+
+    def box(vertical=False, gap=12):
+        return Gtk.Box(orientation=Gtk.Orientation.VERTICAL if vertical else Gtk.Orientation.HORIZONTAL,
+                       spacing=gap)
+
+    def start(application):
+        win = Gtk.ApplicationWindow(application=application, title="sysVoid Gaming Center")
+        win.set_default_size(840, 530)
+        css = Gtk.CssProvider()
+        css.load_from_data(b"""
+        window { background: #100d19; color: #f8f6ff; }
+        .hero { font-size: 26px; font-weight: 800; }
+        .lime { color: #bbff36; font-size: 12px; font-weight: 800; letter-spacing: 2px; }
+        .muted { color: #c4b9d6; }
+        .tile { background: #211b30; padding: 17px; border-radius: 14px; }
+        .game { font-size: 18px; font-weight: bold; }
+        button { background: #392855; color: white; border-radius: 9px; padding: 9px 16px; }
+        button.play { background: #bbff36; color: #16101c; font-weight: bold; }
+        button:hover { background: #8441bc; color: white; }
+        button:focus-visible { outline: 2px solid #e0b0ff; }
+        entry, popover contents { background: #322645; color: white; }
+        """)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, 600)
+        outer = box(True, 18)
+        for edge in ("top", "bottom", "start", "end"):
+            getattr(outer, "set_margin_" + edge)(24)
+        win.set_child(outer)
+        header = box()
+        logo = "/usr/share/pixmaps/sysvoid-mascot.svg"
+        if Path(logo).exists():
+            header.append(Gtk.Image.new_from_file(logo))
+            header.get_last_child().set_pixel_size(78)
+        title = box(True, 3)
+        title.set_hexpand(True)
+        title.set_valign(Gtk.Align.CENTER)
+        title.append(label("sysVoid OS", "lime"))
+        title.append(label("Gaming Center", "hero"))
+        header.append(title)
+        add = button("+ Add game", lambda: edit(), True)
+        add.set_valign(Gtk.Align.CENTER)
+        header.append(add)
+        outer.append(header)
+        scroll = Gtk.ScrolledWindow(vexpand=True)
+        outer.append(scroll)
+        status = label("", "muted", wrap=True)
+        outer.append(status)
+
+        def launch(args, finished=None):
+            log = DATA / "gaming-center.log"
+            with log.open("ab") as out:
+                process = subprocess.Popen(args, stdout=out, stderr=out)
+            status.set_text("Starting " + Path(args[-1]).name + "…")
+            def poll():
+                if process.poll() is None:
+                    return True
+                if process.returncode:
+                    status.set_text(f"Exit code {process.returncode}. See {log}")
+                elif finished:
+                    finished()
+                else:
+                    status.set_text("Ready to play")
+                return False
+            GLib.timeout_add(500, poll)
+
+        def play(row):
+            try:
+                launch(command(row["path"], row["profile"], row["mode"], row["hud"]))
+            except (OSError, ValueError) as error:
+                status.set_text(str(error) + "  Use Edit to update the game.")
+
+        def show():
+            add.set_visible(True)
+            page = box(True)
+            scroll.set_child(page)
+            rows = db.execute("SELECT * FROM games ORDER BY title COLLATE NOCASE").fetchall()
+            page.append(label(f"MY GAMES   /   {len(rows)}", "lime"))
+            if not rows:
+                page.append(label("Your library is empty", "hero"))
+                page.append(label("Add a trusted Windows game or run its installer to get started.", "muted"))
+            for row in rows:
+                tile = box()
+                tile.add_css_class("tile")
+                info = box(True, 6)
+                info.set_hexpand(True)
+                name = label(row["title"], "game", ellipsize=3, max_width_chars=36)
+                name.set_tooltip_text(row["path"])
+                info.append(name)
+                info.append(label(f"{MODES[row['mode']]}   ·   {row['profile']}" +
+                                  ("   ·   HUD" if row["hud"] else ""), "muted", wrap=True))
+                tile.append(info)
+                tile.append(button("Edit", lambda r=row: edit(r)))
+                tile.append(button("Play", lambda r=row: play(r), True))
+                page.append(tile)
+            status.set_text("Only play games you trust. Windows programs can access your files and network.")
+
+        def edit(row=None, file=""):
+            add.set_visible(False)
+            page = box(True, 10)
+            scroll.set_child(page)
+            page.append(label("EDIT GAME" if row else "ADD GAME", "lime"))
+            title = Gtk.Entry(placeholder_text="Game title")
+            path = Gtk.Entry(placeholder_text="Game or installer (.exe or .msi)", hexpand=True)
+            profile = Gtk.Entry(placeholder_text="Profile name", hexpand=True)
+            mode = Gtk.DropDown.new_from_strings(MODES)
+            hud = Gtk.CheckButton(label="Show FPS")
+            def suggest(file):
+                path.set_text(str(file))
+                if not title.get_text():
+                    title.set_text(Path(file).stem)
+                if not profile.get_text():
+                    profile.set_text(re.sub("[^a-z0-9]+", "-", Path(file).stem.lower()).strip("-")[:36] or "game")
+            if row:
+                title.set_text(row["title"])
+                profile.set_text(row["profile"])
+                mode.set_selected(row["mode"])
+                hud.set_active(bool(row["hud"]))
+                suggest(row["path"])
+            elif file:
+                suggest(file)
+            mode.connect("notify::selected", lambda *_: hud.set_sensitive(mode.get_selected() != 2))
+            hud.set_sensitive(mode.get_selected() != 2)
+
+            def browse(folder=None):
+                if folder is None and path.get_text():
+                    folder = Path(path.get_text()).expanduser().resolve().parent
+                picker = Gtk.FileDialog(title="Choose a Windows game or installer")
+                if folder and folder.is_dir():
+                    picker.set_initial_folder(Gio.File.new_for_path(str(folder)))
+                def chosen(dialog, result):
+                    try:
+                        selected = dialog.open_finish(result).get_path()
+                        if selected:
+                            suggest(selected)
+                    except GLib.Error:
+                        pass
+                picker.open(win, None, chosen)
+
+            def submit(action):
+                try:
+                    text = title.get_text().strip()
+                    if not text:
+                        raise ValueError("Enter a game title.")
+                    name = profile.get_text().strip()
+                    index = mode.get_selected()
+                    fps = hud.get_active() and index != 2
+                    args = command(path.get_text(), name, index, fps)
+                    if action == "install":
+                        renderer = "wine" if index == 2 else "vulkan"
+                        folder = DATA / "windows" / f"game-{renderer}-{name}/prefix/drive_c"
+                        def installed():
+                            if page.get_root() is win:
+                                if title.get_text() == Path(args[-1]).stem:
+                                    title.set_text("")
+                                path.set_text("")
+                                status.set_text("Choose the installed game EXE, then save it with this same profile.")
+                                browse(folder)
+                        launch(args, installed)
+                        return
+                    if Path(args[-1]).suffix.lower() != ".exe":
+                        raise ValueError("Use Run installer for MSI files, then select the game's EXE.")
+                    save(db, row["id"] if row else None, (text, args[-1], name, index, fps))
+                    show()
+                    if action == "play":
+                        launch(args)
+                except sqlite3.IntegrityError:
+                    status.set_text("This game is already in the library with these settings. Use Edit to change it.")
+                except (OSError, ValueError, sqlite3.Error) as error:
+                    status.set_text(str(error))
+
+            def remove():
+                with db:
+                    db.execute("DELETE FROM games WHERE id=?", (row["id"],))
+                show()
+                status.set_text("Removed from library. Game files, profile and saves were kept.")
+
+            page.append(label("Title", "muted"))
+            page.append(title)
+            files = box()
+            files.append(path)
+            files.append(button("Browse", browse))
+            page.append(files)
+            options = box()
+            options.append(label("Profile", "muted"))
+            options.append(profile)
+            options.append(mode)
+            options.append(hud)
+            page.append(options)
+            page.append(label("Keep the same profile and renderer after installation. Switching to Wine uses a different Windows folder.", "muted", wrap=True))
+            actions = box(False, 7)
+            actions.append(button("Cancel", show))
+            if row:
+                actions.append(button("Remove", remove))
+            actions.append(button("Run installer", lambda: submit("install")))
+            actions.append(button("Save", lambda: submit("save")))
+            primary = button("Save and play", lambda: submit("play"), True)
+            actions.append(primary)
+            page.append(actions)
+            status.set_text("Only run software you trust. Programs can access your files and network.")
+            if file:
+                primary.grab_focus()
+            else:
+                title.grab_focus()
+
+        win.present()
+        if len(sys.argv) == 2:
+            edit(file=sys.argv[1])
+        else:
+            show()
+
+    app.connect("activate", start)
+    return app.run([sys.argv[0]])
+
+
+if __name__ == "__main__":
+    if os.geteuid() == 0:
+        sys.exit("Run as a regular desktop user")
+    sys.exit(main())

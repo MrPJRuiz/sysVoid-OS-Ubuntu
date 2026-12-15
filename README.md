@@ -16,7 +16,7 @@ image bytes before use.
 
 The optional [Windows Apps build](docs/WINDOWS.md) adds offline Wine 11
 installation and a per-user EXE and MSI launcher. Only run trusted programs.
-The [Games build](docs/GAMES.md) adds a Windows game launcher with Vulkan graphics.
+The [Games build](docs/GAMES.md) adds Gaming Center with a saved Windows game library and Vulkan graphics.
 
 | Property | Baseline |
 |---|---|

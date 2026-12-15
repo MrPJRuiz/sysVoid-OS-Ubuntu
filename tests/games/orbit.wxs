@@ -1,0 +1,18 @@
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="sysVoid Orbit" Language="1033" Version="1.0.0"
+           Manufacturer="sysVoid" UpgradeCode="9C61AC52-60FD-4B74-B59F-7969D23A44CC">
+    <Package InstallerVersion="200" Compressed="yes" InstallScope="perUser"/>
+    <Media Id="1" Cabinet="orbit.cab" EmbedCab="yes"/>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="INSTALLDIR" Name="sysVoidOrbit">
+          <Component Id="Game" Guid="770318B6-68B7-40F1-A97E-11F0317F647E">
+            <File Id="GameFile" Source="orbit-i686.exe"/>
+            <RegistryValue Root="HKCU" Key="Software\sysVoidOrbit" Name="Installed" Type="string" Value="yes" KeyPath="yes"/>
+          </Component>
+        </Directory>
+      </Directory>
+    </Directory>
+    <Feature Id="Main" Level="1"><ComponentRef Id="Game"/></Feature>
+  </Product>
+</Wix>

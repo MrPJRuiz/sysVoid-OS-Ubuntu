@@ -1,13 +1,17 @@
 [Desktop Entry]
 Type=Application
-Name=sysVoid Games
-Comment=Launch a trusted Windows game using Vulkan
-Exec=/usr/bin/sysvoid-games %f
+Name=sysVoid Gaming Center
+Comment=Install, organize and play trusted Windows games
+Exec=/usr/bin/sysvoid-gaming-center %f
 Icon=applications-games
 Terminal=false
 Categories=Game;
 MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;
-Actions=SelectGPU;
+Actions=QuickPlay;SelectGPU;
+
+[Desktop Action QuickPlay]
+Name=Play without saving
+Exec=/usr/bin/sysvoid-games
 
 [Desktop Action SelectGPU]
 Name=Choose graphics device and play

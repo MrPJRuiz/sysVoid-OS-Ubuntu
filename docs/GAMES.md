@@ -1,13 +1,37 @@
-# sysVoid Games 0.2
+# sysVoid Gaming Center 0.3
 
-On the installed gaming image, open **sysVoid Games**, select a trusted
-Windows executable or installer, choose a short profile name and select
-**Play**. The confirmation dialog uses the Windows Apps title. Reuse
-the same profile name and renderer when opening the installed game.
-Use a lowercase name of up to 36 letters, digits, underscores or hyphens,
-starting with a letter or digit. The launcher runs Wine directly on Linux.
-It does not require Windows. Games can access your data and network.
-Profiles separate settings and saves but provide no security sandbox.
+Open **sysVoid Gaming Center** and choose **Add game**. You can also use
+**Open With** on an EXE or MSI to prefill the form. Opening a file this
+way never runs it automatically. Only use trusted software. Wine programs
+can access your files and network. Profiles separate settings and saves
+but provide no security sandbox.
+
+- **Portable games** — Browse to the EXE. Check the title and profile,
+  choose graphics options and select **Save and play**. Keep the game
+  folder in place. Saving records its location without copying files.
+- **Installers** — Choose a setup EXE or MSI, set a profile and select
+  **Run installer**. Complete setup. The file chooser opens the profile’s
+  Windows drive when the installer exits successfully. Find the installed
+  game EXE, usually under Program Files, Program Files (x86) or
+  users/your-user/AppData/Local. Select the EXE, confirm the title and
+  choose **Save**. Keep the same profile and renderer. If setup starts a
+  background installer, wait until installation finishes before selecting.
+- **Settings** — Use **Edit** to update a moved executable, profile,
+  renderer or FPS display. The GPU picker option asks on each launch.
+  Changing between Vulkan and Wine changes the Windows drive. **Remove**
+  only deletes the library entry. It keeps game files, profiles and saves.
+- **Quick play** — Right-click the launcher and select **Play without
+  saving** to use the existing Windows Apps confirmation dialog.
+
+The per-user library is stored in `~/.local/share/sysvoid/games.sqlite`.
+Close the app before copying the database for backup. Include the games
+and their Windows profiles as well. Launcher output is appended to
+`~/.local/share/sysvoid/gaming-center.log`. Logs can contain local paths.
+
+## Command line
+
+Use a lowercase profile name of up to 36 letters, digits, underscores or
+hyphens, starting with a letter or digit. Wine runs directly on Linux.
 
 For example, for a game that installs into Program Files, use the following
 commands as a desktop user. An explicit profile skips the confirmation.
@@ -33,7 +57,7 @@ runtimes and game-specific compatibility fixes are outside this package.
 
 ## Graphics devices
 
-Right-click **sysVoid Games** in the application menu and choose **Choose
+Right-click **sysVoid Gaming Center** in the application menu and choose **Choose
 graphics device and play**. Select a device for this launch or leave
 selection automatic. The default launcher continues to use automatic
 selection. No persistent system driver settings are changed.
@@ -69,7 +93,7 @@ python3 scripts/build-image.py "$BASE_ISO" profiles/sysvoid ~/games-image \
 ```
 
 On an existing sysVoid Windows Apps installation with sysvoid-windows
-0.1.0-2 installed, use `sudo apt install ./vulkan-tools.deb ./sysvoid-games_0.2.0-1_amd64.deb`
+0.1.0-2 installed, use `sudo apt install ./vulkan-tools.deb ./sysvoid-games_0.3.0-3_amd64.deb`
 from the package directory. The launcher is for regular desktop users.
 
 ## Graphics verification
@@ -95,3 +119,19 @@ queue fence. A nonzero exit identifies the failed stage in tests/games/device.c.
 These checks do not exercise full
 D3D11/12 gameplay. Test commercial games on real graphics hardware
 before drawing performance or compatibility conclusions.
+
+## MSI installation test
+
+After compiling Orbit, install wixl on the build host. Run from the
+repository root with the output directory from the graphics verification.
+
+```sh
+cp tests/games/orbit.wxs "$HOME/orbit/"
+(cd "$HOME/orbit" && wixl -o demo.msi orbit.wxs)
+```
+
+Open demo.msi with Gaming Center, use a test profile, and run the
+installer. Select users/your-user/AppData/Local/sysVoidOrbit/orbit-i686.exe
+inside the profile. Save and play, then quit the game and reopen Gaming
+Center. Confirm the entry launches without the MSI. Removing the entry
+should leave the installed EXE intact.

@@ -56,7 +56,7 @@ def build(cache, output, fetch=False):
                 if path.is_file():
                     sums.write(f"{hashlib.md5(path.read_bytes()).hexdigest()}  {path.relative_to(pkg)}\n")
         for path in [pkg, *pkg.rglob("*")]:
-            path.chmod(0o755 if path.is_dir() or path.name == "sysvoid-games" else 0o644)
+            path.chmod(0o755 if path.is_dir() or path.parent == pkg / "usr/bin" else 0o644)
             os.utime(path, (1792108800, 1792108800))
         subprocess.run(["dpkg-deb", "--root-owner-group", "--build", pkg, output],
                        env=dict(os.environ, SOURCE_DATE_EPOCH="1792108800"), check=True)
