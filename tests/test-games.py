@@ -96,6 +96,23 @@ GPU1:
         self.assertEqual(choose(devices[:1]), {})
         self.assertEqual(choose(devices + [("Other", "DISCRETE_GPU")]), {})
 
+    def test_render_result_levels(self):
+        result = games["check_result"]
+        self.assertIn("12.0 or higher", result("render12", 0))
+        for code, level in [(40, "11.0"), (41, "11.1")]:
+            self.assertIn("limited to feature level " + level, result("render12", code))
+        self.assertIn("failed", result("render12", 31))
+
+    def test_runtime_result_sources(self):
+        result = games["check_result"]
+        self.assertIn("native", result("runtime", 0))
+        self.assertIn("ucrtbase function failed", result("runtime", 8))
+        for mask in range(1, 8):
+            report = result("runtime", 16 + mask)
+            self.assertNotIn("native", report)
+            for bit, name in enumerate(("vcruntime140", "msvcp140", "d3dx9_43")):
+                self.assertEqual(name in report, bool(mask & (1 << bit)))
+
     def test_reject_corrupt_archive(self):
         archive = self.prefix / "dxvk.tar.gz"
         archive.write_bytes(b"bad")

@@ -8,6 +8,7 @@ import re
 import runpy
 import subprocess
 import sys
+import tempfile
 
 LIB = Path("/usr/lib/sysvoid-games")
 DLLS = ("d3d8", "d3d9", "d3d10core", "d3d11", "dxgi", "d3d12", "d3d12core")
@@ -105,6 +106,47 @@ def preferred_gpu(devices):
     return {}
 
 
+def check_result(test, code):
+    if test == "runtime":
+        if code == 0:
+            return "VC++ v14 and D3DX9 native DLLs, UCRT calls passed"
+        if 17 <= code <= 23:
+            fallback = [name for bit, name in enumerate(("vcruntime140", "msvcp140", "d3dx9_43"))
+                        if code & (1 << bit)]
+            return "Calls passed using Wine replacements for " + ", ".join(fallback)
+        if 1 <= code <= 8:
+            name = ("vcruntime140", "msvcp140", "d3dx9_43", "ucrtbase")[(code - 1) % 4]
+            return f"{name} {'load' if code <= 4 else 'function'} failed"
+    elif code == 0:
+        return "D3D12 draw, readback and present passed · feature level 12.0 or higher"
+    elif code in (40, 41):
+        return f"D3D12 draw, readback and present passed · limited to feature level 11.{code-40}"
+    elif code == 11:
+        return "D3D12 device creation failed"
+    return f"{test} failed at stage {code}"
+
+
+def check_profile(app, base, env):
+    checks = LIB / "checks"
+    failed = False
+    with (base / "checks.log").open("ab") as log:
+        for arch, label in (("x86_64", "64-bit"), ("i686", "32-bit")):
+            for test in ("runtime", "render12"):
+                file = checks / f"{test}-{arch}.exe"
+                if not file.is_file():
+                    raise ValueError(f"Missing diagnostic program: {file}")
+                try:
+                    result = subprocess.run(app["command"](file, []), cwd=base, env=env,
+                                            stdout=log, stderr=log, timeout=75)
+                    detail = check_result(test, result.returncode)
+                    failed |= result.returncode != 0
+                except subprocess.TimeoutExpired:
+                    failed = True
+                    detail = f"{test} timed out"
+                print(f"{label} · {detail}", flush=True)
+    return int(failed)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--renderer", choices=("vulkan", "wine"), default="vulkan")
@@ -115,6 +157,9 @@ def main():
     parser.add_argument("--preset", choices=("standard", "boost", "quiet"), default="standard")
     parser.add_argument("--metrics", action="store_true", help="show MangoHud Vulkan performance metrics")
     parser.add_argument("--hud", action="store_true", help="show DXVK device and frame rate")
+    tasks = parser.add_mutually_exclusive_group()
+    tasks.add_argument("--check", action="store_true", help="verify D3D12 and Windows runtimes in this profile")
+    tasks.add_argument("--directx-setup", action="store_true", help="open verified native legacy DirectX setup")
     parser.add_argument("--profile", help="trusted CLI launch without a confirmation dialog")
     parser.add_argument("file", nargs="?")
     parser.add_argument("args", nargs=argparse.REMAINDER)
@@ -136,7 +181,12 @@ def main():
     app = runpy.run_path("/usr/bin/sysvoid-windows")
     dialog = app["dialog"]
     gui = opt.profile is None
-    if not gui and not opt.file:
+    task = opt.check or opt.directx_setup
+    if task and (gui or opt.file):
+        parser.error("Use --profile NAME without a game path for this operation")
+    if opt.check and opt.renderer != "vulkan":
+        parser.error("D3D12 checks require a Vulkan game profile")
+    if not task and not gui and not opt.file:
         parser.error("Provide a game or installer path")
     try:
         filters = {}
@@ -159,7 +209,8 @@ def main():
                 filters = preferred_gpu(probe())
             except ValueError:
                 pass  # A diagnostic failure must not prevent the normal renderer selection.
-        path = app["program"](opt.file or dialog("--file-selection"))
+        if not task:
+            path = app["program"](opt.file or dialog("--file-selection"))
         name = opt.profile
         if gui:
             suggested = re.sub("[^a-z0-9]+", "-", path.stem.lower()).strip("-")[:36] or "game"
@@ -168,6 +219,9 @@ def main():
         profile = profile_id(opt.renderer, name)
         env = app["prepare"](profile)
         base = app["location"](profile)
+        # Prefer installed/app-local VC++ v14 runtimes while retaining Wine fallback.
+        env["WINEDLLOVERRIDES"] += (";msvcp140,msvcp140_1,msvcp140_2,msvcp140_atomic_wait,"
+                                     "msvcp140_codecvt_ids,concrt140,vcruntime140,vcruntime140_1=n,b")
         if opt.renderer == "vulkan":
             with (base / "init.lock").open("a") as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX)
@@ -181,6 +235,13 @@ def main():
             env["VKD3D_LOG_FILE"] = str(base / "vkd3d.log")
             if opt.hud:
                 env["DXVK_HUD"] = "devinfo,fps"
+        if opt.check:
+            return check_profile(app, base, env)
+        if opt.directx_setup:
+            support = runpy.run_path("/usr/share/sysvoid-games/support.py")
+            with tempfile.TemporaryDirectory(dir=base) as temp:
+                installer = support["native_directx"](Path.home() / ".cache/sysvoid/directx", Path(temp))
+                return subprocess.run(app["command"](installer, []), cwd=temp, env=env).returncode
         args = performance(app["command"](path, opt.args), env, opt.preset, opt.metrics)
         result = subprocess.run(args, cwd=path.parent, env=env)
         if result.returncode and gui:

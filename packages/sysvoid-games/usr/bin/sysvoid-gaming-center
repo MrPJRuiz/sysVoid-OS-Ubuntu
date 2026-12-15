@@ -486,12 +486,39 @@ def main():
                     content.append(label("Run only if you trust this game’s installer.\n" + str(dx),
                                          "muted", wrap=True))
                     content.append(button("Run bundled DXSETUP", lambda: run(dx)))
-                else:
-                    content.append(label("No DXSETUP found nearby. For older games, extract the Microsoft "
-                                         "redistributable and use Run installer with DXSETUP.exe in this same profile.",
-                                         "muted", wrap=True))
-                    content.append(Gtk.LinkButton.new_with_label(
-                        "https://www.microsoft.com/en-us/download/details.aspx?id=8109", "Microsoft DirectX downloads"))
+                def legacy():
+                    args = [LAUNCHER, "--profile", name, "--directx-setup"]
+                    if index == 2:
+                        args.extend(["--renderer", "wine"])
+                    try:
+                        launch(args, lambda: status.set_text("DirectX installer exited. Run checks to verify the libraries."))
+                        window.close()
+                        status.set_text("Preparing Microsoft DirectX setup. First download is about 96 MB.")
+                    except OSError as error:
+                        message.set_text(str(error))
+
+                content.append(button("Download and run native DirectX setup (June 2010)", legacy))
+                content.append(label("Optional older game libraries. Direct3D 12 uses Vulkan, not this installer.",
+                                     "muted", wrap=True))
+                if index != 2:
+                    def diagnose():
+                        content.set_sensitive(False)
+                        message.set_text("Testing both architectures. Two shader windows may appear.")
+                        def finish(text):
+                            if window.get_visible():
+                                message.set_text(text)
+                                content.set_sensitive(True)
+                            return False
+                        def worker():
+                            try:
+                                result = subprocess.run([LAUNCHER, "--profile", name, "--check"],
+                                                        text=True, capture_output=True, timeout=360)
+                                report = result.stdout.strip() or result.stderr.strip()[-500:] or "No results returned."
+                            except (OSError, subprocess.TimeoutExpired) as error:
+                                report = str(error)
+                            GLib.idle_add(finish, report)
+                        threading.Thread(target=worker, daemon=True).start()
+                    content.append(button("Check Direct3D 12 and runtimes", diagnose))
                 content.append(message)
                 content.append(button("Close", window.close))
                 window.present()

@@ -34,5 +34,13 @@
   "mangohud.deb": {
     "url": "https://archive.ubuntu.com/ubuntu/pool/universe/m/mangohud/mangohud_0.8.4+dfsg-1_amd64.deb",
     "sha256": "49aa9816cbdc20597f3c5cfe1f19d2f2b624bf69c232ed2d40ce4f2845c05906"
+  },
+  "cabextract.deb": {
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/c/cabextract/cabextract_1.11-2build1_amd64.deb",
+    "sha256": "c951dc9f6bc0b207a6fdc0b4e3ca1841749b6502b5aeca4f4ce2700c6654e62a"
+  },
+  "libmspack0t64.deb": {
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/libm/libmspack/libmspack0t64_0.11-1.1ubuntu0.26.10.1_amd64.deb",
+    "sha256": "0d4537ca7e3e34f9b5c785ee82321deae518b8c73e1beec5df41c99d6e1022b2"
   }
 }

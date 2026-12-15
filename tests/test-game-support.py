@@ -20,6 +20,12 @@ class GameSupport(unittest.TestCase):
                 support["fetch"](cpu, self.root, lambda *a, **kw: io.BytesIO(b"bad"))
         self.assertFalse(list(self.root.iterdir()))
 
+    def test_reject_bad_directx_before_extraction(self):
+        (self.root / "directx_Jun2010_redist.exe").write_bytes(b"corrupt")
+        with self.assertRaisesRegex(ValueError, "Checksum"):
+            support["native_directx"](self.root, self.root / "unused")
+        self.assertFalse((self.root / "unused").exists())
+
     def test_cache_integrity(self):
         target = self.root / "vc_redist.x64.exe"
         target.write_bytes(b"damaged")

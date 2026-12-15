@@ -3,6 +3,7 @@ import hashlib
 import os
 from pathlib import Path
 import struct
+import subprocess
 import tempfile
 import urllib.request
 
@@ -19,8 +20,24 @@ def fetch(arch, cache, opener=urllib.request.urlopen):
     release, expected = VC[arch]
     url = (f"https://download.visualstudio.microsoft.com/download/pr/{release}/"
            f"{expected.upper()}/VC_redist.{arch}.exe")
+    return verified_download(url, expected, cache / f"vc_redist.{arch}.exe", opener)
+
+
+def native_directx(cache, destination):
+    archive = verified_download(
+        "https://download.microsoft.com/download/8/4/a/84a35bf1-dafe-4ae8-82af-ad2ae20b6b14/directx_Jun2010_redist.exe",
+        "053f76dcbb28802e23341b6a787e3b0791c0fa5c8d4d011b1044172dbf89c73b",
+        cache / "directx_Jun2010_redist.exe", urllib.request.urlopen, limit=128 * 1024 * 1024)
+    subprocess.run(["/usr/bin/cabextract", "-q", "-d", destination, archive], check=True)
+    # Managed DirectX requires a .NET assembly cache. Keep native components only.
+    for name in ("Apr2006_MDX1_x86.cab", "Apr2006_MDX1_x86_Archive.cab"):
+        (destination / name).unlink()
+    return destination / "DXSETUP.exe"
+
+
+def verified_download(url, expected, target, opener, limit=64 * 1024 * 1024):
+    cache = target.parent
     cache.mkdir(mode=0o700, exist_ok=True, parents=True)
-    target = cache / f"vc_redist.{arch}.exe"
 
     def verify(file):
         with file.open("rb") as stream:
@@ -36,7 +53,7 @@ def fetch(arch, cache, opener=urllib.request.urlopen):
         file = Path(tmp) / target.name
         with opener(url, timeout=45) as response, file.open("xb") as out:
             while chunk := response.read(256 * 1024):
-                if out.tell() + len(chunk) > 64 * 1024 * 1024:
+                if out.tell() + len(chunk) > limit:
                     raise ValueError("Unexpected runtime download size.")
                 out.write(chunk)
         verify(file)

@@ -47,6 +47,14 @@ def build(cache, output, fetch=False):
             for dll in ("d3d12", "d3d12core"):
                 folder = "x86" if arch == "x32" else arch
                 shutil.copyfile(work / "vkd3d-proton-3.2" / folder / (dll + ".dll"), dest / (dll + ".dll"))
+        checks = pkg / "usr/lib/sysvoid-games/checks"
+        checks.mkdir()
+        subprocess.run(["bash", ROOT / "tests/games/build.sh",
+                        os.environ.get("MINGW_ROOT", "/usr"), work / "probes"], check=True)
+        for arch in ("x86_64", "i686"):
+            for program in ("runtime", "render12"):
+                name = f"{program}-{arch}.exe"
+                shutil.copyfile(work / "probes" / name, checks / name)
         docs = pkg / "usr/share/doc/sysvoid-games"
         docs.mkdir(parents=True)
         for name in ("dxvk.LICENSE", "vkd3d.LICENSE", "AUTHORS"):

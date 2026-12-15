@@ -1,4 +1,4 @@
-# sysVoid Gaming Center 0.6
+# sysVoid Gaming Center 0.7
 
 Open **sysVoid Gaming Center** and choose **Add game**. You can also use
 **Open With** on an EXE or MSI to prefill the form. Opening a file this
@@ -77,16 +77,12 @@ that any particular runtime is missing.
   version and SHA-256 of both architectures before changing support.py.
 - **Legacy DirectX** checks common game redistributable directories for
   DXSETUP.exe. Only run a local installer if you trust its source.
-  If absent, use [Microsoft's June 2010 package](https://www.microsoft.com/en-us/download/details.aspx?id=8109).
-  Run the downloaded extractor with **Run installer**, choose a folder
-  in the profile, then run the extracted DXSETUP.exe in that same profile.
-  These optional libraries complement the existing graphics translators.
-
-If the June 2010 installer fails with MDXCheck in windows/logs/DirectX.log,
-the optional managed .NET components may be unavailable in Wine. For games
-that only require native libraries, retry from a separate copy of the
-extracted folder without Apr2006_MDX1_x86.cab and Apr2006_MDX1_x86_Archive.cab.
-Keep the original intact. This does not install Managed DirectX.
+  Alternatively **Download and run native DirectX setup** checks the SHA-256
+  of [Microsoft’s June 2010 package](https://www.microsoft.com/en-us/download/details.aspx?id=8109)
+  and launches its interactive setup from a temporary directory. This skips
+  the two optional MDX1 archives that need a .NET assembly cache.
+  It provides legacy components such as D3DX9, not the Direct3D 12 runtime.
+  From a terminal, use `sysvoid-games --profile demo --directx-setup`.
 
 The OS image does not include Microsoft installers. Installation runs
 inside the chosen Wine profile. A successful exit alone does not prove
@@ -197,7 +193,10 @@ The Wine fallback does not use these filters.
 
 ## Build on a native Linux filesystem
 
-Start with the [Windows Apps build](WINDOWS.md). Install zstd and use
+Start with the [Windows Apps build](WINDOWS.md). Install zstd, clang, lld,
+mingw-w64-i686-dev and mingw-w64-x86-64-dev. Set MINGW_ROOT if the
+toolchain sysroots are outside /usr. The package includes locally compiled
+diagnostic programs for both architectures. Use
 fresh output directories. Only the first step needs access to the upstream
 game libraries. The package includes their licenses and source references.
 
@@ -208,14 +207,14 @@ python3 scripts/build-image.py "$BASE_ISO" profiles/sysvoid ~/games-image \
 ```
 
 On an existing sysVoid Windows Apps installation with sysvoid-windows
-0.1.0-2 installed, use `sudo apt install ./vulkan-tools.deb ./libfmt10.deb ./libspdlog1.15.deb ./mangohud.deb ./sysvoid-games_0.6.0-2_amd64.deb`
+0.1.0-2 installed, use `sudo apt install ./vulkan-tools.deb ./libfmt10.deb ./libspdlog1.15.deb ./mangohud.deb ./cabextract.deb ./libmspack0t64.deb ./sysvoid-games_0.7.0-1_amd64.deb`
 from the package directory. The launcher is for regular desktop users.
 
 ## Graphics verification
 
 Install Clang, LLD and the MinGW-w64 x86 and x64 development headers
 and import libraries. Build the original Orbit arcade fixture with
-`bash tests/games/build.sh /usr "$HOME/orbit"`. Transfer the six generated
+`bash tests/games/build.sh /usr "$HOME/orbit"`. Transfer the generated
 executables to the test system and run from their directory.
 
 ```sh
@@ -254,9 +253,29 @@ should leave the installed EXE intact.
 
 ## Runtime verification
 
-After installing the required runtimes in a test profile, run both
-runtime-i686.exe and runtime-x86_64.exe from the graphics test build using
-that profile. Exit codes 1, 2 and 3 identify missing exports from vcruntime140,
-msvcp140 and d3dx9_43 respectively. Zero confirms the exports are available.
-Wine may provide built-in implementations. Check the Microsoft installer logs
-separately to confirm installation.
+For a Vulkan profile, open **Edit → Dependencies → Check Direct3D 12 and
+runtimes** or run `sysvoid-games --profile demo --check`. Replace demo
+with the profile used for installation. A new profile starts without
+Microsoft redistributables. Check each profile that will run games.
+
+Both architectures call the C runtime, VC++ v14 and legacy D3DX9.
+Wine’s built-in Universal CRT is supported. The launcher prefers installed
+VC++ v14 DLLs with Wine fallback. Calls that use Wine’s replacements for
+vcruntime140, msvcp140 or d3dx9_43 are reported separately. The check
+identifies Wine’s built-in marker. It cannot authenticate third-party
+app-local DLLs. Only use software you trust.
+
+The D3D12 check creates a DXGI swap chain and a graphics pipeline, compiles
+vertex and pixel shaders, draws a triangle, reads pixels back and presents
+a frame. Look for the green center and purple rings. The window shows the
+adapter feature level reported through VKD3D-Proton. Rendering with level
+11.1 does not establish support for games that require 12.0, ray tracing
+or newer shader models. Verify on the actual GPU.
+
+The combined command exits zero only when both architectures report native
+runtime checks and feature level 12.0 or higher. A nonzero exit includes
+partial results. Look in checks.log beside the profile prefix. The standalone
+render12 probes return 40 or 41 after successful rendering at 11.0 or 11.1.
+Other errors identify stages in tests/games/render12.c. Runtime probes
+use stages 1–8 for missing exports or failed calls and codes 17–23 for a
+bitmask of Wine replacements.
