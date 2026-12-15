@@ -1,4 +1,4 @@
-# sysVoid Gaming Center 0.3
+# sysVoid Gaming Center 0.4
 
 Open **sysVoid Gaming Center** and choose **Add game**. You can also use
 **Open With** on an EXE or MSI to prefill the form. Opening a file this
@@ -27,6 +27,37 @@ The per-user library is stored in `~/.local/share/sysvoid/games.sqlite`.
 Close the app before copying the database for backup. Include the games
 and their Windows profiles as well. Launcher output is appended to
 `~/.local/share/sysvoid/gaming-center.log`. Logs can contain local paths.
+
+## Find installed games
+
+Discovery runs in the background when the library opens. Select **Rescan**
+after a game installation or after mounting a library drive. It reads
+local metadata and does not download, install or launch anything.
+
+**Windows programs** lists possible games from the dedicated sysVoid Games
+Windows drives. Review the executable path, title, profile and renderer
+before selecting **Save** or **Save and play**. Installers, common system
+directories and linked folders are skipped. Some helpers may appear.
+Use **Add game** for titles outside those locations. Removing a saved game
+leaves the EXE on disk, so it can appear again as a suggestion.
+
+**Steam** lists installed apps separately. **Get Steam** opens
+[Valve’s download page](https://store.steampowered.com/about/) when no
+Steam URI handler is registered. Steam and Proton are not bundled.
+Install and sign into the Linux Steam client, install a game and choose
+**Rescan**. **Play in Steam** sends the app ID to the registered Steam
+handler. Steam manages its own updates, controller configuration and
+[Proton compatibility](https://github.com/ValveSoftware/Proton).
+Use Steam’s per-game compatibility settings to select Proton. Gaming
+Center’s Wine renderer, HUD and prefix settings apply only to local entries.
+
+The scanner checks standard Linux, Flatpak and Snap Steam locations plus
+mounted libraries listed in steamapps/libraryfolders.vdf. It reads local
+appmanifest files and checks for an installed directory. It cannot check
+ownership, distinguish every tool from a game, or guarantee that the
+selected Steam client can access every library. If multiple Steam clients
+are installed, the desktop’s default Steam handler receives the request.
+Missing or offline games disappear on rescan without changing saved entries.
 
 ## Command line
 
@@ -93,7 +124,7 @@ python3 scripts/build-image.py "$BASE_ISO" profiles/sysvoid ~/games-image \
 ```
 
 On an existing sysVoid Windows Apps installation with sysvoid-windows
-0.1.0-2 installed, use `sudo apt install ./vulkan-tools.deb ./sysvoid-games_0.3.0-3_amd64.deb`
+0.1.0-2 installed, use `sudo apt install ./vulkan-tools.deb ./sysvoid-games_0.4.0-1_amd64.deb`
 from the package directory. The launcher is for regular desktop users.
 
 ## Graphics verification

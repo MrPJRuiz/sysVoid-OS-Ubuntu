@@ -1,5 +1,5 @@
 Package: sysvoid-games
-Version: 0.3.0-3
+Version: 0.4.0-1
 Architecture: amd64
 Section: games
 Priority: optional

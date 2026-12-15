@@ -3,7 +3,9 @@
 import os
 from pathlib import Path
 import re
+import runpy
 import sqlite3
+import threading
 import subprocess
 import sys
 
@@ -58,6 +60,8 @@ def main():
     gi.require_version("Gtk", "4.0")
     from gi.repository import Gdk, Gio, GLib, Gtk
 
+    tools = runpy.run_path(str(Path(__file__).resolve().parents[1] /
+                               "share/sysvoid-games/discovery.py"))
     os.umask(0o077)
     db = library(DATA)
     app = Gtk.Application(application_id="org.sysvoid.Games",
@@ -115,6 +119,9 @@ def main():
         header.append(title)
         add = button("+ Add game", lambda: edit(), True)
         add.set_valign(Gtk.Align.CENTER)
+        refresh = button("Rescan", lambda: show())
+        refresh.set_valign(Gtk.Align.CENTER)
+        header.append(refresh)
         header.append(add)
         outer.append(header)
         scroll = Gtk.ScrolledWindow(vexpand=True)
@@ -145,14 +152,73 @@ def main():
             except (OSError, ValueError) as error:
                 status.set_text(str(error) + "  Use Edit to update the game.")
 
+        def steam(appid=None):
+            handler = Gio.AppInfo.get_default_for_uri_scheme("steam")
+            try:
+                if handler:
+                    uri = tools["steam_uri"](appid) if appid else "steam://open/games"
+                    handler.launch_uris([uri], None)
+                    status.set_text("Sent to Steam. Manage Proton in Steam’s compatibility settings.")
+                elif appid:
+                    status.set_text("Steam is unavailable. Use Get Steam to visit Valve’s download page.")
+                else:
+                    Gio.AppInfo.launch_default_for_uri("https://store.steampowered.com/about/", None)
+            except GLib.Error as error:
+                status.set_text(str(error))
+
+        def discover(page, saved):
+            def display(titles, candidates):
+                if page.get_root() is not win:
+                    return False
+                refresh.set_sensitive(True)
+                section = box()
+                section.append(label(f"STEAM   /   {len(titles)}", "lime", hexpand=True))
+                available = Gio.AppInfo.get_default_for_uri_scheme("steam")
+                section.append(button("Open Steam" if available else "Get Steam", steam))
+                page.append(section)
+                if not titles:
+                    page.append(label("Install a game in Steam, then select Rescan.", "muted"))
+                for appid, name in titles:
+                    tile = box()
+                    tile.add_css_class("tile")
+                    tile.append(label(name, "game", ellipsize=3, max_width_chars=42, hexpand=True))
+                    tile.append(button("Play in Steam", lambda key=appid: steam(key), True))
+                    page.append(tile)
+                if candidates:
+                    page.append(label("WINDOWS PROGRAMS   /   REVIEW BEFORE ADDING", "lime"))
+                for path, profile, mode in candidates:
+                    tile = box()
+                    tile.add_css_class("tile")
+                    info = box(True, 4)
+                    info.set_hexpand(True)
+                    info.append(label(path.name, "game", ellipsize=3, max_width_chars=36))
+                    detail = label(f"{profile}   ·   {MODES[mode]}   ·   {path.parent.name}",
+                                   "muted", ellipsize=3, max_width_chars=44)
+                    detail.set_tooltip_text(str(path))
+                    info.append(detail)
+                    tile.append(info)
+                    tile.append(button("Review", lambda p=path, n=profile, m=mode:
+                                       edit(file=str(p), suggested=(n, m))))
+                    page.append(tile)
+                return False
+
+            def scan():
+                titles = tools["steam_games"](Path.home())
+                candidates = [item for item in tools["windows_games"](DATA / "windows")
+                              if str(item[0]) not in saved]
+                GLib.idle_add(display, titles, candidates)
+
+            refresh.set_sensitive(False)
+            threading.Thread(target=scan, daemon=True).start()
+
         def show():
             add.set_visible(True)
+            refresh.set_visible(True)
             page = box(True)
             scroll.set_child(page)
             rows = db.execute("SELECT * FROM games ORDER BY title COLLATE NOCASE").fetchall()
             page.append(label(f"MY GAMES   /   {len(rows)}", "lime"))
             if not rows:
-                page.append(label("Your library is empty", "hero"))
                 page.append(label("Add a trusted Windows game or run its installer to get started.", "muted"))
             for row in rows:
                 tile = box()
@@ -170,7 +236,10 @@ def main():
                 page.append(tile)
             status.set_text("Only play games you trust. Windows programs can access your files and network.")
 
-        def edit(row=None, file=""):
+            discover(page, {row["path"] for row in rows})
+
+        def edit(row=None, file="", suggested=None):
+            refresh.set_visible(False)
             add.set_visible(False)
             page = box(True, 10)
             scroll.set_child(page)
@@ -194,6 +263,9 @@ def main():
                 suggest(row["path"])
             elif file:
                 suggest(file)
+                if suggested:
+                    profile.set_text(suggested[0])
+                    mode.set_selected(suggested[1])
             mode.connect("notify::selected", lambda *_: hud.set_sensitive(mode.get_selected() != 2))
             hud.set_sensitive(mode.get_selected() != 2)
 

@@ -1,0 +1,59 @@
+from pathlib import Path
+import runpy
+import tempfile
+import unittest
+
+tools = runpy.run_path(str(Path(__file__).resolve().parents[1] /
+                          "packages/sysvoid-games/usr/share/sysvoid-games/discovery.py"))
+
+
+class Discovery(unittest.TestCase):
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.home = Path(directory.name)
+        self.apps = self.home / ".local/share/Steam/steamapps"
+        self.apps.mkdir(parents=True)
+
+    def manifest(self, apps, key, flags=4, name="My Game"):
+        (apps / "common" / name).mkdir(parents=True, exist_ok=True)
+        (apps / f"appmanifest_{key}.acf").write_text(
+            f'"appid" "{key}"\n"name" "{name}"\n"StateFlags" "{flags}"\n"installdir" "{name}"\n')
+
+    def test_multiple_libraries_and_deduplication(self):
+        extra = self.home / "External Drive"
+        self.manifest(self.apps, 123)
+        self.manifest(extra / "steamapps", 123)
+        self.manifest(extra / "steamapps", 456, 6, "Another")
+        (self.apps / "libraryfolders.vdf").write_text(f'\t"path"\t"{extra}"\n')
+        self.assertEqual(tools["steam_games"](self.home), [("456", "Another"), ("123", "My Game")])
+
+    def test_skip_incomplete_and_invalid(self):
+        self.manifest(self.apps, 123, 2)
+        self.manifest(self.apps, 456, name="Proton Experimental")
+        (self.apps / "appmanifest_789.acf").write_bytes(b"\xff")
+        self.manifest(self.apps, 111, name="Missing")
+        (self.apps / "common/Missing").rmdir()
+        self.assertEqual(tools["steam_games"](self.home), [])
+
+    def test_launch_id(self):
+        self.assertEqual(tools["steam_uri"]("42"), "steam://rungameid/42")
+        for key in ["", "0", "1/foo", "2 --flag", "4294967296", "1\n"]:
+            with self.assertRaises(ValueError):
+                tools["steam_uri"](key)
+
+    def test_profile_scan(self):
+        for renderer in ("wine", "vulkan"):
+            drive = self.home / f"game-{renderer}-demo/prefix/drive_c"
+            (drive / "windows").mkdir(parents=True)
+            for path in ["windows/system.exe", "unins000.exe", "Arcade.EXE", "setup.exe"]:
+                (drive / path).touch()
+            (drive / "loop").symlink_to(drive, target_is_directory=True)
+            (drive / "linked.exe").symlink_to(drive / "Arcade.EXE")
+        rows = tools["windows_games"](self.home)
+        self.assertEqual(sorted((p.name, name, mode) for p, name, mode in rows),
+                         [("Arcade.EXE", "demo", 0), ("Arcade.EXE", "demo", 2)])
+
+
+if __name__ == "__main__":
+    unittest.main()
