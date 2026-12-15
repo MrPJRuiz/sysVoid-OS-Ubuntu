@@ -43,6 +43,9 @@ def plan(status, config=None):
     audit_runtime(opts)
     summary = subprocess.check_output(["apt-get", *opts, "-s", "--no-install-recommends",
                                        "--no-remove", "dist-upgrade"], text=True)
+    summary += subprocess.check_output(["apt-get", *opts, "-s", "--no-install-recommends",
+                                        "--no-remove", "install", "gcc-16", "g++-16", "make",
+                                        "libc6-dev", "binutils"], text=True)
     updates = {}
     additions = set(EXTRA)
     for line in summary.splitlines():

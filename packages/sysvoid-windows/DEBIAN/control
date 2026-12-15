@@ -1,9 +1,9 @@
 Package: sysvoid-windows
-Version: 0.1.0-2
+Version: 0.2.0-2
 Architecture: amd64
 Section: otherosfs
 Priority: optional
 Maintainer: sysVoid OS <packages@sysvoid.invalid>
-Depends: python3, wine-stable (>= 11.0), zenity
+Depends: python3, wine-stable (>= 11.0), zenity, xdg-user-dirs, xdg-utils
 Description: sysVoid OS Windows application launcher
  Manages separate Wine prefixes for trusted Windows programs and installers.

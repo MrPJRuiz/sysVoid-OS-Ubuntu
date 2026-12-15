@@ -7,6 +7,8 @@ from pathlib import Path
 import re
 import subprocess
 import sys
+import runpy
+import tempfile
 
 BIN = Path("/opt/wine-stable/bin")
 ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,47}")
@@ -35,7 +37,7 @@ def prepare(name):
     for key in ("WINESERVER", "WINELOADER", "WINEDLLPATH"):
         env.pop(key, None)
     env.update(HOME=str(home), WINEPREFIX=str(prefix), WINEARCH="win64",
-               WINEDLLOVERRIDES="winemenubuilder.exe=d",
+               WINEDLLOVERRIDES="winemenubuilder.exe=b;msvcp140,vcruntime140=n,b",
                XDG_CONFIG_HOME=str(home / ".config"), XDG_DATA_HOME=str(home / ".local/share"),
                XDG_CACHE_HOME=str(home / ".cache"))
     with (base / "init.lock").open("a") as lock:
@@ -78,6 +80,71 @@ def dialog(*args):
     return result.stdout.rstrip("\n")
 
 
+LAUNCHERS = {"battlenet": "battlenet", "epicinstaller": "epic", "eaappinstaller": "ea",
+             "ubisoftconnect": "ubisoft", "goggalaxy": "gog"}
+
+
+def recommendation(file):
+    stem = re.sub("[^a-z0-9]", "", file.stem.lower())
+    for prefix, profile in LAUNCHERS.items():
+        if stem.startswith(prefix):
+            return profile
+    return None
+
+
+def sync_links(profile):
+    manager = Path("/usr/bin/sysvoid-app-manager")
+    if manager.is_file():
+        subprocess.run([manager, "--sync", profile], check=False)
+
+
+def dependency_hints(file):
+    if file.suffix.lower() != ".exe":
+        return set()
+    with file.open("rb") as stream:
+        data = stream.read(16 * 1024 * 1024).lower()
+    found = set()
+    if re.search(rb"(?:vcruntime140|msvcp140)(?:_\d)?\.dll", data):
+        found.add("Visual C++ v14")
+    if re.search(rb"(?:d3dx(?:9|10|11)_\d+|xinput1_3|xaudio2_7)\.dll", data):
+        found.add("DirectX June 2010")
+    return found
+
+
+def install_dependencies(path, name):
+    hints = dependency_hints(path)
+    if not hints:
+        return
+    helpers = Path("/usr/share/sysvoid-games/support.py")
+    if not helpers.is_file():
+        return
+    support = runpy.run_path(str(helpers))
+    arch = support["architecture"](path)
+    if not arch:
+        return
+    base = location(name)
+    todo = [h for h in sorted(hints) if not (base / (h + "-" + arch + ".ready")).exists()]
+    if not todo:
+        return
+    question = "This program references " + ", ".join(todo) + ". Download and run Microsoft setup first?"
+    answer = subprocess.run(["zenity", "--question", "--no-markup", "--text=" + question,
+                             "--ok-label=Install", "--cancel-label=Skip"])
+    if answer.returncode:
+        return
+    env = prepare(name)
+    cache = Path.home() / ".cache/sysvoid"
+    for hint in todo:
+        with tempfile.TemporaryDirectory(dir=base) as folder:
+            if hint.startswith("Visual"):
+                installer = support["fetch"](arch, cache / "vcredist")
+                args = ["/install", "/passive", "/norestart"]
+            else:
+                installer = support["native_directx"](cache / "directx", Path(folder))
+                args = []
+            subprocess.run(command(installer, args), env=env, cwd=folder, check=True)
+            (base / (hint + "-" + arch + ".ready")).touch()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, epilog=WARNING)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -107,11 +174,27 @@ def main():
         path = program(opts.file or dialog("--file-selection"))
         if opts.action == "open":
             suggested = re.sub("[^a-z0-9]+", "-", path.stem.lower()).strip("-")[:48] or "app"
+            game = recommendation(path) if Path("/usr/bin/sysvoid-games").is_file() else None
+            for existing in path.parents:
+                if existing.name == "drive_c" and existing.parent.name == "prefix":
+                    candidate = existing.parent.parent
+                    if ID.fullmatch(candidate.name) and candidate == location(candidate.name):
+                        suggested = candidate.name
+                        game = None
+                        break
+            suggested = "game-vulkan-" + game if game else suggested
             opts.profile = dialog("--entry", "--no-markup", "--ok-label=Run",
                                   "--entry-text=" + suggested,
                                   "--text=" + f"{path}\n\n{WARNING}\n\nWindows profile (reuse the same name for this app):")
             opts.args = []
+            location(opts.profile)
+            selected = re.fullmatch(r"game-(vulkan|wine)-([a-z0-9][a-z0-9_-]{0,35})", opts.profile)
+            install_dependencies(path, opts.profile)
+            if selected and Path("/usr/bin/sysvoid-games").is_file():
+                return subprocess.run(["/usr/bin/sysvoid-games", "--renderer", selected[1],
+                                       "--profile", selected[2], path]).returncode
         result = subprocess.run(command(path, opts.args), env=prepare(opts.profile), cwd=path.parent)
+        sync_links(opts.profile)
         if result.returncode and opts.action == "open":
             raise ValueError(f"{path.name} exited with code {result.returncode}")
         return result.returncode

@@ -11,7 +11,7 @@ cp -R packages/sysvoid-windows "$work/pkg"
 cd "$work/pkg"
 find . -type d -exec chmod 755 {} +
 find . -type f -exec chmod 644 {} +
-chmod 755 usr/bin/sysvoid-windows
+chmod 755 usr/bin/sysvoid-*
 find usr -type f -print0 | sort -z | xargs -0 md5sum > DEBIAN/md5sums
 dpkg-deb --root-owner-group --build . "$out/"
 cd "$out"

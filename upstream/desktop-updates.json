@@ -2,15 +2,32 @@
   "release": "stonking",
   "snapshot": "2026-12-15",
   "additions": [
+    "cpp-16",
+    "cpp-16-x86-64-linux-gnu",
+    "g++-16",
+    "g++-16-x86-64-linux-gnu",
+    "gcc-16",
+    "gcc-16-x86-64-linux-gnu",
+    "libasan8",
+    "libcc1-0",
+    "libgcc-16-dev",
+    "libhwasan0",
+    "libitm1",
+    "liblsan0",
     "libmpdec4",
+    "libquadmath0",
+    "libstdc++-16-dev",
     "libtk8.6",
+    "libtsan2",
+    "libubsan1",
     "libxss1",
     "linux-headers-7.3.0-15",
     "linux-headers-7.3.0-15-generic",
     "linux-image-7.3.0-15-generic",
     "linux-main-modules-v4l2loopback-7.3.0-15-generic",
     "linux-main-modules-zfs-7.3.0-15-generic",
-    "linux-modules-7.3.0-15-generic"
+    "linux-modules-7.3.0-15-generic",
+    "make"
   ],
   "packages": {
     "apparmor": {
@@ -77,6 +94,16 @@
       "Filename": "pool/main/c/cloud-init/cloud-init-base_26.2-0ubuntu3~26.10.2_all.deb",
       "SHA512": "4e774dcde7b9cab96b5603bc348be136b131966e7cff378bb38ec27619befb51045c19ed7a45f6b1a29f5396ccd4aea7014a87e79bf7db36f8de6cb5b0dcc6fd",
       "Version": "26.2-0ubuntu3~26.10.2"
+    },
+    "cpp-16": {
+      "Filename": "pool/universe/g/gcc-16/cpp-16_16.2.0-3ubuntu1_amd64.deb",
+      "SHA512": "e939593ff8af433a2414edebdfb38c48d5177bcdec2e90f052e5dca7380fa7220694ca7a5f0b99dd1adc7d1d3c565f4042b354be58403aed0880c912ed7baa52",
+      "Version": "16.2.0-3ubuntu1"
+    },
+    "cpp-16-x86-64-linux-gnu": {
+      "Filename": "pool/universe/g/gcc-16/cpp-16-x86-64-linux-gnu_16.2.0-3ubuntu1_amd64.deb",
+      "SHA512": "b6028d8fc898ef31ff32979efefd19947e3ba1ff76ac812545a5740b2672ccbc4d6ddc9eeb2d62d8f35a45ad5a237793dc6cc3954b84c102d67ab53f47d75db4",
+      "Version": "16.2.0-3ubuntu1"
     },
     "cups": {
       "Filename": "pool/main/c/cups/cups_2.4.16-1ubuntu3.3_amd64.deb",
@@ -162,6 +189,26 @@
       "Filename": "pool/main/f/fwupd/fwupd_2.1.6-3ubuntu4_amd64.deb",
       "SHA512": "1a4c73567a1d22a3042f767b37492afbb8ed807962899675e0acb2cad3dca112ada322c3bd183c5970b2051a75680239480c1d7cea5d7a9a9cfa017570c95616",
       "Version": "2.1.6-3ubuntu4"
+    },
+    "g++-16": {
+      "Filename": "pool/universe/g/gcc-16/g++-16_16.2.0-3ubuntu1_amd64.deb",
+      "SHA512": "3931561f42a2046aab8e59bf7066549cec5cbf1184c2f65f4a5a83f14e7896712fc86e480ef7ceece456d48e6ae4414174afcd8b91db5b88922bc6005a63cfca",
+      "Version": "16.2.0-3ubuntu1"
+    },
+    "g++-16-x86-64-linux-gnu": {
+      "Filename": "pool/universe/g/gcc-16/g++-16-x86-64-linux-gnu_16.2.0-3ubuntu1_amd64.deb",
+      "SHA512": "1ddafd3bc1863113255518513c7ca0643d6f0fdbc7bbe495e2033d0eeae413f6fdaaf7a502e7f46f1ff6eaa96e27fb7d1c0c669299b196855c4f3b75bb16aba1",
+      "Version": "16.2.0-3ubuntu1"
+    },
+    "gcc-16": {
+      "Filename": "pool/universe/g/gcc-16/gcc-16_16.2.0-3ubuntu1_amd64.deb",
+      "SHA512": "92311fb8c9623df78d45073a20c1188b07bcf92c00e2823f61090a094cfbbb4bdf6b0485f78e0942271cd3d33c26c1a5e25d7f45f5f6f82bec064c3b3daf04bc",
+      "Version": "16.2.0-3ubuntu1"
+    },
+    "gcc-16-x86-64-linux-gnu": {
+      "Filename": "pool/universe/g/gcc-16/gcc-16-x86-64-linux-gnu_16.2.0-3ubuntu1_amd64.deb",
+      "SHA512": "1819202ef71be3f6051d0051de308bd9bc19d39b1e8f38c00994342cc66ec2aaa9c710b8b40666f6d893905bff4031d6160b173991d56a50a8fc6174287997c8",
+      "Version": "16.2.0-3ubuntu1"
     },
     "gdm3": {
       "Filename": "pool/main/g/gdm3/gdm3_51.0-0ubuntu1.3_amd64.deb",
@@ -308,6 +355,11 @@
       "SHA512": "6d0ad4f569b1f4dc6b08257931df8b4b5af6031eca3687ddef8389c29692ac324e0a48fd088b3eb64b55f45ab00703ac02ef27cf9b6825e011c968ac39de8e8d",
       "Version": "3.3.3ubuntu0.2"
     },
+    "libasan8": {
+      "Filename": "pool/main/g/gcc-16/libasan8_16.2.0-3ubuntu1_amd64.deb",
+      "SHA512": "3f4053de66f4d6d87ae1ad7dc85d37a24494b451c74a37fa6e73b91f1ca1c5e66faed29e1cffc9398efe93fc9ccd64e8e4e7cd3d1fc17707fb1d06eab79e286e",
+      "Version": "16.2.0-3ubuntu1"
+    },
     "libasound2-data": {
       "Filename": "pool/main/a/alsa-lib/libasound2-data_1.2.16.1-1ubuntu0.1_all.deb",
       "SHA512": "b1a9c31f6f9a62df123fb67e08fdad11b033e1a97c768b20f09f940239757c698674c9aa40cb4ab0dc436b1ba7527fdb3150d2dcd8072a5ab53c9b43bb79eab5",
@@ -332,6 +384,11 @@
       "Filename": "pool/main/b/brotli/libbrotli1_1.2.0-4ubuntu0.1_amd64.deb",
       "SHA512": "f4a75458643a207d11ab78aac1e05277c4249a763932195e23ab4db2d981355ee6f75e233bbf5a651c1b81235d0d0a6743445ea5677bb126a463fb2bc810c441",
       "Version": "1.2.0-4ubuntu0.1"
+    },
+    "libbz2-1.0": {
+      "Filename": "pool/main/b/bzip2/libbz2-1.0_1.0.8-6ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "efbc9fce430c0ac75f14a24e1d7e081432e8b84dfe5263933d63a885f5ed86aa53a8463b12de3cad13a109b1e51a286ab0dcd2d26a10a57fcbb383812f5d844f",
+      "Version": "1.0.8-6ubuntu0.26.10.1"
     },
     "libc-bin": {
       "Filename": "pool/main/g/glibc/libc-bin_2.44-1ubuntu2.2_amd64.deb",
@@ -362,6 +419,11 @@
       "Filename": "pool/main/g/glibc/libc6-dev_2.44-1ubuntu2.2_amd64.deb",
       "SHA512": "5a3108c16ffbd98c96d0120a21b48b8a1635b1d6b8f8a30f17347c29a842eae4b5059273b30b0b4e6324f872477318eb7726265dfa273f243fff1364750fde9d",
       "Version": "2.44-1ubuntu2.2"
+    },
+    "libcc1-0": {
+      "Filename": "pool/main/g/gcc-16/libcc1-0_16.2.0-3ubuntu1_amd64.deb",
+      "SHA512": "7fe720b412f9184e493f8055a8b5477ba53d4f8cf6bcf2eb4d32291f11f74b2d15c7adb2221680b099657c2c30b71ada3435fbbcdc167534d6edf87fee372fce",
+      "Version": "16.2.0-3ubuntu1"
     },
     "libcups2t64": {
       "Filename": "pool/main/c/cups/libcups2t64_2.4.16-1ubuntu3.3_amd64.deb",
@@ -412,6 +474,11 @@
       "Filename": "pool/main/f/fwupd/libfwupd3_2.1.6-3ubuntu4_amd64.deb",
       "SHA512": "7c33d5e5c64f9f67cdd85357c5ddb642ec89ec196579eaae18cb01e5aa9c0b8f6031e10ff4ca772e1df977526c39a2e06e7b5bf11fca77c100bc6b7b80ef3923",
       "Version": "2.1.6-3ubuntu4"
+    },
+    "libgcc-16-dev": {
+      "Filename": "pool/universe/g/gcc-16/libgcc-16-dev_16.2.0-3ubuntu1_amd64.deb",
+      "SHA512": "88445e3498ed9ce0d8f998dde9b39a77d816a3fb4d5893a5db73c98171f67cd6b8b86d244425ab608f1a970ec0ee297d0b3ba945f11d77f11d8b770f03123fb1",
+      "Version": "16.2.0-3ubuntu1"
     },
     "libgdm1": {
       "Filename": "pool/main/g/gdm3/libgdm1_51.0-0ubuntu1.3_amd64.deb",
@@ -473,6 +540,11 @@
       "SHA512": "a81bb2bf8ffd7f0f3a95ef9462e07202ba287bf43a5d23fcf1fdd8350044607da76aa7ab73cc6e485579129c388777a06b55ae43f3513cd45f3d6fe1e66d6287",
       "Version": "3.24.4+dfsg0-0ubuntu10.3"
     },
+    "libhwasan0": {
+      "Filename": "pool/main/g/gcc-16/libhwasan0_16.2.0-3ubuntu1_amd64.deb",
+      "SHA512": "7aaced184db9da087fa17b4fb7142795e774fd1ec880cf04b42e7716da335844f7076dddeebea6a45897c4a38705fcf23f271b9619ef511dc22ee3bccaecb249",
+      "Version": "16.2.0-3ubuntu1"
+    },
     "libibus-1.0-5": {
       "Filename": "pool/main/i/ibus/libibus-1.0-5_1.5.34-1ubuntu3.1_amd64.deb",
       "SHA512": "99911ce01e335bc6a166c907f15dd6bd471fd57756adaf31f46ea7f717ceac1914f423d93415653411d9682935067843fe576370831141be4416ece4f520795f",
@@ -487,6 +559,11 @@
       "Filename": "pool/main/s/sssd/libipa-hbac0t64_2.12.0-4ubuntu4.1_amd64.deb",
       "SHA512": "a8f58f5899e736ca31078aee569f76a6e7ba5fd81baef1eef8e10eed074d7f2cd0a5554733936f5d0c1ebb045cc0c6bcc59f0a64cb81d1f41de57c7bb3d01abb",
       "Version": "2.12.0-4ubuntu4.1"
+    },
+    "libitm1": {
+      "Filename": "pool/main/g/gcc-16/libitm1_16.2.0-3ubuntu1_amd64.deb",
+      "SHA512": "fa7fbe533cf4e5067b5ef64060e4732dd7b67d4cbf1fc6554d5306a945ac9850433cbf7c797659d225e641454e9a07a7ab62d0fc3f447e632b520f6ea6834040",
+      "Version": "16.2.0-3ubuntu1"
     },
     "libjavascriptcoregtk-4.1-0": {
       "Filename": "pool/main/w/webkit2gtk/libjavascriptcoregtk-4.1-0_2.52.6-1ubuntu1.1_amd64.deb",
@@ -512,6 +589,11 @@
       "Filename": "pool/main/k/krb5/libkrb5support0_1.22.1-3ubuntu2.1_amd64.deb",
       "SHA512": "d1772ab9a5422caa1b82d439e7f78bb4edd52cd08cfeed5fde4a3d21c3ff02795ab7ac4bbb2ec9814dd9dfdeb455841b432ae49711ebe9658f3b3724f9ed780f",
       "Version": "1.22.1-3ubuntu2.1"
+    },
+    "liblsan0": {
+      "Filename": "pool/main/g/gcc-16/liblsan0_16.2.0-3ubuntu1_amd64.deb",
+      "SHA512": "a26e5fd1ec183ee94ce9d554996321ce55a0e166f95c4a265541667968b7686dafa05d4bef3c95437bd8c7e56f4a163048f34526368949eec08508f5148861af",
+      "Version": "16.2.0-3ubuntu1"
     },
     "liblzma5": {
       "Filename": "pool/main/x/xz-utils/liblzma5_5.8.3-1ubuntu1_amd64.deb",
@@ -623,6 +705,11 @@
       "SHA512": "cdc2ee8c21bd3462d8e80e0a9d537654598a28c93fca9aad4c1bac2240b3fe7d3655842062481c7dfaf6d2689845ac2fa6a75d6e2deedb90a44fcde03b4e06c3",
       "Version": "1.19+dfsg-2ubuntu0.26.10.1"
     },
+    "libquadmath0": {
+      "Filename": "pool/main/g/gcc-16/libquadmath0_16.2.0-3ubuntu1_amd64.deb",
+      "SHA512": "c648481cf60a6fbacdab3c32c24989d03f62186dfc3abb395fc313cf7dc99ebc6f7ed044b0f34ec4a3ab042d4b9c832c50f871086aed772f0d7632c0e93ee04f",
+      "Version": "16.2.0-3ubuntu1"
+    },
     "librest-1.0-0": {
       "Filename": "pool/main/libr/librest/librest-1.0-0_0.10.2-1ubuntu0.26.10.1_amd64.deb",
       "SHA512": "7ddb3e03889ad67294113b5aefab6170ae4f09fb03220e223573a77551208d6950d4168c2a8aabd64365722932824a993f91a9bcf4457812dd018c078ea515a9",
@@ -698,10 +785,25 @@
       "SHA512": "dc54f6848c22debfaab34430e693d0b693e49bc45cbd659f0239bdac3f5a8e17851f1ee46f7a51cf9eef32028cc982466f24e70921309caa1b7c6b08a30be5cf",
       "Version": "2.12.0-4ubuntu4.1"
     },
+    "libstdc++-16-dev": {
+      "Filename": "pool/universe/g/gcc-16/libstdc++-16-dev_16.2.0-3ubuntu1_amd64.deb",
+      "SHA512": "044d30a09f3dc17620eaf791487caa57f916b6c601e00286742a756b6419a4d54307931c6c4877c1e6ee04899227964d546296349abec9a0fb2634d1a57a476b",
+      "Version": "16.2.0-3ubuntu1"
+    },
     "libtk8.6": {
       "Filename": "pool/main/t/tk8.6/libtk8.6_8.6.18-1_amd64.deb",
       "SHA512": "55d3b66add0e31996cbe71921911c8a74c7e00e6d9dcb69eb45fb27c063c73c4dd0c40ff2fcc15c1f12241978b42ceafdbc275ebbb5aa3a0f2e1db11d00d35d3",
       "Version": "8.6.18-1"
+    },
+    "libtsan2": {
+      "Filename": "pool/main/g/gcc-16/libtsan2_16.2.0-3ubuntu1_amd64.deb",
+      "SHA512": "c4d1cf35b359dbac7ec65cdba6cb6241df44ac225bf36ecf9f01ec65965ce4ff58ea921c127a8562ac84be190ff85bc98d57287cda495bb5675ce5a1a4e3497e",
+      "Version": "16.2.0-3ubuntu1"
+    },
+    "libubsan1": {
+      "Filename": "pool/main/g/gcc-16/libubsan1_16.2.0-3ubuntu1_amd64.deb",
+      "SHA512": "c996aadae703fc4394d2784e094e05f297036a21a262d739579979c9c9b672a3aeb86f1c8ecfa10588fa640af367918879d5242f1b61a2cc3f3223d6af7d20ad",
+      "Version": "16.2.0-3ubuntu1"
     },
     "libwebkit2gtk-4.1-0": {
       "Filename": "pool/main/w/webkit2gtk/libwebkit2gtk-4.1-0_2.52.6-1ubuntu1.1_amd64.deb",
@@ -853,6 +955,11 @@
       "SHA512": "bfd55d1c3933f11fe9486d24fb91a3f38a7fd0beae13ed533be5099a47f369aedb95351270c00fb691d86f9ad20b343e50ecc0bbe3a4b2f8e130cd4bc6cd2650",
       "Version": "1:4.19.3-2ubuntu2.1"
     },
+    "make": {
+      "Filename": "pool/main/m/make-dfsg/make_4.4.1-3_amd64.deb",
+      "SHA512": "1cf0c338adc2bf03b70c037edc00912877354b15f2f10571f52197f3888f135170723e3bf4d6667f2c9cfa7b119c228185abae2009a8cd869ba2557038fad05e",
+      "Version": "4.4.1-3"
+    },
     "network-manager": {
       "Filename": "pool/main/n/network-manager/network-manager_1.58.1-1ubuntu3.1_amd64.deb",
       "SHA512": "7c7804cc1524da5b47ed0892c1a154a9479b577b01ec456d6ae224de725b110d4f75fac7910e44eac397a2eca807050b2d4611dfb313c6ed2d317b3554003dad",
@@ -894,9 +1001,9 @@
       "Version": "1:4.19.3-2ubuntu2.1"
     },
     "patch": {
-      "Filename": "pool/main/p/patch/patch_2.8-2ubuntu0.26.10.1_amd64.deb",
-      "SHA512": "6ffd3824959edcf976b070ca142622ab1ca374fa0266fc63a0739870057ec6bbb0d2c123f20532545bc0ebbf4283aeded7ea48d61fc5334cef538424810a3cf7",
-      "Version": "2.8-2ubuntu0.26.10.1"
+      "Filename": "pool/main/p/patch/patch_2.8-2ubuntu0.26.10.2_amd64.deb",
+      "SHA512": "4a7ad0fd92726809fca3fd325d4bd0021cbe88021c37634ee0e6a8b4286812b8adf583a5cf2d373fe54d997b6958e052be85463475d2e356a6698c1becf33c0b",
+      "Version": "2.8-2ubuntu0.26.10.2"
     },
     "perl": {
       "Filename": "pool/main/p/perl/perl_5.42.3-1ubuntu0.1_amd64.deb",

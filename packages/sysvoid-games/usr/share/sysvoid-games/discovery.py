@@ -45,6 +45,10 @@ def steam_inventory(home):
 
     found = {}
     proton = set()
+    for root in [*libraries, Path("/usr/share/steam")]:
+        for tool in (root / "compatibilitytools.d").glob("GE-Proton*"):
+            if (tool / "proton").is_file() and (tool / "compatibilitytool.vdf").is_file():
+                proton.add(tool.name)
     for root in sorted(libraries):
         apps = root / "steamapps"
         for manifest in apps.glob("appmanifest_*.acf"):

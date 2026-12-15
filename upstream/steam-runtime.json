@@ -65,9 +65,9 @@
     "SHA512": "309ca3d425801f1c247abfee3e1dba495f03c02c212a82ff67e9ebe434f3bc875f266347d20e5577f755d487a9caa7d02be6fd9deed81b78d3d53386c6ee68f4"
   },
   "libbz2-1.0_i386": {
-    "Version": "1.0.8-6build2",
-    "Filename": "pool/main/b/bzip2/libbz2-1.0_1.0.8-6build2_i386.deb",
-    "SHA512": "8bbdb89d473d801638b9c89e79bc87b0813bbc6db84d16c4a04e59232901c337e9360c158bcbca2f41eb2a7c0545d0630d0cccf0922829d007a119471420636c"
+    "Version": "1.0.8-6ubuntu0.26.10.1",
+    "Filename": "pool/main/b/bzip2/libbz2-1.0_1.0.8-6ubuntu0.26.10.1_i386.deb",
+    "SHA512": "12d781c2de432631ae23874191b5c1efd63928fa1c3b66df5b257d843e673bcf08741b4e12854e4ca3b72c92793548c00e97feb8cd94b6ba54e27e26e3588a05"
   },
   "libc-gconv-modules-extra_i386": {
     "Version": "2.44-1ubuntu2.2",

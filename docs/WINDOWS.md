@@ -13,7 +13,18 @@ Check the displayed path, choose a short profile name and click Run.
 Use the same profile for the installer, the installed program and any
 updates. Choose another name for an independent Windows environment.
 Names accept lowercase letters, digits, hyphens and underscores, beginning
-with a letter or digit. No system-wide default file handler is forced.
+with a letter or digit. On first login sysVoid sets per-user file associations for supported types
+when no explicit preference was found in the standard user mimeapps files.
+Open With remains available. On gaming images the launcher suggests a Vulkan
+profile for recognized Battle.net, EA, Epic, GOG and Ubisoft setup filenames.
+Use the same game profile for a launcher, its patches and its games. Select
+the launcher from the installed application's menu to install games in it.
+
+Windows Apps scans the first 16 MiB of EXEs for common DLL names and can
+offer verified Microsoft Visual C++ v14 or legacy DirectX setup. These are
+hints. Packed executables, MSI dependencies, .NET and nested installers
+may require manual configuration. Skip the prompt if the runtime already
+works. Gaming Center has separate dependency controls.
 
 Files may offer Linux's **Run** action for an EXE marked executable, for
 example on an optical disc. Use **Open With** or select the file directly
@@ -51,8 +62,31 @@ x86 and x64 console executables, a per-user MSI, a graphical editor and
 independent registry and file state. No claim is made for drivers, games,
 anti-cheat, .NET, browser engines or arbitrary commercial applications.
 Automatic Mono and Gecko downloads are suppressed during initial setup.
-Applications may require additional components. Automatic Windows menu
-imports are disabled. Open installed executables from Files or the CLI.
+Applications may require additional components.
+
+## App Manager
+
+Open **sysVoid App Manager** from Applications or **Apps** in Gaming Center.
+Choose a task and then a profile. **Uninstall an MSI program** and **Repair
+an MSI program** use registered Windows Installer product IDs and require
+confirmation. Other programs use **Add or remove programs** and the vendor's
+own wizard. Some offer only repair or require original media. Removing a
+Gaming Center entry keeps the program installed.
+
+The login helper checks standard Windows Desktop and Start Menu folders
+every 45 seconds for .lnk shortcuts. It creates native entries and removes
+its managed entries when source links disappear. It ignores Startup links.
+Icons use extracted Wine artwork where available, with a generic fallback.
+Desktop launchers can be pinned from an existing Start Menu shortcut.
+If a vendor creates no link, launch its installed EXE from Files.
+Review shortcuts before launching. They run with your account permissions.
+
+Close all applications in a profile before backing it up. Backups are local
+copies in ~/.local/share/sysvoid/backups. Restore to an unused profile name.
+Symlinks and registry values are preserved. External files, Steam libraries,
+the Gaming Center database and files reached through symlinks are outside
+the backup. Some absolute paths may require the original profile name.
+No automatic deletion of leftover files or shared profiles is attempted.
 
 ## Rebuild
 

@@ -84,3 +84,29 @@ desktop upgrades. It skips existing Debian Steam installations. It never
 scans user homes or edits libraries. The launcher includes Valve’s stable
 APT source. Client updates and Proton downloads require internet access.
 Test Open Steam, sign-in, library rescan and game launches separately.
+
+## Developer tools and GE-Proton
+
+Install native build dependencies including zstd. After reviewing the stable
+Go, LLVM and GE-Proton URLs and digests in upstream/tools.json, run
+
+```sh
+mkdir -p "$work/tools"
+bash scripts/build-extras.sh "$work/tools" "$work/extras"
+```
+
+Use a filesystem with space for at least 15 GiB of extracted files plus the
+archives, deb and image build intermediates. Add
+`--extras "$work"/extras/sysvoid-extras*.deb` to the full Steam build.
+The desktop update plan installs gcc-16, g++-16 and make. The private extras
+package puts developer commands in /opt/sysvoid/bin on login. Test
+`python --version`, `gcc --version`, `clang --version` and `go version` in a
+new session. Ubuntu retains python3. Use `python -m venv` for new projects.
+
+GE-Proton is a community Steam compatibility tool. Check the game properties
+in Steam to select it. Steam manages its own official Proton and Experimental
+builds and can download supporting Linux runtimes. Local EXEs use Wine.
+Refresh pinned archives and bump the extras package version for each tool
+update. The custom CPython, LLVM, Go and GE-Proton builds require a new
+package for updates. Check the source archive root names, Steam tool path
+and tests on each refresh. Keep private packages outside source control.

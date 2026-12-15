@@ -273,6 +273,7 @@ def main():
                 return subprocess.run(app["command"](installer, []), cwd=temp, env=env).returncode
         args = performance(app["command"](path, opt.args), env, opt.preset, opt.metrics)
         result = subprocess.run(args, cwd=path.parent, env=env)
+        app["sync_links"](profile)
         if result.returncode and gui:
             raise ValueError(f"{path.name} exited with code {result.returncode}. Check logs in {base}.")
         return result.returncode

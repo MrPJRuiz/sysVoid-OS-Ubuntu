@@ -20,6 +20,10 @@ if [ -f "$target/curtin/apply-updates.sh" ]; then
     rmdir "$target/curtin/updates"
     rm -- "$target/curtin/additions" "$target/curtin/apply-updates.sh"
 fi
+if [ -f "$target/curtin/sysvoid-extras.deb" ]; then
+    curtin in-target --target="$target" -- dpkg --install /curtin/sysvoid-extras.deb
+    rm -- "$target/curtin/sysvoid-extras.deb"
+fi
 if [ -f "$target/curtin/install-steam.sh" ]; then
     curtin in-target --target="$target" -- /bin/sh /curtin/install-steam.sh
     rm -- "$target/curtin/steam/"*.deb "$target/curtin/install-steam.sh"

@@ -1,0 +1,14 @@
+{
+  "llvm.tar.zst": [
+    "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.8/LLVM-23.1.8-Linux-X64.tar.zst",
+    "d14d3b1a4aa77813d489e79ea27c9dd8f9d560f6be416ece307dffaf8e3a4c0b"
+  ],
+  "go.tar.gz": [
+    "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz",
+    "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91"
+  ],
+  "GE.tar.gz": [
+    "https://github.com/GloriousEggroll/proton-ge-custom/releases/download/GE-Proton11-19/GE-Proton11-19-x86_64.tar.gz",
+    "84f8a906b3bf0597489050ddc709f205ba13668debeb412e26c921675b877f9f"
+  ]
+}

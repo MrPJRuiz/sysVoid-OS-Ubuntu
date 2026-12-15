@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=sysVoid App Manager
+Comment=Install or remove Windows apps and manage shortcuts
+Exec=/usr/bin/sysvoid-app-manager
+Icon=system-software-install
+Terminal=false
+Categories=Settings;Utility;
+Keywords=Windows;Uninstall;Programs;Repair;Apps;

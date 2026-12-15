@@ -62,7 +62,7 @@ class WindowsTests(unittest.TestCase):
             binary = work / "pkg/usr/bin/sysvoid-windows"
             self.assertTrue(os.access(binary, os.X_OK))
             self.assertEqual(binary.read_bytes(), LAUNCHER.read_bytes())
-            entry, = (work / "pkg/usr/share/applications").glob("*.desktop")
+            entry = work / "pkg/usr/share/applications/org.sysvoid.Windows.desktop"
             self.assertIn("Exec=/usr/bin/sysvoid-windows open %f", entry.read_text())
 
 

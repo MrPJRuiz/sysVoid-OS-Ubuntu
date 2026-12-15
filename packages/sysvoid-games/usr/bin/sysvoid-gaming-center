@@ -224,6 +224,9 @@ def main():
 
         graphics_button = button("Graphics", graphics)
         graphics_button.set_valign(Gtk.Align.CENTER)
+        apps = button("Apps", lambda: subprocess.Popen(["/usr/bin/sysvoid-app-manager"]))
+        apps.set_valign(Gtk.Align.CENTER)
+        header.append(apps)
         header.append(graphics_button)
         pads = button("Controllers", controllers)
         pads.set_valign(Gtk.Align.CENTER)

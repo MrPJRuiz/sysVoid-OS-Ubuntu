@@ -1,4 +1,4 @@
-# sysVoid Gaming Center 0.7
+# sysVoid Gaming Center 0.10
 
 Open **sysVoid Gaming Center** and choose **Add game**. You can also use
 **Open With** on an EXE or MSI to prefill the form. Opening a file this
@@ -51,7 +51,7 @@ downloads client updates. Sign in, install a game and choose
 **Rescan**. **Play in Steam** sends the app ID to the registered Steam
 handler. Steam manages its own updates, controller configuration and
 [Proton compatibility](https://github.com/ValveSoftware/Proton).
-Gaming Center lists recognized installed Proton tools on rescan.
+Gaming Center lists recognized Steam-managed and GE-Proton tools on rescan.
 It checks Steam manifests and the presence of a proton executable.
 This list does not indicate which tool a particular game uses.
 Use Steam’s per-game compatibility settings to select Proton. Gaming

@@ -1,9 +1,9 @@
 Package: sysvoid-games
-Version: 0.9.0-1
+Version: 0.10.0-1
 Architecture: amd64
 Section: games
 Priority: optional
 Maintainer: sysVoid OS <packages@sysvoid.invalid>
-Depends: cabextract, sysvoid-windows (>= 0.1.0-2), libvulkan1, vulkan-tools, gamemode, mangohud, ubuntu-drivers-common, pkexec, python3, python3-gi, gir1.2-gtk-4.0, zenity
+Depends: cabextract, sysvoid-windows (>= 0.2.0-2), libvulkan1, vulkan-tools, gamemode, mangohud, ubuntu-drivers-common, pkexec, python3, python3-gi, gir1.2-gtk-4.0, zenity
 Description: sysVoid OS launcher for trusted Windows games
  Runs Windows games in dedicated Wine profiles with DXVK and VKD3D-Proton.

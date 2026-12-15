@@ -1,0 +1,293 @@
+#!/usr/bin/python3 -I
+"""Per-user Windows profile management and safe native shortcut export."""
+import argparse
+import hashlib
+import os
+from pathlib import Path
+import re
+import runpy
+import shutil
+import subprocess
+import sys
+import time
+
+ROOT = Path.home() / ".local/share/sysvoid/windows"
+ARCHIVE = ROOT.parent / "backups"
+LAUNCH = Path("/usr/bin/sysvoid-windows")
+GAME = Path("/usr/bin/sysvoid-games")
+MARKER = "X-sysVoid-Managed=true"
+ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,47}")
+
+
+def profiles(root):
+    return sorted(p.name for p in root.glob("*") if ID.fullmatch(p.name)
+                  and not p.is_symlink() and (p / "ready").is_file())
+
+
+def targets(base):
+    drive = base / "prefix/drive_c"
+    folders = [(base / "home/Desktop", True),
+               (drive / "ProgramData/Microsoft/Windows/Start Menu/Programs", False)]
+    for user in (drive / "users").glob("*"):
+        folders.extend([(user / "Desktop", True),
+                        (user / "AppData/Roaming/Microsoft/Windows/Start Menu/Programs", False)])
+    found = {}
+    for folder, desktop in folders:
+        try:
+            folder = folder.resolve(strict=True)
+            if not folder.is_relative_to(base.resolve()):
+                continue
+            for link in folder.rglob("*"):
+                if (link.suffix.lower() != ".lnk" or link.is_symlink() or not link.is_file()
+                        or "startup" in (p.lower() for p in link.parts)
+                        or not link.resolve().is_relative_to(base.resolve())):
+                    continue
+                name = re.sub(r"[\x00-\x1f\\]", " ", link.stem).strip()
+                if not name or name.lower().startswith(("uninstall", "remove ")):
+                    continue
+                key = hashlib.sha256(name.casefold().encode()).hexdigest()[:24]
+                if key not in found or desktop:
+                    found[key] = (link, name, desktop)
+        except (OSError, RuntimeError):
+            continue
+    return found
+
+
+def icon_for(base, name):
+    data = base / "home/.local/share"
+    for entry in (data / "applications/wine").rglob("*.desktop"):
+        if entry.stem != name or entry.is_symlink() or entry.stat().st_size > 65536:
+            continue
+        for line in entry.read_text(errors="replace").splitlines():
+            if re.fullmatch(r"Icon=[A-Za-z0-9._-]+", line):
+                icon = line[5:]
+                for size in (256, 128, 64, 48, 32):
+                    png = data / f"icons/hicolor/{size}x{size}/apps/{icon}.png"
+                    if png.is_file() and png.resolve().is_relative_to(data.resolve()):
+                        return str(png).replace("\\", "\\\\")
+    return "application-x-ms-dos-executable"
+
+
+def sync(base, applications, desktop, pin=None):
+    if not ID.fullmatch(base.name) or base.is_symlink() or not (base / "ready").is_file():
+        raise ValueError("Unknown profile")
+    prefix = "sysvoid-link-" + base.name + "--"
+    wanted = set()
+    for key, (link, title, on_desktop) in targets(base).items():
+        filename = prefix + key + ".desktop"
+        wanted.add(filename)
+        if not pin and (applications / filename).is_file() and (
+                not desktop or not on_desktop or (desktop / filename).is_file()):
+            continue
+        text = ("[Desktop Entry]\nType=Application\n" + MARKER + "\nName=" + title +
+                "\nIcon=" + icon_for(base, title) + "\nExec=/usr/bin/sysvoid-app-manager --launch " +
+                base.name + " " + key + "\nTerminal=false\nCategories=Utility;\n")
+        for folder in [applications] + ([desktop] if desktop and (on_desktop or key == pin) else []):
+            folder.mkdir(parents=True, exist_ok=True)
+            path = folder / filename
+            try:
+                with path.open("x") as out:
+                    out.write(text)
+                path.chmod(0o755)
+                if folder == desktop:
+                    subprocess.run(["gio", "set", str(path), "metadata::trusted", "true"], check=False)
+            except FileExistsError:
+                pass
+    for folder in (applications, desktop):
+        if not folder:
+            continue
+        for path in folder.glob(prefix + "*.desktop"):
+            if (path.name not in wanted and re.fullmatch(re.escape(prefix) + r"[0-9a-f]{24}\.desktop", path.name)
+                    and not path.is_symlink() and path.is_file() and path.stat().st_size < 8192
+                    and MARKER in path.read_text(errors="replace").splitlines()):
+                path.unlink()
+
+
+def desktop_dir():
+    result = subprocess.run(["xdg-user-dir", "DESKTOP"], capture_output=True, text=True)
+    folder = Path(result.stdout.strip())
+    return folder if folder.is_absolute() and folder != Path.home() else None
+
+
+def refresh(base, pin=None):
+    sync(base, Path.home() / ".local/share/applications", desktop_dir(), pin)
+
+
+def launch(base, key, app):
+    match = targets(base).get(key)
+    if not match:
+        raise ValueError("Shortcut unavailable. Refresh Windows Apps.")
+    env = app["prepare"](base.name)
+    if base.name.startswith("game-vulkan-"):
+        env["WINEDLLOVERRIDES"] += ";d3d8,d3d9,d3d10core,d3d11,dxgi,d3d12,d3d12core=n;msvcp140,vcruntime140=n,b"
+    subprocess.Popen([app["BIN"] / "wine", "start.exe", "/unix", match[0]], env=env, cwd=base)
+
+
+def choose(title, rows):
+    if not rows:
+        raise ValueError("No entries found. Install a Windows program first.")
+    return dialog("--list", "--no-markup", "--width=620", "--height=420",
+                  "--text=" + title, "--column=ID", "--column=Name", "--hide-column=1",
+                  *(value for row in rows for value in row))
+
+
+def backup(source, dest):
+    if source.is_symlink() or not (source / "ready").is_file() or dest.exists() or dest.is_symlink():
+        raise ValueError("Choose an existing profile and an unused destination.")
+    dest.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    shutil.copytree(source, dest, symlinks=True)
+
+
+def msi_products(base):
+    """Only accept Windows Installer GUIDs. Never execute a registry command string."""
+    found = {}
+    for hive in ("system.reg", "user.reg"):
+        path = base / "prefix" / hive
+        if not path.is_file() or path.is_symlink():
+            continue
+        guid = None
+        with path.open(errors="replace") as stream:
+            for line in stream:
+                if line.startswith("["):
+                    match = re.fullmatch(
+                        r"\[Software\\\\(?:Wow6432Node\\\\)?Microsoft\\\\Windows\\\\CurrentVersion"
+                        r"\\\\Uninstall\\\\(\{[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\})\].*",
+                        line.strip(), re.I)
+                    guid = match[1] if match else None
+                    title, registered = None, False
+                elif guid:
+                    if line.startswith('"DisplayName"="'):
+                        title = line.strip()[15:-1].strip()
+                    if line.lower().startswith('"windowsinstaller"=dword:00000001'):
+                        registered = True
+                    if title and registered:
+                        found[guid] = title
+    return found
+
+
+def service_msi(base, app, action):
+    products = msi_products(base)
+    product = choose("Installed MSI programs", sorted(products.items()))
+    title = products[product]
+    verb = "Uninstall" if action == "msi" else "Repair"
+    dialog("--question", "--no-markup", "--default-cancel", "--text=" + verb + " " + title + "?")
+    env = app["prepare"](base.name)
+    mode = "/x" if action == "msi" else "/fomus"
+    subprocess.run([app["BIN"] / "wine", "msiexec.exe", mode, product, "/passive", "/norestart"],
+                   env=env, cwd=base, check=True)
+    refresh(base)
+    dialog("--info", "--no-markup", "--text=" + verb + " completed for " + title)
+
+
+def manage(app):
+    while True:
+        names = profiles(ROOT)
+        action = choose("sysVoid App Manager", [("install", "Install or run an EXE or MSI"),
+            ("msi", "Uninstall an MSI program"), ("repair", "Repair an MSI program"),
+            ("remove", "Add or remove programs · vendor setup"), ("open", "Open a Windows shortcut"),
+            ("pin", "Create desktop shortcut"), ("drive", "Browse installed files"),
+            ("deps", "Manage game dependencies and graphics"), ("settings", "Windows compatibility settings"),
+            ("sync", "Refresh menu and desktop shortcuts"), ("backup", "Back up a closed profile"),
+            ("restore", "Restore a backup to an unused profile")])
+        if action == "install":
+            subprocess.run([LAUNCH, "open"])
+            continue
+        if action == "deps":
+            subprocess.Popen(["/usr/bin/sysvoid-gaming-center"])
+            return
+        if action == "restore":
+            saved = [d for d in ARCHIVE.glob("*/*") if d.parent.name.isdigit()
+                     and not d.parent.is_symlink() and ID.fullmatch(d.name) and (d / "ready").is_file()]
+            item = saved[int(choose("Choose a backup", [(str(i), f"{p.name} · {p.parent.name}")
+                                                       for i, p in enumerate(saved)]))]
+            name = dialog("--entry", "--text=Unused profile name", "--entry-text=" + item.name)
+            base = app["location"](name)
+            backup(item, base)
+            refresh(base)
+            continue
+        if action == "sync":
+            for name in names:
+                refresh(ROOT / name)
+            continue
+        name = choose("Choose the Windows environment", [(n, n) for n in names])
+        base = ROOT / name
+        if action in ("msi", "repair"):
+            service_msi(base, app, action)
+        elif action == "drive":
+            subprocess.Popen(["xdg-open", base / "prefix/drive_c"])
+        elif action in ("open", "pin"):
+            key = choose("Choose a shortcut", [(k, v[1]) for k, v in targets(base).items()])
+            if action == "pin":
+                refresh(base, key)
+            else:
+                launch(base, key, app)
+        elif action == "backup":
+            dialog("--question", "--text=Close all programs in this profile before copying. Continue?")
+            backup(base, ARCHIVE / str(int(time.time())) / name)
+            dialog("--info", "--text=Backup complete.")
+        else:
+            executable = "uninstaller" if action == "remove" else "winecfg"
+            subprocess.run([app["BIN"] / "wine", executable], env=app["prepare"](name), cwd=base, check=True)
+            refresh(base)
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--launch", nargs=2)
+    parser.add_argument("--sync")
+    parser.add_argument("--login", action="store_true")
+    parser.add_argument("--watch", action="store_true")
+    args = parser.parse_args()
+    if os.geteuid() == 0:
+        parser.error("Use a regular desktop account")
+    app = runpy.run_path(str(LAUNCH))
+    dialog = app["dialog"]
+    try:
+        if args.login:
+            # Prefer explicit user associations. Initialize defaults once.
+            marker = ROOT.parent / "apps-initialized"
+            if not marker.exists():
+                marker.parent.mkdir(parents=True, exist_ok=True)
+                for mime in ("application/x-msi", "application/x-ms-dos-executable",
+                             "application/x-msdownload", "application/vnd.microsoft.portable-executable"):
+                    preferences = [Path.home() / ".config/mimeapps.list",
+                                   Path.home() / ".local/share/applications/mimeapps.list"]
+                    if any(p.is_file() and any(line.startswith(mime + "=")
+                                               for line in p.read_text(errors="replace").splitlines())
+                           for p in preferences):
+                        continue
+                    current = subprocess.run(["xdg-mime", "query", "default", mime],
+                                             text=True, capture_output=True).stdout.strip()
+                    if current in ("", "org.sysvoid.Games.desktop", "org.gnome.FileRoller.desktop",
+                                   "org.gnome.ArchiveManager.desktop"):
+                        subprocess.run(["xdg-mime", "default", "org.sysvoid.Windows.desktop", mime])
+                marker.touch()
+            ge = Path("/usr/share/steam/compatibilitytools.d/GE-Proton11-19-x86_64")
+            if (ge / "proton").is_file():
+                link = Path.home() / ".local/share/Steam/compatibilitytools.d" / ge.name
+                link.parent.mkdir(parents=True, exist_ok=True)
+                if not link.exists() and not link.is_symlink():
+                    link.symlink_to(ge)
+            desktop = desktop_dir()
+            while True:
+                for name in profiles(ROOT):
+                    try:
+                        sync(ROOT / name, Path.home() / ".local/share/applications", desktop)
+                    except (OSError, ValueError) as error:
+                        print(error, file=sys.stderr)
+                if not args.watch:
+                    break
+                time.sleep(45)
+        elif args.launch:
+            launch(app["location"](args.launch[0]), args.launch[1], app)
+        elif args.sync:
+            refresh(app["location"](args.sync))
+        else:
+            manage(app)
+    except (ValueError, OSError, subprocess.CalledProcessError) as exc:
+        if args.sync or args.login:
+            print(exc, file=sys.stderr)
+        else:
+            dialog("--error", "--no-markup", "--text=" + str(exc))
+        sys.exit(1)

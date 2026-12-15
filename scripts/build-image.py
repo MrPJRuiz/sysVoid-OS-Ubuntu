@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import re
 import shlex
+import shutil
 import subprocess
 import tempfile
 
@@ -168,7 +169,7 @@ def stage_updates(files, pool, python_deb, work):
     files["curtin/additions"] = additions
 
 
-def build(iso, profile, out, work, installer=None, windows=None, games=None, updates=None, python_deb=None, steam=None):
+def build(iso, profile, out, work, installer=None, windows=None, games=None, updates=None, python_deb=None, steam=None, extras=None):
     if digest(iso) != LOCK["sha256"]:
         raise ValueError("Input differs from pinned ISO")
     tree = work / "tree"
@@ -193,6 +194,8 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
     files = profile_files(profile, original)
     if bool(updates) != bool(python_deb) or (updates and ART not in files):
         raise ValueError("Offline upgrades require the sysVoid profile, --updates and --python-deb")
+    if extras and not steam:
+        raise ValueError("Extras require the updated Steam image")
     if steam:
         if not (games and updates and installer):
             raise ValueError("Steam requires an updated gaming image with the installer")
@@ -204,6 +207,11 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
         stage_branding(files, original, work)
         if steam:
             stage_steam(files, steam)
+            if extras:
+                name = subprocess.check_output(["dpkg-deb", "-f", extras, "Package"], text=True).strip()
+                if name != "sysvoid-extras":
+                    raise ValueError("Unexpected extras package")
+                files["curtin/sysvoid-extras.deb"] = extras
         if updates:
             stage_updates(files, updates, python_deb, work)
         if windows:
@@ -265,7 +273,7 @@ def add_layer(base, original, files, work):
             print(row, file=definitions)
         for i, (name, path) in enumerate(files.items()):
             data = work / f"payload{i}"
-            data.write_bytes(path.read_bytes())
+            shutil.copyfile(path, data)
             print(f"{name} F {root[2]} {file_mode(name)} 0 0 cat {shlex.quote(str(data))}", file=definitions)
     rebuilt = work / "rebuilt.squashfs"
     run("mksquashfs", empty, rebuilt, "-noappend", "-no-progress", "-exit-on-error",
@@ -288,6 +296,9 @@ def layer_size(files):
 
 def remaster(iso, tree, changes, files, out, work):
     extra = layer_size(files)
+    if "curtin/sysvoid-extras.deb" in files:
+        # Allow for the expanded developer tools while the package is still staged.
+        extra += 15 * 1024 ** 3
     # Sibling .size files describe individual layer deltas.
     size = "casper/minimal.size"
     changes[size] = work / "minimal.size"
@@ -334,7 +345,7 @@ export theme"""))
     for name, data in changes.items():
         args.extend(["-map", data, "/" + name])
     run("xorriso", "-indev", iso, "-outdev", image, "-overwrite", "on",
-        *args, "-boot_image", "any", "replay", "-commit", "-end")
+        "-file_size_limit", "16g", "--", *args, "-boot_image", "any", "replay", "-commit", "-end")
     verify = work / "verify"
     run("xorriso", "-osirrox", "on", "-indev", image, "-extract", "/", verify)
     subprocess.run(["md5sum", "--quiet", "-c", "md5sum.txt"], cwd=verify, check=True)
@@ -363,7 +374,8 @@ if __name__ == "__main__":
     parser.add_argument("--updates", type=Path, help="locked Ubuntu update directory")
     parser.add_argument("--python-deb", type=Path, help="trusted local sysVoid CPython package")
     parser.add_argument("--steam", type=Path, help="verified Steam pool for private gaming images")
+    parser.add_argument("--extras", type=Path, help="locally built developer tools and GE-Proton")
     args = parser.parse_args()
     args.output.mkdir()
     with tempfile.TemporaryDirectory(dir=args.output.resolve().parent, prefix="sysvoid-") as tmp:
-        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer, args.windows, args.games, args.updates, args.python_deb, args.steam)
+        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer, args.windows, args.games, args.updates, args.python_deb, args.steam, args.extras)
