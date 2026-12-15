@@ -20,6 +20,14 @@ class Discovery(unittest.TestCase):
         (apps / f"appmanifest_{key}.acf").write_text(
             f'"appid" "{key}"\n"name" "{name}"\n"StateFlags" "{flags}"\n"installdir" "{name}"\n')
 
+    def test_installed_proton_tools(self):
+        self.manifest(self.apps, 123)
+        self.manifest(self.apps, 456, name="Proton Experimental")
+        self.manifest(self.apps, 789, name="Proton Incomplete")
+        (self.apps / "common/Proton Experimental/proton").touch()
+        self.assertEqual(tools["steam_inventory"](self.home),
+                         ([("123", "My Game")], ["Proton Experimental"]))
+
     def test_multiple_libraries_and_deduplication(self):
         extra = self.home / "External Drive"
         self.manifest(self.apps, 123)

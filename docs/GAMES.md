@@ -43,11 +43,17 @@ leaves the EXE on disk, so it can appear again as a suggestion.
 
 **Steam** lists installed apps separately. **Get Steam** opens
 [Valve’s download page](https://store.steampowered.com/about/) when no
-Steam URI handler is registered. Steam and Proton are not bundled.
-Install and sign into the Linux Steam client, install a game and choose
+Steam URI handler is registered. Private images built with `--steam`
+include [Valve’s stable launcher](https://repo.steampowered.com/steam/)
+and 32-bit libraries. Open Steam from Applications or Gaming Center while
+online. Steam may ask you to authenticate a package list refresh, then
+downloads client updates. Sign in, install a game and choose
 **Rescan**. **Play in Steam** sends the app ID to the registered Steam
 handler. Steam manages its own updates, controller configuration and
 [Proton compatibility](https://github.com/ValveSoftware/Proton).
+Gaming Center lists recognized installed Proton tools on rescan.
+It checks Steam manifests and the presence of a proton executable.
+This list does not indicate which tool a particular game uses.
 Use Steam’s per-game compatibility settings to select Proton. Gaming
 Center’s Wine renderer, HUD and prefix settings apply only to local entries.
 

@@ -274,15 +274,19 @@ def main():
                 status.set_text(str(error))
 
         def discover(page, saved):
-            def display(titles, candidates):
+            def display(titles, candidates, proton):
                 if page.get_root() is not win:
                     return False
                 refresh.set_sensitive(True)
                 section = box()
                 section.append(label(f"STEAM   /   {len(titles)}", "lime", hexpand=True))
                 available = Gio.AppInfo.get_default_for_uri_scheme("steam")
-                section.append(button("Open Steam" if available else "Get Steam", steam))
+                section.append(button("Open Steam" if available else "Get Steam", steam, True))
                 page.append(section)
+                if available:
+                    note = ("Installed tools · " + ", ".join(proton) if proton else
+                            "Steam downloads Proton when a Windows game needs it. First launch requires internet.")
+                    page.append(label(note, "muted", wrap=True))
                 if not titles:
                     page.append(label("Install a game in Steam, then select Rescan.", "muted"))
                 for appid, name in titles:
@@ -310,10 +314,10 @@ def main():
                 return False
 
             def scan():
-                titles = tools["steam_games"](Path.home())
+                titles, proton = tools["steam_inventory"](Path.home())
                 candidates = [item for item in tools["windows_games"](DATA / "windows")
                               if str(item[0]) not in saved]
-                GLib.idle_add(display, titles, candidates)
+                GLib.idle_add(display, titles, candidates, proton)
 
             refresh.set_sensitive(False)
             threading.Thread(target=scan, daemon=True).start()

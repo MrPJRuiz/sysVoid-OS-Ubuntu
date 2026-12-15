@@ -1,5 +1,5 @@
 #!/bin/sh
-# This runs on the live system. Only dpkg runs inside the freshly installed OS.
+# This runs on the live system. Package operations run inside the freshly installed OS.
 set -eu
 target=${TARGET_MOUNT_POINT:?Missing curtin target}
 test "$target" = /target
@@ -19,6 +19,11 @@ if [ -f "$target/curtin/apply-updates.sh" ]; then
     rm -- "$target/curtin/updates/"*.deb
     rmdir "$target/curtin/updates"
     rm -- "$target/curtin/additions" "$target/curtin/apply-updates.sh"
+fi
+if [ -f "$target/curtin/install-steam.sh" ]; then
+    curtin in-target --target="$target" -- /bin/sh /curtin/install-steam.sh
+    rm -- "$target/curtin/steam/"*.deb "$target/curtin/install-steam.sh"
+    rmdir "$target/curtin/steam"
 fi
 rm -- "$target/curtin/sysvoid-branding.deb" "$target/curtin/curtin-hooks"
 rmdir --ignore-fail-on-non-empty "$target/curtin"

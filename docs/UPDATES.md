@@ -50,3 +50,37 @@ against refreshed lists, and refresh snaps online. Run
 `sysvoid-games --profile NAME --check` with dependencies installed.
 Record both architectures, API and feature level. Require a physical GPU
 test with a DX12 game before claiming hardware support.
+
+## Steam for private gaming images
+
+Build on the updated gaming baseline. Use an isolated APT configuration
+with its own lists, sources and cache, a copy of /var/lib/dpkg/status from
+the updated target before Steam installation, and the following setting.
+
+```
+APT::Architectures { "amd64"; "i386"; };
+```
+
+Include the signed Ubuntu sources and [Valve’s stable repository](https://repo.steampowered.com/steam/)
+for amd64 and i386. Scope the Valve signing key to that source with
+signed-by. Refresh both sets of lists with the same configuration.
+
+```sh
+apt-get -c "$config" -o APT::Update::Error-Mode=any update
+python3 scripts/steam-runtime.py --plan "$config" > steam-candidate.json
+diff -u upstream/steam-runtime.json steam-candidate.json
+```
+
+Review changes before updating the lock. Run
+`python3 scripts/steam-runtime.py --fetch "$work/steam"` and add
+`--steam "$work/steam"` to the full gaming image command along with
+--installer, --windows, --games, --updates and --python-deb. The builder
+verifies Ubuntu SHA512 and Valve SHA256 digests before staging.
+Keep the private ISO and packages on internal storage. Review Valve
+distribution terms before any public release.
+
+The target hook enables i386 and uses only the local package pool after
+desktop upgrades. It skips existing Debian Steam installations. It never
+scans user homes or edits libraries. The launcher includes Valve’s stable
+APT source. Client updates and Proton downloads require internet access.
+Test Open Steam, sign-in, library rescan and game launches separately.

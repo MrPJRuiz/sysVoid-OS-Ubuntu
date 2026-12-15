@@ -139,6 +139,17 @@ def stage_windows(files, runtime, work):
     files["curtin/windows/sysvoid-windows.deb"] = launcher
 
 
+def stage_steam(files, pool):
+    lock = json.loads((ROOT / "upstream/steam-runtime.json").read_text())
+    for name, record in lock.items():
+        path = pool / (name + ".deb")
+        algorithm = "sha256" if name.startswith("steam-") else "sha512"
+        if digest(path, algorithm) != record[algorithm.upper()]:
+            raise ValueError(f"Steam package mismatch: {name}")
+        files[f"curtin/steam/{name}.deb"] = path
+    files["curtin/install-steam.sh"] = THEME / "install-steam.sh"
+
+
 def stage_updates(files, pool, python_deb, work):
     snapshot = json.loads((ROOT / "upstream/desktop-updates.json").read_text())
     for name, record in snapshot["packages"].items():
@@ -157,7 +168,7 @@ def stage_updates(files, pool, python_deb, work):
     files["curtin/additions"] = additions
 
 
-def build(iso, profile, out, work, installer=None, windows=None, games=None, updates=None, python_deb=None):
+def build(iso, profile, out, work, installer=None, windows=None, games=None, updates=None, python_deb=None, steam=None):
     if digest(iso) != LOCK["sha256"]:
         raise ValueError("Input differs from pinned ISO")
     tree = work / "tree"
@@ -182,12 +193,17 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
     files = profile_files(profile, original)
     if bool(updates) != bool(python_deb) or (updates and ART not in files):
         raise ValueError("Offline upgrades require the sysVoid profile, --updates and --python-deb")
+    if steam:
+        if not (games and updates and installer):
+            raise ValueError("Steam requires an updated gaming image with the installer")
     if games and not windows:
         raise ValueError("Games require the Windows runtime")
     if windows and ART not in files:
         raise ValueError("Windows support requires the sysVoid profile")
     if ART in files:
         stage_branding(files, original, work)
+        if steam:
+            stage_steam(files, steam)
         if updates:
             stage_updates(files, updates, python_deb, work)
         if windows:
@@ -346,7 +362,8 @@ if __name__ == "__main__":
     parser.add_argument("--games", type=Path, help="verified game runtime cache (requires --windows)")
     parser.add_argument("--updates", type=Path, help="locked Ubuntu update directory")
     parser.add_argument("--python-deb", type=Path, help="trusted local sysVoid CPython package")
+    parser.add_argument("--steam", type=Path, help="verified Steam pool for private gaming images")
     args = parser.parse_args()
     args.output.mkdir()
     with tempfile.TemporaryDirectory(dir=args.output.resolve().parent, prefix="sysvoid-") as tmp:
-        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer, args.windows, args.games, args.updates, args.python_deb)
+        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer, args.windows, args.games, args.updates, args.python_deb, args.steam)

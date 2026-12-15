@@ -24,6 +24,27 @@ class ImageTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "libavcodec62"):
                 updates.audit_runtime([])
 
+    def test_steam_lock(self):
+        lock = json.loads((image.ROOT / "upstream/steam-runtime.json").read_text())
+        for key in ("steam-launcher_amd64", "steam-libs-amd64_amd64",
+                    "steam-libs-i386_i386", "libvulkan1_i386", "mesa-vulkan-drivers_i386"):
+            self.assertIn(key, lock)
+        for name, rec in lock.items():
+            self.assertRegex(name, r"^[a-z0-9][a-z0-9.+-]+_(amd64|i386|all)$")
+            self.assertTrue(rec["Filename"].startswith("pool/"))
+            self.assertNotIn("..", Path(rec["Filename"]).parts)
+            algo = "SHA256" if name.startswith("steam-") else "SHA512"
+            self.assertEqual(len(bytes.fromhex(rec[algo])), 32 if algo == "SHA256" else 64)
+        subprocess.run(["sh", "-n", image.THEME / "install-steam.sh"], check=True)
+
+    def test_steam_rejects_corrupt_package(self):
+        lock = json.loads((image.ROOT / "upstream/steam-runtime.json").read_text())
+        with tempfile.TemporaryDirectory() as directory:
+            pool = Path(directory)
+            (pool / (next(iter(lock)) + ".deb")).write_bytes(b"bad package")
+            with self.assertRaisesRegex(ValueError, "Steam package mismatch"):
+                image.stage_steam({}, pool)
+
     def test_desktop_snapshot(self):
         lock = json.loads((image.ROOT / "upstream/desktop-updates.json").read_text())
         self.assertEqual(lock["release"], "stonking")

@@ -1,0 +1,812 @@
+{
+  "curl_amd64": {
+    "Version": "8.20.0-2ubuntu11.1",
+    "Filename": "pool/main/c/curl/curl_8.20.0-2ubuntu11.1_amd64.deb",
+    "SHA512": "fc81edb7212487b374b58c813bf1a62eb50dd5fc0e533c8239c80267fb2c18c0df2a259625d41d21ea291415c93acf86f40352cfe36907c4188654b547eed3c1"
+  },
+  "gcc-16-base_i386": {
+    "Version": "16.2.0-3ubuntu1",
+    "Filename": "pool/main/g/gcc-16/gcc-16-base_16.2.0-3ubuntu1_i386.deb",
+    "SHA512": "9de53938fa8e6c9f6a2f037e4428000c87cf0c5186fda47dec37359a767c3798f3f7251c7ff1aa94ee9c5a5e93136c3949b280eea344950a82f4278799e0524c"
+  },
+  "libaom3_i386": {
+    "Version": "3.14.1-1",
+    "Filename": "pool/main/a/aom/libaom3_3.14.1-1_i386.deb",
+    "SHA512": "49726e75879e363b2ab159bc276de7100cbe2b65f08b393d57522c0853075bbd75bf0d1f2d8d6d3e6b93bbe169312a9b0807acdc56b9cbfa7401ffed9e4f719a"
+  },
+  "libapparmor1_i386": {
+    "Version": "6.0.0~alpha1-0ubuntu4.1",
+    "Filename": "pool/main/a/apparmor/libapparmor1_6.0.0~alpha1-0ubuntu4.1_i386.deb",
+    "SHA512": "f2064ee5cf21556df35e840ab5c10594e2e39d37e05feb37d857b7e38ca2f14318a755fa32141a26d0c6789164adcb30c7cd43e7ccc1746463f1bff242d1d1be"
+  },
+  "libasound2-plugins_i386": {
+    "Version": "1.2.12-2build1",
+    "Filename": "pool/universe/a/alsa-plugins/libasound2-plugins_1.2.12-2build1_i386.deb",
+    "SHA512": "2e1e5ac09c60b6e460b59746055dbca0ae2485000152fb4fc6c0e8e5ac902a00173011bfae98ccdd52cdea50b7b99e9a39e89a8cd6b349ac3a8f553632cc79a9"
+  },
+  "libasound2t64_i386": {
+    "Version": "1.2.16.1-1ubuntu0.1",
+    "Filename": "pool/main/a/alsa-lib/libasound2t64_1.2.16.1-1ubuntu0.1_i386.deb",
+    "SHA512": "49809ba36bcecb27d68632cf35e50f7f6b4531e6c1936d576d1f809c764a6a68b094cfda75bca8e85e3e4b5f828d14e375624ddda6a17650bfcabfaed2d41bf9"
+  },
+  "libasyncns0_i386": {
+    "Version": "0.8-8",
+    "Filename": "pool/main/liba/libasyncns/libasyncns0_0.8-8_i386.deb",
+    "SHA512": "cf402ceb2501129b17ce0d55f1442d27d12552a17db353dd5b051326c49a1a24f05158cbc0b2a4bc9a909fe8c1ce42bc138833bc270e767b0f6c47064aea3348"
+  },
+  "libatomic1_i386": {
+    "Version": "16.2.0-3ubuntu1",
+    "Filename": "pool/main/g/gcc-16/libatomic1_16.2.0-3ubuntu1_i386.deb",
+    "SHA512": "2aa445d0a9e6280f6b1d7e8b52faaa66312dffcdb96e50edf141553ea216e734429d6daeb1b6fd60448f0c27a946ce904fe9d86b33589e87444db35fdf76affe"
+  },
+  "libavcodec62_i386": {
+    "Version": "7:8.1.2-2ubuntu2",
+    "Filename": "pool/universe/f/ffmpeg/libavcodec62_8.1.2-2ubuntu2_i386.deb",
+    "SHA512": "06336a14eea31dbf4145062337ac7714b0f052b2330601d8bfcc54819711524dc7e1a3a186b33ed83519d5f6545fa47aa85785c8394f1441bb6759742489a18e"
+  },
+  "libavutil60_i386": {
+    "Version": "7:8.1.2-2ubuntu2",
+    "Filename": "pool/universe/f/ffmpeg/libavutil60_8.1.2-2ubuntu2_i386.deb",
+    "SHA512": "adb066394abd19cbb027abfa4b31498dc7e95e9232a7169c9494510dbf229f3a4aeb15ee8c1542e147e69a92b480411acacda3ae4090c2c14446c650c2341d27"
+  },
+  "libblkid1_i386": {
+    "Version": "2.42.2-1ubuntu2",
+    "Filename": "pool/main/u/util-linux/libblkid1_2.42.2-1ubuntu2_i386.deb",
+    "SHA512": "14e6fb4230289ee8e7128474417482c2776e0316ede1f058b82e83670260cd37c41df5e7cb4a12032fecc8069993646076f6fbe7f7d79e943228162d8259f5e0"
+  },
+  "libbrotli1_i386": {
+    "Version": "1.2.0-4ubuntu0.1",
+    "Filename": "pool/main/b/brotli/libbrotli1_1.2.0-4ubuntu0.1_i386.deb",
+    "SHA512": "ddcedfd0f70c54c2cc156f214bbfc4dc19181284aca6d90785e4aabd3e92e8c9f2af658b59765758650a4814ffcf96cecaa59cdc1f36fbbcb05fd99289a1264f"
+  },
+  "libbsd0_i386": {
+    "Version": "0.12.2-3",
+    "Filename": "pool/main/libb/libbsd/libbsd0_0.12.2-3_i386.deb",
+    "SHA512": "309ca3d425801f1c247abfee3e1dba495f03c02c212a82ff67e9ebe434f3bc875f266347d20e5577f755d487a9caa7d02be6fd9deed81b78d3d53386c6ee68f4"
+  },
+  "libbz2-1.0_i386": {
+    "Version": "1.0.8-6build2",
+    "Filename": "pool/main/b/bzip2/libbz2-1.0_1.0.8-6build2_i386.deb",
+    "SHA512": "8bbdb89d473d801638b9c89e79bc87b0813bbc6db84d16c4a04e59232901c337e9360c158bcbca2f41eb2a7c0545d0630d0cccf0922829d007a119471420636c"
+  },
+  "libc-gconv-modules-extra_i386": {
+    "Version": "2.44-1ubuntu2.2",
+    "Filename": "pool/main/g/glibc/libc-gconv-modules-extra_2.44-1ubuntu2.2_i386.deb",
+    "SHA512": "03b47b64cf3833cb4e5e5c2c74f391b258bf59eae5f50c29e8e104403e2fbce0a00f2c5b092588763ec85ee60a8f31c084e2d35c604b8389874add392f407f59"
+  },
+  "libc6_i386": {
+    "Version": "2.44-1ubuntu2.2",
+    "Filename": "pool/main/g/glibc/libc6_2.44-1ubuntu2.2_i386.deb",
+    "SHA512": "5ac7535d4742e9d4062d884148d3de2ccc5016612724f77cb725852bdb19ac4bff778653bf993268cae1b7dd3e1063c167399a332a38ee839717d8412da32c60"
+  },
+  "libcairo-gobject2_i386": {
+    "Version": "1.18.4-3",
+    "Filename": "pool/main/c/cairo/libcairo-gobject2_1.18.4-3_i386.deb",
+    "SHA512": "0d7d7feb3fe60deb9458b8bacaee5cca83ee042013cdc2af24f1b7840ba7c05787bc18a98d082c1cc7c9dc2506383755f1f8e44fba482092a385841530c3c4ef"
+  },
+  "libcairo2_i386": {
+    "Version": "1.18.4-3",
+    "Filename": "pool/main/c/cairo/libcairo2_1.18.4-3_i386.deb",
+    "SHA512": "f97b209efafcc0ed6b5619a762726476b647fc9766dbf54376ec37abc4167823a52717776e8ad2eab3720afcda97b179882f72d405ffb7812d0596d09b071edf"
+  },
+  "libcodec2-1.2_i386": {
+    "Version": "1.2.0-5",
+    "Filename": "pool/universe/c/codec2/libcodec2-1.2_1.2.0-5_i386.deb",
+    "SHA512": "66abf51e4df0b61601e44fc2d624ac38ec693824f9c8950d536a415039d98b2066e4bcdd1d38f5571983ac43cf8fe2a2fc8e8c892ac458afbc2da1f5242abf34"
+  },
+  "libcrypt1_i386": {
+    "Version": "1:4.5.2+20251210-1",
+    "Filename": "pool/main/libx/libxcrypt/libcrypt1_4.5.2+20251210-1_i386.deb",
+    "SHA512": "3b634c9a0d37b467efc87c83200838d953b944c8416965a266673b8f07899766b8aeda7baff97ef861dd66972b57be65ed35357ac3a2c344783e8a5de3ff7a82"
+  },
+  "libdatrie1_i386": {
+    "Version": "0.2.14-2",
+    "Filename": "pool/main/libd/libdatrie/libdatrie1_0.2.14-2_i386.deb",
+    "SHA512": "23e011a58f67c464a5f07d0f313638cbd0a7b7e23e3072922826fba5d8663a598f804d25d1a2af967e3d7e0f2035c65c5ff79ad0b5e574bc2b650e94431772d4"
+  },
+  "libdav1d7_i386": {
+    "Version": "1.5.4-1",
+    "Filename": "pool/universe/d/dav1d/libdav1d7_1.5.4-1_i386.deb",
+    "SHA512": "4b8c20e79c6ecee0129072bf9df41463406bb70a2b49acb6e5312e62a48cef39426e010f3081375658e3f4976d5fc0669d8768aa8fb2272eb61ec0e55ceb147b"
+  },
+  "libdbus-1-3_i386": {
+    "Version": "1.16.2-5ubuntu2.1",
+    "Filename": "pool/main/d/dbus/libdbus-1-3_1.16.2-5ubuntu2.1_i386.deb",
+    "SHA512": "8c5423cb2fbc3e08777bca79d9a4ab6d22ff8db567a8d5869c414c8babe7436135b3172c35f04a17f72c4d88229c2bfd1a9ca876254ba479dffb0907f45eef3d"
+  },
+  "libdisplay-info3_i386": {
+    "Version": "0.3.0-1",
+    "Filename": "pool/main/libd/libdisplay-info/libdisplay-info3_0.3.0-1_i386.deb",
+    "SHA512": "79f1f96ae05ccdacb7ac14cbe954608a23a2f86cd01ffb9d468209cb490f8c1d6de46d3055b3b5943ae0bb1b45bbb6607274eb28921dd475aaea94bff047b793"
+  },
+  "libdrm-amdgpu1_i386": {
+    "Version": "2.4.134-3",
+    "Filename": "pool/main/libd/libdrm/libdrm-amdgpu1_2.4.134-3_i386.deb",
+    "SHA512": "0c38f6c45fd45dc94c28aa5d917e22d888d8bf4cde004ddb93313d95f36e48e4dd3e1ca74852950c4d918d983be982dd311ada3992237c399376c21ae1397f2d"
+  },
+  "libdrm-intel1_i386": {
+    "Version": "2.4.134-3",
+    "Filename": "pool/main/libd/libdrm/libdrm-intel1_2.4.134-3_i386.deb",
+    "SHA512": "9080f8ae26b52a5e1f089403c80eb99aa205e93833160fb9285276996f3744d56693f6b63272942a7e336a038c178407de66ff5777a35d1739bcb66a46aeab39"
+  },
+  "libdrm2_i386": {
+    "Version": "2.4.134-3",
+    "Filename": "pool/main/libd/libdrm/libdrm2_2.4.134-3_i386.deb",
+    "SHA512": "f56e6f462287193c04d401851e308ac9c0a6e0977df35b408a310c6c96a4e94f35e32f945d11c8d9a6bf4bb57e5f83662473f72227eda5979e05545f00dfe713"
+  },
+  "libedit2_i386": {
+    "Version": "3.1-20260512-1",
+    "Filename": "pool/main/libe/libedit/libedit2_3.1-20260512-1_i386.deb",
+    "SHA512": "9097f79dc13ae614b8b8014826251a10c5c5d0194018a9a11eb626fd74e690c2ad0ee8077d94b7af12d2bac20579b2cdb53b648545303d2eba2063098644eb70"
+  },
+  "libegl-mesa0_i386": {
+    "Version": "26.2.4-1ubuntu1",
+    "Filename": "pool/main/m/mesa/libegl-mesa0_26.2.4-1ubuntu1_i386.deb",
+    "SHA512": "51d763d52f0fa7c29514e7b142ef26f6f566d5056fb43a60b7a3e64534fb2bc81cc7babb6c13aa5b2c986a4e6dd82de5d0d9a17ad64039e62858dd6f2922ce0c"
+  },
+  "libegl1_i386": {
+    "Version": "1.7.0-3",
+    "Filename": "pool/main/libg/libglvnd/libegl1_1.7.0-3_i386.deb",
+    "SHA512": "6988238079468e2ce18b9225a8b0a6545124536c59c290815d11ec668f994cba7d90d52d93d10f31217665bf0e8da235239808cb2ca56873504bdfdf3dbc7605"
+  },
+  "libelf1t64_i386": {
+    "Version": "0.196-1",
+    "Filename": "pool/main/e/elfutils/libelf1t64_0.196-1_i386.deb",
+    "SHA512": "30d190c539e4a1ae062c8a9338aa3bc70a0adaac7404ec8ce674bdeaf6afd10197c9788b69120a4af628407e7f71636f9cd160268c2b820f3b843380c77c8292"
+  },
+  "libexpat1_i386": {
+    "Version": "2.8.3-1ubuntu1",
+    "Filename": "pool/main/e/expat/libexpat1_2.8.3-1ubuntu1_i386.deb",
+    "SHA512": "f540b13d93ebf154bce570b240629c3f9cdccea1bfbad1fc85ba45973d2d1875dff097a192af82b85b984f30aaf895f3a08c37ffc680f00b29c271c1ec9bb815"
+  },
+  "libffi8_i386": {
+    "Version": "3.8.0-2",
+    "Filename": "pool/main/libf/libffi/libffi8_3.8.0-2_i386.deb",
+    "SHA512": "8be0f2ba8f9a4d0f7d92e79e21688c41c3ea26eb3cc85753e94a81b932b2b02bb56694a1eb88273a8c3e16fb648de187b8c39aabab7147f2f7d5cf5fcc0b30d5"
+  },
+  "libflac14_i386": {
+    "Version": "1.5.0+ds-5",
+    "Filename": "pool/main/f/flac/libflac14_1.5.0+ds-5_i386.deb",
+    "SHA512": "552897646d56134e9ede65f313b5d3290060f77311d3629893090f612a1cf9a1e5d8385cc43223d9d1e02a26e2286269f407f6f19fe96058d2534e2f7aa8afd1"
+  },
+  "libfontconfig1_i386": {
+    "Version": "2.17.1-5ubuntu1",
+    "Filename": "pool/main/f/fontconfig/libfontconfig1_2.17.1-5ubuntu1_i386.deb",
+    "SHA512": "94007b73d62601e72e6a290bd4191f7c32e5cb64cdab398e36ceeb6910b07d846969d2b51db70420ffb150d18eb86049e8f696408b59e9b587a961c748dd4b4b"
+  },
+  "libfreetype6_i386": {
+    "Version": "2.14.3+dfsg-2ubuntu1",
+    "Filename": "pool/main/f/freetype/libfreetype6_2.14.3+dfsg-2ubuntu1_i386.deb",
+    "SHA512": "fe450c185e2785fbd7ab25d604e32f5c31a8969a581ad6bb48cb23bd7e480004f5e3b61b73c3a0cf643c7d0a61cc92c304c7f7aeb619476cf84d31aa7a4cee86"
+  },
+  "libfribidi0_i386": {
+    "Version": "1.0.16-5",
+    "Filename": "pool/main/f/fribidi/libfribidi0_1.0.16-5_i386.deb",
+    "SHA512": "3875017778b0dd26f6a00ff9e4e76fefb8f0a03c3e2b918dd1c62d4cdbfbc92fc7fe0c16ae5d88fa3def489fe737318095af4534e2279baf1b74f88d4e02ce97"
+  },
+  "libgbm1_i386": {
+    "Version": "26.2.4-1ubuntu1",
+    "Filename": "pool/main/m/mesa/libgbm1_26.2.4-1ubuntu1_i386.deb",
+    "SHA512": "881e79761a5b9310f0b8e9eb56f1bcb2aa29e8074ea636916a44ace84bc097db6cae01f143f2bb7c1ffcfa5f01b503d130e81e351182cebdb0d41dda49870c80"
+  },
+  "libgcc-s1_i386": {
+    "Version": "16.2.0-3ubuntu1",
+    "Filename": "pool/main/g/gcc-16/libgcc-s1_16.2.0-3ubuntu1_i386.deb",
+    "SHA512": "74e8e52109864f0f6c92bbb16cbb20860b0cb2905183c7983a4019ac99910a7a2b534092dfb66156aaae9ee7e2d242e4e8612af8971e4326abaa7deece398881"
+  },
+  "libgdk-pixbuf-2.0-0_i386": {
+    "Version": "2.44.8+dfsg-1",
+    "Filename": "pool/main/g/gdk-pixbuf/libgdk-pixbuf-2.0-0_2.44.8+dfsg-1_i386.deb",
+    "SHA512": "90f53bfdce634a512509e24c28b773af25c209e4d83e14d4bb94fa0d7b9d7e5c2f021f321bc4e271f74bbda648eb53037e920cf93ced7d51c3edcd296bcc8ab6"
+  },
+  "libgl1-mesa-dri_i386": {
+    "Version": "26.2.4-1ubuntu1",
+    "Filename": "pool/main/m/mesa/libgl1-mesa-dri_26.2.4-1ubuntu1_i386.deb",
+    "SHA512": "ca34a1772b7d81551d6d9b33144911164db7433b022843c3016b00d36abb408e01f4e6a90fead1f2941823488fa1273e06dd8abf45cb8f24d92364750f15b5fe"
+  },
+  "libgl1_i386": {
+    "Version": "1.7.0-3",
+    "Filename": "pool/main/libg/libglvnd/libgl1_1.7.0-3_i386.deb",
+    "SHA512": "4333e8175a688ee9a674781e99e359bf422d081110f482e7b2868c19c7236af767c6bfefc4c57a510e8ca520bafb6a55cdb672ba5b8d1fb194637dfa9e1e79c1"
+  },
+  "libglib2.0-0t64_i386": {
+    "Version": "2.90.0-1",
+    "Filename": "pool/main/g/glib2.0/libglib2.0-0t64_2.90.0-1_i386.deb",
+    "SHA512": "3f81091cb8826c84007a5bd9acd2161e9b23e553d6cad67c50dbe239978caa5ead416efb9b3808401db5bb821e2dbefa025d494da10a237dbbf05289b7c89017"
+  },
+  "libglvnd0_i386": {
+    "Version": "1.7.0-3",
+    "Filename": "pool/main/libg/libglvnd/libglvnd0_1.7.0-3_i386.deb",
+    "SHA512": "4365b172e7cbdd26226de2a36e9f18355486e9cabe9716638a47432911fa2185650844e3aa2e9dbb7cbba6708e2f781e847f23b01bf3f1d2422cc289aac204c3"
+  },
+  "libglx-mesa0_i386": {
+    "Version": "26.2.4-1ubuntu1",
+    "Filename": "pool/main/m/mesa/libglx-mesa0_26.2.4-1ubuntu1_i386.deb",
+    "SHA512": "0a32c9e9935c221296efe7dd91df34aa21cde3bdd499bca6278b13ec1281f4e6cf288639e044e8d85ea037651200f72ac30ccdd8106211cdfff6915fc9f64a72"
+  },
+  "libglx0_i386": {
+    "Version": "1.7.0-3",
+    "Filename": "pool/main/libg/libglvnd/libglx0_1.7.0-3_i386.deb",
+    "SHA512": "740ba82ebda522c257c17d7c7b222faec4d28f3d321e953e4d3bfe10e8b0e75019be24dacf3a0cfd9b8db40d77c77ce0cdaf4cb54c3ee361ad40a1ab30da3ba8"
+  },
+  "libglycin-2-0_i386": {
+    "Version": "2.2.1+ds-1ubuntu2",
+    "Filename": "pool/main/g/glycin/libglycin-2-0_2.2.1+ds-1ubuntu2_i386.deb",
+    "SHA512": "d09c9c2622ea87b1d1c4da8a37119aa19f4c69131c0facae3229b82a220239a6bbf19f49f113183c6d59f1ffbfa52b3efda1cc2676fb1b8c4ba35c75264a5bb7"
+  },
+  "libgmp10_i386": {
+    "Version": "2:6.3.0+dfsg-5ubuntu2",
+    "Filename": "pool/main/g/gmp/libgmp10_6.3.0+dfsg-5ubuntu2_i386.deb",
+    "SHA512": "01885234b8c26d6f27929e83c753749ab4e41f098c59762512f02dbca00db7a86135623084e791030b8ad47a0058955c64c694a19940682c22c102f78419cb01"
+  },
+  "libgnutls30t64_i386": {
+    "Version": "3.8.13-1ubuntu1",
+    "Filename": "pool/main/g/gnutls28/libgnutls30t64_3.8.13-1ubuntu1_i386.deb",
+    "SHA512": "e1a464968b8760c01c5d4a34ef258865ea6e3069e9f14526740b48d08e461cc37bb6b036f23dc8a362efdc8a2bdbed498bb55f774f46feb937b3708d7bc07ddc"
+  },
+  "libgomp1_i386": {
+    "Version": "16.2.0-3ubuntu1",
+    "Filename": "pool/main/g/gcc-16/libgomp1_16.2.0-3ubuntu1_i386.deb",
+    "SHA512": "8b0cda0639c3e1948515afd48fbaff736293c4307a1add4cda040409634254942329af1f844e34b63e6588b83f36958d2cd46fda27a840cf7bba444d4420ce3b"
+  },
+  "libgpg-error0_i386": {
+    "Version": "1.61-3",
+    "Filename": "pool/main/libg/libgpg-error/libgpg-error0_1.61-3_i386.deb",
+    "SHA512": "5911ba4f85360e8d8563e61f490d35c56d6391881cc1fc339b745247825b34757ae6fb46c69123cd9a85366e67b5fa96e41b252ec89809826df61812f04136c3"
+  },
+  "libgraphite2-3_i386": {
+    "Version": "1.3.15-2",
+    "Filename": "pool/main/g/graphite2/libgraphite2-3_1.3.15-2_i386.deb",
+    "SHA512": "a9a40fdbbc2a853bb32c0cfbed04c7a59fdec92dce37ae18edae06b486cd55fb8cac6d5c97a943ea38e6ee2bb7939309f0c2804e7a66b10aebb654a24552ba47"
+  },
+  "libgsm1_i386": {
+    "Version": "1.0.24-1",
+    "Filename": "pool/universe/libg/libgsm/libgsm1_1.0.24-1_i386.deb",
+    "SHA512": "98004caa70057e5d81a4b825d558e0141c097bbf8a906b79d8c3e58a0d963a77fb24a1358730671e49020ff5cc05ae2f6f75586c1cf832d994b1e0f46116245e"
+  },
+  "libharfbuzz0b_i386": {
+    "Version": "12.3.2-2",
+    "Filename": "pool/main/h/harfbuzz/libharfbuzz0b_12.3.2-2_i386.deb",
+    "SHA512": "7adc74eba96e8addada140b2b1472cc706cb009b0df05da26b3d0fad21dc4d219a59fcd711a97252b9639813331205c2fe9309122fecdb5a5b7a31ded80ce7b4"
+  },
+  "libhogweed6t64_i386": {
+    "Version": "3.10.2-1",
+    "Filename": "pool/main/n/nettle/libhogweed6t64_3.10.2-1_i386.deb",
+    "SHA512": "e4f4097effe630f86d8f052c4ab29fe9e59fb2697315747a4d21a96aca6fb87e16701e1dca4985a07b5d531900f4b805b89d6ceefb19e03f7485aaa40b78edcc"
+  },
+  "libhwy1t64_i386": {
+    "Version": "1.3.0-5.1ubuntu1",
+    "Filename": "pool/main/h/highway/libhwy1t64_1.3.0-5.1ubuntu1_i386.deb",
+    "SHA512": "d35fb905b7355c889b8ab84aec467dbf5831da3f4821d78ae6d7dbc16327e945674e20995c9aca4322af8202eebba2130d45082d7461e3bbffb4ae3211731bc5"
+  },
+  "libidn2-0_i386": {
+    "Version": "2.3.8-5",
+    "Filename": "pool/main/libi/libidn2/libidn2-0_2.3.8-5_i386.deb",
+    "SHA512": "fdb343d3d8e790ba7ce5aa62805b1ee3e7998218670e0c984d926d91062b7175799c0cca96cb089f0081706918c6e21a4337714185b58f87866edf4ea9bac899"
+  },
+  "libjack-jackd2-0_i386": {
+    "Version": "1.9.22~dfsg-6",
+    "Filename": "pool/main/j/jackd2/libjack-jackd2-0_1.9.22~dfsg-6_i386.deb",
+    "SHA512": "9ef4f3e106885206b0dbb66f8b7be85db1256fe5bfbab5d7b3c64908edde9ba550877e245a8605034fef43dd0a0d4b582f616c683e73297ef3c058c3cbeff4da"
+  },
+  "libjxl0.11_i386": {
+    "Version": "0.11.2-5.1ubuntu1",
+    "Filename": "pool/main/j/jpeg-xl/libjxl0.11_0.11.2-5.1ubuntu1_i386.deb",
+    "SHA512": "c5375cdaec287c617bb5aa902ed69b2bac7c740fcc6944070911b1d18b416e2a46fa0c494a78f0c8232a3cb1a1b1b9bfbceb717140cb3713cea98091b74149cd"
+  },
+  "liblcms2-2_i386": {
+    "Version": "2.19.1-1",
+    "Filename": "pool/main/l/lcms2/liblcms2-2_2.19.1-1_i386.deb",
+    "SHA512": "4121cf3ba0f22080aadb6e861072a8ed703125ad2ec51bf1c33a7452fbbb5b5b2ebc0dc85c440c215218726a36489c4df27f7b0449875226c511036be2e8802b"
+  },
+  "libllvm22_i386": {
+    "Version": "1:22.1.8-1ubuntu1",
+    "Filename": "pool/main/l/llvm-toolchain-22/libllvm22_22.1.8-1ubuntu1_i386.deb",
+    "SHA512": "64693ef0627fc575b0f7e4fbfe0795e625efe08bb3de3603f5d2c9e4370ef91661ebecf9eeaeb1c9a9702bf454b8d1dce21424cd7509e2c27f03ca97a220088b"
+  },
+  "liblzma5_i386": {
+    "Version": "5.8.3-1ubuntu1",
+    "Filename": "pool/main/x/xz-utils/liblzma5_5.8.3-1ubuntu1_i386.deb",
+    "SHA512": "8e6727cfd8e117c5fd35bcf45a8153ecb91910fd8611518ffec56fd484daca93e40ca9ae5e817936c5cc42c378ef5c82401ce2bfc86fc448956983300f6ec8f1"
+  },
+  "libmd0_i386": {
+    "Version": "1.2.0-2",
+    "Filename": "pool/main/libm/libmd/libmd0_1.2.0-2_i386.deb",
+    "SHA512": "e7e13d1c0120c1abd14bf194a98d6e864b33ae6bde2eea16a4aa477a8620f3bd569553e8c849329cdefa21916167d1218996acf59cabd4aeebcf6af0ead4a065"
+  },
+  "libmount1_i386": {
+    "Version": "2.42.2-1ubuntu2",
+    "Filename": "pool/main/u/util-linux/libmount1_2.42.2-1ubuntu2_i386.deb",
+    "SHA512": "51f9ae65c54c48b67043efc4a1c22cbbd8703961b47170af7e8927a851083069b333512106d4b30da5700db7ded6c686e850dbb1b99ac3d3995a409c39ebadd3"
+  },
+  "libmp3lame0_i386": {
+    "Version": "4.0-1",
+    "Filename": "pool/main/l/lame/libmp3lame0_4.0-1_i386.deb",
+    "SHA512": "5f19480fb5b853f643efa2a5dc3a258da19f242c662412202fd349ec012356b956fb26ddeb3e39789393de6cdf21902d308c909b8eb94b8700021be2ed62ceac"
+  },
+  "libmpg123-0t64_i386": {
+    "Version": "1.33.7-1",
+    "Filename": "pool/main/m/mpg123/libmpg123-0t64_1.33.7-1_i386.deb",
+    "SHA512": "dfc3139ba800b9389ddbb2b4d57d996145247c9f24d1cd9f211da01ac721ee1baaa67798da3b071f0244722339cbcb01550ab5921df16c4f9dfe878b21f0d7b4"
+  },
+  "libnettle8t64_i386": {
+    "Version": "3.10.2-1",
+    "Filename": "pool/main/n/nettle/libnettle8t64_3.10.2-1_i386.deb",
+    "SHA512": "7e8aca99167e1e8b35c21640ce9de731dd886a9984bb6c0e7e771672da5bdd7c4564f616b3448f6232638a676695c64deb5fa43507bfc58917d16b5f94e913b2"
+  },
+  "libnm0_i386": {
+    "Version": "1.58.1-1ubuntu3.1",
+    "Filename": "pool/main/n/network-manager/libnm0_1.58.1-1ubuntu3.1_i386.deb",
+    "SHA512": "781fd4f7ba9d60fb2565fac812cfd0c03e904c30c4fd59887530495a2cfdb39d80e3e07f14bffc0ed68e502931aa201cdf7ce06419f241dda133599a5367379e"
+  },
+  "libnuma1_i386": {
+    "Version": "2.0.19-1build1",
+    "Filename": "pool/main/n/numactl/libnuma1_2.0.19-1build1_i386.deb",
+    "SHA512": "f0005327c004bd5cee74875d0cfcae050d19595ddb4003fb273459cf2fd50c7d2561687dd820629dcf5d5a5a702cad42b67ac9333f6f6acbf86d11536ff6c5c1"
+  },
+  "libogg0_i386": {
+    "Version": "1.3.6-2",
+    "Filename": "pool/main/libo/libogg/libogg0_1.3.6-2_i386.deb",
+    "SHA512": "348e1cc2f671700a66e33bf78bf97e0abb6248f09a52960ebe055324d36435ce47f432ad17cce86e03e138a7df635b235896b7427c74144754a38ffbf228c19b"
+  },
+  "libopenjp2-7_i386": {
+    "Version": "2.5.4-1.1",
+    "Filename": "pool/main/o/openjpeg2/libopenjp2-7_2.5.4-1.1_i386.deb",
+    "SHA512": "abcce67b79a3adfa62af958620596d17bcbaa26f321d2d8d63f09bdda2b9747bdfc2217c07d660351f721e29b5da47bfb7891b93dd0eb3e93d215e508b0a09fc"
+  },
+  "libopus0_i386": {
+    "Version": "1.6.1-1",
+    "Filename": "pool/main/o/opus/libopus0_1.6.1-1_i386.deb",
+    "SHA512": "e249b3c014920a64c2efc34394f7c27a62258a4e9a56260356c09040d9e18cd19cc93d2221132be2d28ed3779ca18d47aa80fe463fdf655996281c386dfc7240"
+  },
+  "libp11-kit0_i386": {
+    "Version": "0.26.5-1",
+    "Filename": "pool/main/p/p11-kit/libp11-kit0_0.26.5-1_i386.deb",
+    "SHA512": "bc3a1ce2b75205fbad74f49a824041e6c2c060ec9cf18833000617d3ddbc9650ea3b240ee6a0bc0d34ceab40e8aa1b520dee615a734a02565f8f555a780bc9eb"
+  },
+  "libpango-1.0-0_i386": {
+    "Version": "1.58.0-1ubuntu0.1",
+    "Filename": "pool/main/p/pango1.0/libpango-1.0-0_1.58.0-1ubuntu0.1_i386.deb",
+    "SHA512": "80bec7c3d185d16523246a0f1a1bace7d63fe0efc85e5b97210d3f4ba72d349826feb91e5f01b1dc4bf9ea4cd2d69f7ca37f87740d5df4f6ab3c7f724b4714fb"
+  },
+  "libpangocairo-1.0-0_i386": {
+    "Version": "1.58.0-1ubuntu0.1",
+    "Filename": "pool/main/p/pango1.0/libpangocairo-1.0-0_1.58.0-1ubuntu0.1_i386.deb",
+    "SHA512": "d42555e00cb6ea0c0d0fe87b737bdd8c0c3f83e90122bed07da69957bacfa230ff66be5e35f0095da49340edc5394850b92e18bc8272d396670416396f448376"
+  },
+  "libpangoft2-1.0-0_i386": {
+    "Version": "1.58.0-1ubuntu0.1",
+    "Filename": "pool/main/p/pango1.0/libpangoft2-1.0-0_1.58.0-1ubuntu0.1_i386.deb",
+    "SHA512": "2ee66f6a696b870cc3e6fbdbd93160927eb64a2e88d776fc5ff0a1dd99253c7eabffe4258b9854361585618edf1cea4e68b15a34b10e84324d67f3a7884f52cb"
+  },
+  "libpciaccess0_i386": {
+    "Version": "0.18.1-2ubuntu2",
+    "Filename": "pool/main/libp/libpciaccess/libpciaccess0_0.18.1-2ubuntu2_i386.deb",
+    "SHA512": "1fc933f694be3b84cf12ee3467f3be646651188605b161bcebcec418619a8568f19aea4dcb0483a699e99e2d220cad47f3e629bfef6d4ddffd05128a8564a91d"
+  },
+  "libpcre2-8-0_i386": {
+    "Version": "10.46-1ubuntu1",
+    "Filename": "pool/main/p/pcre2/libpcre2-8-0_10.46-1ubuntu1_i386.deb",
+    "SHA512": "06763f4605384fa1540cbcda963ed9e3727a3945a9dc0ef37d9b4794143a8c5c58d43a7b41ae499715d29ea809ee95dbbc7f32c0cc41883005cec68648a5b110"
+  },
+  "libpixman-1-0_i386": {
+    "Version": "0.46.4-1",
+    "Filename": "pool/main/p/pixman/libpixman-1-0_0.46.4-1_i386.deb",
+    "SHA512": "e24387efeade38d2675b4d07cd28afb27456412568e793132942861f43071c1688bc8c798811e0c8c240dabb4dcb34a83ce55eb858fde9bb0345970543802bbe"
+  },
+  "libpng16-16t64_i386": {
+    "Version": "1.6.59-1",
+    "Filename": "pool/main/libp/libpng1.6/libpng16-16t64_1.6.59-1_i386.deb",
+    "SHA512": "63cd237718b3171faa1af393a7e50494e9fce0f6c54a7f94a4cc4c46463523af989b31fb49dd93e2a7ec15df9917a639bb8f91f14ca128774f2022b1bd4973a7"
+  },
+  "libpulse0_i386": {
+    "Version": "1:17.0+dfsg1-2ubuntu6",
+    "Filename": "pool/main/p/pulseaudio/libpulse0_17.0+dfsg1-2ubuntu6_i386.deb",
+    "SHA512": "133671f78651b6326fb962d853058b47f779650580609463000350e451ea5824842d1b88caef3340c24c36cf79e36987f542cdc85abb62366cdbcda02b936449"
+  },
+  "librsvg2-2_i386": {
+    "Version": "2.62.1+dfsg-1ubuntu1",
+    "Filename": "pool/main/libr/librsvg/librsvg2-2_2.62.1+dfsg-1ubuntu1_i386.deb",
+    "SHA512": "f62a49cd6c0bb2fc8e1011ebde26f4157a60e3e1ed2053665f2f14b96a66ca30ac57350441b0956fa052b793c1a3804a35a4f1270a75d3f38ae5e02d5d79f8f1"
+  },
+  "librsvg2-common_i386": {
+    "Version": "2.62.1+dfsg-1ubuntu1",
+    "Filename": "pool/main/libr/librsvg/librsvg2-common_2.62.1+dfsg-1ubuntu1_i386.deb",
+    "SHA512": "7ebc6633b9c7d851fbcb8108e24b61c7281465de222294ef45195e3005cf765e14d6384d38ac47c4007cf56537f49930a03b78d031046ae75162b3610e694e0f"
+  },
+  "libsamplerate0_i386": {
+    "Version": "0.2.2-4build2",
+    "Filename": "pool/main/libs/libsamplerate/libsamplerate0_0.2.2-4build2_i386.deb",
+    "SHA512": "fc1eb1b0ec47fc48cd98480081a6aa960417ca9a56068432db1c39949f0dbaac90a23f07a17ca99d722a2d9e79ba7ddf2ac23a3fcbdbe631cd62312de7abbf10"
+  },
+  "libseccomp2_i386": {
+    "Version": "2.6.1-1ubuntu1",
+    "Filename": "pool/main/libs/libseccomp/libseccomp2_2.6.1-1ubuntu1_i386.deb",
+    "SHA512": "a8b05b1ea98e35702f08d42dc501ff56dd701a81cb802dc3c581cfb24f9172e9e51ff3bacfa19a27db3b181d1acf6d48da37f5b6c2afd5c7ae79cce44a4aaad5"
+  },
+  "libselinux1_i386": {
+    "Version": "3.11-2.1",
+    "Filename": "pool/main/libs/libselinux/libselinux1_3.11-2.1_i386.deb",
+    "SHA512": "062c3183d7a0582cdd8d10759a09cc2f93a1a8f64b2275264bc924aac231de1cdab0fcbe64787abb3b91caf165fa6ac4d526d8513f849d1a140d4bad1d7e41fe"
+  },
+  "libsensors5_i386": {
+    "Version": "1:3.6.2-2build1",
+    "Filename": "pool/main/l/lm-sensors/libsensors5_3.6.2-2build1_i386.deb",
+    "SHA512": "362152696a4bdb07074f7076bc3aef6b37976207e87fbb34402621529a4f65bb52ab240e48443a99724377ae1d68bdf75678c68ec2f1844baafa9a97c67f90e4"
+  },
+  "libsepol2_i386": {
+    "Version": "3.11-1",
+    "Filename": "pool/main/libs/libsepol/libsepol2_3.11-1_i386.deb",
+    "SHA512": "e29c8f5beb01642b7919c8d6e1c26e0bbac0b109a3e86c5d203aa9e3b5978280d150d48260cec5d32f2a6ee8c1d54abb49060212be7e88cb86c4989bcbaf644c"
+  },
+  "libsharpyuv0_i386": {
+    "Version": "1.6.0-0.1",
+    "Filename": "pool/main/libw/libwebp/libsharpyuv0_1.6.0-0.1_i386.deb",
+    "SHA512": "2cb4e202eefd4964a15940d569f546773da643755d1f4c11350d5f899dcae73a0325a1940fa399c412f3e411310a195e887b096fd0e4d81d321e34a72cb04320"
+  },
+  "libshine3_i386": {
+    "Version": "3.1.1-4",
+    "Filename": "pool/universe/s/shine/libshine3_3.1.1-4_i386.deb",
+    "SHA512": "8a6c50ba2fe0af4c98054657371fdd317506703060060ffba0aa08acf0ce03846779b8f2cd6052e0796f1c08b208617b85df785236fffa89857daabb3097c3b4"
+  },
+  "libsnappy1v5_i386": {
+    "Version": "1.2.2-2",
+    "Filename": "pool/main/s/snappy/libsnappy1v5_1.2.2-2_i386.deb",
+    "SHA512": "a8abb08e3ea91c4f4fd7859edecefaecd88748f0bacb8424bf8b7709a001a31b0256b7f3c9cf4453e0eef1483b58d110789ca3ee5977314defcfd50a025f03df"
+  },
+  "libsndfile1_i386": {
+    "Version": "1.2.2-4ubuntu0.26.10.2",
+    "Filename": "pool/main/libs/libsndfile/libsndfile1_1.2.2-4ubuntu0.26.10.2_i386.deb",
+    "SHA512": "c30e84545f76543d627b635cbbbbca222de5f7f1835a07fe85b0aa4ba498e090da908f9459a3145e729e102ffaa248be1c1f293b5db19cb7860827073e904f36"
+  },
+  "libsoxr0_i386": {
+    "Version": "0.1.3-4.1",
+    "Filename": "pool/universe/libs/libsoxr/libsoxr0_0.1.3-4.1_i386.deb",
+    "SHA512": "08c7e95a7b053bef4597ee8db637514a8e10ce8644cc835bfe5478c7976779dc113d4e872628c63492ff07a753a8c68b8a7d7fd91347cee23af9609f9aa25380"
+  },
+  "libspeex1_i386": {
+    "Version": "1.2.1-3ubuntu0.26.10.1",
+    "Filename": "pool/main/s/speex/libspeex1_1.2.1-3ubuntu0.26.10.1_i386.deb",
+    "SHA512": "0969842bae07fd949236d2aaa43fbc2477ff658e173cae5745f53ccb7bfd53055980ba3a2cef562342f0f559deb3469e52413805221171272607438645780fce"
+  },
+  "libspeexdsp1_i386": {
+    "Version": "1.2.1-4",
+    "Filename": "pool/main/s/speexdsp/libspeexdsp1_1.2.1-4_i386.deb",
+    "SHA512": "e5ba2aaaaade54d71c35f9f6f319a634371f465bfa50450643eeee4814e9eed7dceac025e5f97ffdf86735285b2f1dad13b8f8d2e308cbe1261459882e8f9994"
+  },
+  "libstdc++6_i386": {
+    "Version": "16.2.0-3ubuntu1",
+    "Filename": "pool/main/g/gcc-16/libstdc++6_16.2.0-3ubuntu1_i386.deb",
+    "SHA512": "9b256af562b0963be7f24414f732b4d7b78ff3fd58481187528245a68f1f39261e987e6f7015fd5323582ebac198d64e91c492e9cfc7ab6b3eb5a6021d0f3e5d"
+  },
+  "libsvtav1enc4_i386": {
+    "Version": "4.1.0+dfsg-1",
+    "Filename": "pool/universe/s/svt-av1/libsvtav1enc4_4.1.0+dfsg-1_i386.deb",
+    "SHA512": "512d6622b9e931f95fd5b7dec8166ebb3a28009d58981f4897faba259f119f0f222f94583b5970ba01daf70573ae1fa70d9c0cbb8886642cbd886082fc71ae97"
+  },
+  "libswresample6_i386": {
+    "Version": "7:8.1.2-2ubuntu2",
+    "Filename": "pool/universe/f/ffmpeg/libswresample6_8.1.2-2ubuntu2_i386.deb",
+    "SHA512": "12622b9245edaebdb8ce7045b3aa79e0b2612db083744a536523b8857ff3c266eb04de9288cc500a80d08c7fd33e6d133c663e0e1556819d13a812ba9c8eeba8"
+  },
+  "libsystemd0_i386": {
+    "Version": "261.3-0ubuntu3",
+    "Filename": "pool/main/s/systemd/libsystemd0_261.3-0ubuntu3_i386.deb",
+    "SHA512": "59fa24c5bb7d16436952632b82614c84d1b79de7a63faf43598e022fb3872dddad1b4267f4a56bb46a421fc4c622b35be5dd6b410cf5c4771227d868382a669b"
+  },
+  "libtasn1-6_i386": {
+    "Version": "4.21.0-2",
+    "Filename": "pool/main/libt/libtasn1-6/libtasn1-6_4.21.0-2_i386.deb",
+    "SHA512": "a20ee190115067b430d94d4ce2d3de5a294f9997f925d87cf3f28f1d3f488793e2ca1f3a0458a2950621a69f53cf8c0225173795f558a6d81358b97dc46d50b1"
+  },
+  "libthai0_i386": {
+    "Version": "0.1.30-3",
+    "Filename": "pool/main/libt/libthai/libthai0_0.1.30-3_i386.deb",
+    "SHA512": "0c82a1680ff0af33d7b7c53b50dfafb771f2b11cb05b670d0d545262f4b2ebc0625207ea3ddedc2c14a86a5a4894a6889050b092b3ae1ade91251296cdf0ac9b"
+  },
+  "libtheoradec2_i386": {
+    "Version": "1.2.0+dfsg-6",
+    "Filename": "pool/main/libt/libtheora/libtheoradec2_1.2.0+dfsg-6_i386.deb",
+    "SHA512": "703acdebb44b66aebafc7bd5dadc56d8bfb8c663837980f704fa74e1d372310b60b0f5fe6a60bb9f496ca326fbd8f0cd3e02cd19a131331bb369ef12422a70eb"
+  },
+  "libtheoraenc2_i386": {
+    "Version": "1.2.0+dfsg-6",
+    "Filename": "pool/main/libt/libtheora/libtheoraenc2_1.2.0+dfsg-6_i386.deb",
+    "SHA512": "a672086eb3ff68183b5566b63738171c0fed72d4e693d8ae8421d958149d92ad3a6065e9afe5d046024f37cc78311f8860085e9b8b8000f97d9289527798fdab"
+  },
+  "libtinfo6_i386": {
+    "Version": "6.6+20260608-2",
+    "Filename": "pool/main/n/ncurses/libtinfo6_6.6+20260608-2_i386.deb",
+    "SHA512": "fd2d40a9f9650fe004aada994e30340ec84226a38a9306d5067a9c6e433ed91135140085d107ab4e9aa61b245d3f7c2fa362b27f49d04cad7a8eaf413143e85f"
+  },
+  "libtwolame0_i386": {
+    "Version": "0.4.0-3",
+    "Filename": "pool/main/t/twolame/libtwolame0_0.4.0-3_i386.deb",
+    "SHA512": "2637541adac2aef0b4bdd60efbe2c688689412d50eb7e49e3100304f82b92288f3878182e8987702f54759cf537fdd87cc60341fe8b9c3339c5167ebc9c1987a"
+  },
+  "libudev1_i386": {
+    "Version": "261.3-0ubuntu3",
+    "Filename": "pool/main/s/systemd/libudev1_261.3-0ubuntu3_i386.deb",
+    "SHA512": "74025f5872e3c108d3fae19d968a171cb93daabc6a674fe984baed289e8f34dc313f94f57f6d400b440aebb096dc555d545014ec297bed2297f138286c9d42c2"
+  },
+  "libunistring5_i386": {
+    "Version": "1.4.2-1",
+    "Filename": "pool/main/libu/libunistring/libunistring5_1.4.2-1_i386.deb",
+    "SHA512": "4c0357ae38f0dff3f6064d102de4ef214dff58530b7dcce3f228663eb9a40aac42decf79ef2a9da714b5acb3a7d54af51822d6310411e2d1007cf2f674e552fa"
+  },
+  "libutempter0_amd64": {
+    "Version": "1.2.1-5",
+    "Filename": "pool/main/libu/libutempter/libutempter0_1.2.1-5_amd64.deb",
+    "SHA512": "7f51f8deb9f4aedd92f6e02be8960362c5b2a688036bfd2e72f21707adcc3ed1b2c2cc903e47ede8fa518293a1d3e39893b0c9000d5df26a16bebc1e2e3a061b"
+  },
+  "libva-drm2_i386": {
+    "Version": "2.24.1-2",
+    "Filename": "pool/main/libv/libva/libva-drm2_2.24.1-2_i386.deb",
+    "SHA512": "0c2671eafc31bf8b795aa814e26c58d065cabf97c9084d6f2d5b04cefa097482c12fc92ad2e09826d1474d9168337f54f79f535065cc5ef44dee44a9055d823e"
+  },
+  "libva-glx2_amd64": {
+    "Version": "2.24.1-2",
+    "Filename": "pool/universe/libv/libva/libva-glx2_2.24.1-2_amd64.deb",
+    "SHA512": "bca4a2a461a26db56c752852d9370e9b56ccffe5c5ac150dd8372e165a0e9fc053f16378e1e4d2f089cd8824d97d5e3d2946b99a4f9e51c49ad044ba13bd111c"
+  },
+  "libva-glx2_i386": {
+    "Version": "2.24.1-2",
+    "Filename": "pool/universe/libv/libva/libva-glx2_2.24.1-2_i386.deb",
+    "SHA512": "2114c5bfc388a2d7bfa2ce7a43331f6b929da74af527b35dae8ad2d3f66672640c95c3b5bb83d6a072f65650b486568a56514accf0b57f6fa8c8ca755de5c628"
+  },
+  "libva-x11-2_i386": {
+    "Version": "2.24.1-2",
+    "Filename": "pool/universe/libv/libva/libva-x11-2_2.24.1-2_i386.deb",
+    "SHA512": "2bae74d38a2f25e288ccba1a22f48cfc0ab371733836e3848a810a4e9d1eae3e753b8e2324aa30c819f002c473152cfeff13c78342aa268be45a96e806607d53"
+  },
+  "libva2_i386": {
+    "Version": "2.24.1-2",
+    "Filename": "pool/main/libv/libva/libva2_2.24.1-2_i386.deb",
+    "SHA512": "d2d883969cefaaeb4f7d0be8732393839d79d5b8e11eb168abbd2cd998d9eb073303d35c8c848424bc9be3b87056f9a4648436c8df7f01407c407cb3a37fde2f"
+  },
+  "libvdpau1_i386": {
+    "Version": "1.5-4",
+    "Filename": "pool/main/libv/libvdpau/libvdpau1_1.5-4_i386.deb",
+    "SHA512": "b0a8ba5e72996e760d089dbfa46064b916d04b70227cd3540bca24020ce65714a63805d884af37a90047d5d849655fd37d7f014258026528d3bd04e68da9ac04"
+  },
+  "libvorbis0a_i386": {
+    "Version": "1.3.7-3build2",
+    "Filename": "pool/main/libv/libvorbis/libvorbis0a_1.3.7-3build2_i386.deb",
+    "SHA512": "91009802b9b9d89bd859dbd962f4accba64887a51ae13c7b810095b295ab24b35c8f75771c7733ded0b4c98bcacf2d745c747c1a147e89214a3af58e69992c4f"
+  },
+  "libvorbisenc2_i386": {
+    "Version": "1.3.7-3build2",
+    "Filename": "pool/main/libv/libvorbis/libvorbisenc2_1.3.7-3build2_i386.deb",
+    "SHA512": "5b1b52a6c5eb72c4ef95464b4ca5b1507fcfdc05dd9f41f34ea8ed12e54f1f31dca9dec1b5b5586f0a81241247124bdd4cf59c7804a62b1382dfc9eec2e3a163"
+  },
+  "libvpx12_i386": {
+    "Version": "1.16.0-3",
+    "Filename": "pool/main/libv/libvpx/libvpx12_1.16.0-3_i386.deb",
+    "SHA512": "52f63223cbaf8856946324a99db9714adcd59ec15a1bd98046be06f44ffab39f55370d9a6ac01e9ccaac7e8edc26611fffdbd15fe8474346de1b821b58352c57"
+  },
+  "libvulkan1_i386": {
+    "Version": "1.4.357.0-1",
+    "Filename": "pool/main/v/vulkan-loader/libvulkan1_1.4.357.0-1_i386.deb",
+    "SHA512": "6f58d7904a5200f7234f89f257f88487e5eac2fdd78652beefad2be5b40c1bfa621fe2edce475c3c314c287b2fb9301205e29d2fb3c6540564754c00832f828f"
+  },
+  "libwayland-client0_i386": {
+    "Version": "1.26.0-1",
+    "Filename": "pool/main/w/wayland/libwayland-client0_1.26.0-1_i386.deb",
+    "SHA512": "fa65ef400f5b68bd588d7840dcd21991188bd67e03dfa081a735f045e43ee7cda36e389fb3f487d21aff282e77ec84c65528a4cd42f84aa6272f901ac1ed1b4d"
+  },
+  "libwebp7_i386": {
+    "Version": "1.6.0-0.1",
+    "Filename": "pool/main/libw/libwebp/libwebp7_1.6.0-0.1_i386.deb",
+    "SHA512": "00f4936373a5b688c0798f5430cae47d678587614ab7e3ebefce32b26367eddf89e977e327f04cff06552ad9e516cd5cf680a7bfcec33ef30dd9ab134e1d69cc"
+  },
+  "libwebpmux3_i386": {
+    "Version": "1.6.0-0.1",
+    "Filename": "pool/main/libw/libwebp/libwebpmux3_1.6.0-0.1_i386.deb",
+    "SHA512": "b4f6cff696569696d56794a860254323584e0411861143332e4ae831f0c61c556ecaa7cb8823ec88d201bed36df3f1d41be53a291401d1ba3f90fb433fe2991a"
+  },
+  "libx11-6_i386": {
+    "Version": "2:1.8.13-1ubuntu1",
+    "Filename": "pool/main/libx/libx11/libx11-6_1.8.13-1ubuntu1_i386.deb",
+    "SHA512": "f333456869c9a1096552428c764c11b043e8f794563f015c98d2a9dbf6095513768c7b43785aedbf1a8262af30913a7700e2a1bdaabc84bf52d1b82ef31419a5"
+  },
+  "libx11-xcb1_i386": {
+    "Version": "2:1.8.13-1ubuntu1",
+    "Filename": "pool/main/libx/libx11/libx11-xcb1_1.8.13-1ubuntu1_i386.deb",
+    "SHA512": "eef498257d97f3d1a8a5a96e14ec7e1950a51c21b0ff7d398a05071e7666516ad3f0c0d6be678ba7246119aa6b20a8f2ef9c60dd2002f86fb90c31cedb5517a3"
+  },
+  "libx264-165_i386": {
+    "Version": "2:0.165.3223+git20250910.0480cb0-1",
+    "Filename": "pool/universe/x/x264/libx264-165_0.165.3223+git20250910.0480cb0-1_i386.deb",
+    "SHA512": "6e22de0a588df24463232352e4ce87f813d8541471ada3eff1daafdb3c3c801dfaab976cde65b2193d6953fb8a5bae030f3be287c15ff898248bd3f65e2bfa5b"
+  },
+  "libx265-216_i386": {
+    "Version": "4.2-3",
+    "Filename": "pool/universe/x/x265/libx265-216_4.2-3_i386.deb",
+    "SHA512": "623fed5741274692021c0ad287e12d181225e09d7641d69dc7a4162cf99850232e432972ff9d4fce41c4776079e370aa2d3b5b0fafe333385d40e7a3be762585"
+  },
+  "libxau6_i386": {
+    "Version": "1:1.0.11-1build2",
+    "Filename": "pool/main/libx/libxau/libxau6_1.0.11-1build2_i386.deb",
+    "SHA512": "7a92ed28385d17676cb02bdd0ddabf384d220f29e398bb0d0b9fa5e470990556612ef8e2655fd01d39976f0272c75195f34fbc28ba1d0790c17bd767086ee7f7"
+  },
+  "libxcb-dri3-0_i386": {
+    "Version": "1.17.0-2ubuntu1",
+    "Filename": "pool/main/libx/libxcb/libxcb-dri3-0_1.17.0-2ubuntu1_i386.deb",
+    "SHA512": "4304130d8c1257cb5c184886f79d29b91c62ec905781bad35bbb09a6d5ed95f26a34b7876548a1b5366fde0a8ef55b852932c5a99366a3f722a8f95f39e1b728"
+  },
+  "libxcb-glx0_i386": {
+    "Version": "1.17.0-2ubuntu1",
+    "Filename": "pool/main/libx/libxcb/libxcb-glx0_1.17.0-2ubuntu1_i386.deb",
+    "SHA512": "90d2e4d9af962d0fdbec2f52d793242d86e924d57802392f2f8b101beed94baf52756b6ba902963812a08899cf4aa8719f7b42e3e8ff84757ed7bcfc16493b61"
+  },
+  "libxcb-present0_i386": {
+    "Version": "1.17.0-2ubuntu1",
+    "Filename": "pool/main/libx/libxcb/libxcb-present0_1.17.0-2ubuntu1_i386.deb",
+    "SHA512": "ac22fd1b3406577ed9f7393db95be63e127086e800213ca8c55a2a411b5e99c61ab7ba94e093e49bc26736ab86df883e588763b74dc1613ccaa612e313da40cb"
+  },
+  "libxcb-randr0_i386": {
+    "Version": "1.17.0-2ubuntu1",
+    "Filename": "pool/main/libx/libxcb/libxcb-randr0_1.17.0-2ubuntu1_i386.deb",
+    "SHA512": "d0d51ede203449fb73d7a29ed436190b15446809fa3759716e56abc5842ff9cf1a0b27d683ab6136c28947fa66e653143eebc6274cac53c35e28d34c92b919d9"
+  },
+  "libxcb-render0_i386": {
+    "Version": "1.17.0-2ubuntu1",
+    "Filename": "pool/main/libx/libxcb/libxcb-render0_1.17.0-2ubuntu1_i386.deb",
+    "SHA512": "6fc3adb6ffce122a12a77eb9861a0bc321284e0080e628ace6285ef6ef2da8f84e6856c4dbe19b1904bc12c07912749fbe9746aa062806c0f8d11b8bcc62817c"
+  },
+  "libxcb-shm0_i386": {
+    "Version": "1.17.0-2ubuntu1",
+    "Filename": "pool/main/libx/libxcb/libxcb-shm0_1.17.0-2ubuntu1_i386.deb",
+    "SHA512": "2c7b9e19667eca2a2576691f57fbb9f9b05b07cd1c74d47c048252207c3cbb0772f9d41bafaa627dc49397874cac80bb8b2354955c85cb26a0810a5ab3ebc7bf"
+  },
+  "libxcb-sync1_i386": {
+    "Version": "1.17.0-2ubuntu1",
+    "Filename": "pool/main/libx/libxcb/libxcb-sync1_1.17.0-2ubuntu1_i386.deb",
+    "SHA512": "6f062e6b610bbfd36eb6ee050ea6a532e8e28f9745c817757ea3a5e140a8d8ab033718ead013d1f65a7bf213c4eb94c28595dc43b91e6778ae62c5a53ff6ed45"
+  },
+  "libxcb-xfixes0_i386": {
+    "Version": "1.17.0-2ubuntu1",
+    "Filename": "pool/main/libx/libxcb/libxcb-xfixes0_1.17.0-2ubuntu1_i386.deb",
+    "SHA512": "7215e1d9a71457017a5c204bd7600b91c08f5494c20801cfa7125f06f7c11b9637200857248a0c671d0194e39d24c66fc87983e9c23c16408465a54951f00511"
+  },
+  "libxcb-xkb1_amd64": {
+    "Version": "1.17.0-2ubuntu1",
+    "Filename": "pool/main/libx/libxcb/libxcb-xkb1_1.17.0-2ubuntu1_amd64.deb",
+    "SHA512": "836bd65c41cd7634c310a954d4804bfeb5d5306f76fe39e59fd71cc232a242d2aa2cf93e8ea1b2a7405fdf49d34db4634a0ea952e58ef2d9955f8a5fc82f73b7"
+  },
+  "libxcb-xkb1_i386": {
+    "Version": "1.17.0-2ubuntu1",
+    "Filename": "pool/main/libx/libxcb/libxcb-xkb1_1.17.0-2ubuntu1_i386.deb",
+    "SHA512": "55d82fa4931afdbda64414fe432b006f7d5f6d053e197b7ec07e127f13aa1cb0997b9d65f7dd4c7b9b5f1cb217aa365db571d2c3e535f4cc990a85a354d1c99b"
+  },
+  "libxcb1_i386": {
+    "Version": "1.17.0-2ubuntu1",
+    "Filename": "pool/main/libx/libxcb/libxcb1_1.17.0-2ubuntu1_i386.deb",
+    "SHA512": "f6f8a4e207a61d7317295db06c09d9a80f8cc9d7ddaa2cc8b079943497c70f9d0fd2a6e059673e9a7616fd4b51b685f8d82450adb7c6a2228547364f7a82413f"
+  },
+  "libxdmcp6_i386": {
+    "Version": "1:1.1.5-2",
+    "Filename": "pool/main/libx/libxdmcp/libxdmcp6_1.1.5-2_i386.deb",
+    "SHA512": "9834af0d421c531ecba3a34f94294a8ea38eaae645b3a4492bf5a5836707561ed4e380872520e072bb9c3f94e7bc333ce29220b463e4aea01070ec57083c9f9a"
+  },
+  "libxext6_i386": {
+    "Version": "2:1.3.4-1build3",
+    "Filename": "pool/main/libx/libxext/libxext6_1.3.4-1build3_i386.deb",
+    "SHA512": "d624fce6e6e4c9aa75dbc7af880192bd7541e24a2443d14d2f31524563e992b66686728445757047fb9a0b00b4a7f41b5f78bfe384b0a047478a67463e60c747"
+  },
+  "libxfixes3_i386": {
+    "Version": "1:6.0.0-2build2",
+    "Filename": "pool/main/libx/libxfixes/libxfixes3_6.0.0-2build2_i386.deb",
+    "SHA512": "349c8674b18370e5218a9d4e7a33e4256d911c7503b3b8ce01957900578f84ebd8939cec56cc56e25e4386fbe1ab77096ef836f370624e1f0ca881578a16e102"
+  },
+  "libxinerama1_i386": {
+    "Version": "2:1.1.4-3build2",
+    "Filename": "pool/main/libx/libxinerama/libxinerama1_1.1.4-3build2_i386.deb",
+    "SHA512": "1e2a438ff9367ff9d325ebc7b1f61dc3730b356e347d5150ab2659db7ee766189f31764267068a6c90923052fb1b4713ba543057230455a653dff09d689a275b"
+  },
+  "libxkbcommon-x11-0_amd64": {
+    "Version": "1.13.1-1",
+    "Filename": "pool/main/libx/libxkbcommon/libxkbcommon-x11-0_1.13.1-1_amd64.deb",
+    "SHA512": "9b0427c6c9cbfc184a469d7e80ad466413798dc2b3954fb48c47f2f025f6626dff0f78fd616d43fb4c5e3b2aa01585a8a66f7f32cb442f8c1903098908322786"
+  },
+  "libxkbcommon-x11-0_i386": {
+    "Version": "1.13.1-1",
+    "Filename": "pool/main/libx/libxkbcommon/libxkbcommon-x11-0_1.13.1-1_i386.deb",
+    "SHA512": "1d1cc6b66a69b423bfed59e08f3eb8b82c483d0a4f623db7baab92081c981ca7604421fc0a17ed9d7c6e0eeb5ef0453eca9fbc5be4c1f3444dc5df436ef435aa"
+  },
+  "libxkbcommon0_i386": {
+    "Version": "1.13.1-1",
+    "Filename": "pool/main/libx/libxkbcommon/libxkbcommon0_1.13.1-1_i386.deb",
+    "SHA512": "1842e68d73cea32acad86ff02ffb317d1483b4bc65264ab2b00aab7f2c8867d9adb0b0b14d0df44c9a31e7581d713ae6e2c6305b5bbd4ebfb8b0f6e8a763878b"
+  },
+  "libxml2-16_i386": {
+    "Version": "2.15.4+dfsg-1",
+    "Filename": "pool/main/libx/libxml2/libxml2-16_2.15.4+dfsg-1_i386.deb",
+    "SHA512": "da426024115867a8ce106ef701c947797b90ee1dbb11370b3b28ffa50ac555ae91743c706fa43b2da44506400388153819de86e597a8addc55ea880714d893fc"
+  },
+  "libxrender1_i386": {
+    "Version": "1:0.9.12-1ubuntu0.26.10.1",
+    "Filename": "pool/main/libx/libxrender/libxrender1_0.9.12-1ubuntu0.26.10.1_i386.deb",
+    "SHA512": "49e40e72bd7fa962ba3c7e7a1a841aaa9873ac53961ce700c1106566c86e8d88438afefe9cdb74cea593590e68a34f3b1d391d9bbd1e15d18725e8246ae8ce7a"
+  },
+  "libxshmfence1_i386": {
+    "Version": "1.3.3-1build1",
+    "Filename": "pool/main/libx/libxshmfence/libxshmfence1_1.3.3-1build1_i386.deb",
+    "SHA512": "3082d713a02a65b3979dcf02bbef0f916176a2fde243eeb733777c3010c7deaf8f7e7c5fa265456bdd2a62ec906d24d9bc7eb1a657c34fe73c903efc14563086"
+  },
+  "libxss1_i386": {
+    "Version": "1:1.2.3-1build4",
+    "Filename": "pool/main/libx/libxss/libxss1_1.2.3-1build4_i386.deb",
+    "SHA512": "274f50f8dcc7c4b8691c316623639eaa2a133b878ac92bb5d18e1b57d75f03e58d11c98d58cf81ab0f20b1b452fd4dd98562220b483a34c1708a2dd6cb725ca9"
+  },
+  "libxvidcore4_i386": {
+    "Version": "2:1.3.7-3",
+    "Filename": "pool/universe/x/xvidcore/libxvidcore4_1.3.7-3_i386.deb",
+    "SHA512": "665520df8dbc3c85074309a6527062dcd0132fb96f5943ba7d16821ab4194c624df24c7f1f8d3dbed999eb4bbce3d920282d73a0333108ab71ae105d6d9d28fc"
+  },
+  "libxxf86vm1_i386": {
+    "Version": "1:1.1.4-2",
+    "Filename": "pool/main/libx/libxxf86vm/libxxf86vm1_1.1.4-2_i386.deb",
+    "SHA512": "2d7208818c7213a42d629e5d8a7971010016d4e1e03585ae16f309ce7504602e8a6d61d01ab1048f288c76ee157e6199d7fa2700817a986b6e09c2aa6e17e8c6"
+  },
+  "libzstd1_i386": {
+    "Version": "1.5.7+dfsg-4ubuntu0.1",
+    "Filename": "pool/main/libz/libzstd/libzstd1_1.5.7+dfsg-4ubuntu0.1_i386.deb",
+    "SHA512": "8b00721c2b076203333acae2ee9dd74e0995907759fb4d2a656137ee770866e5f1e34bf5fc0b3bec3e70268b84f66607069b3a7c811633bf8fed33d3dc033aaa"
+  },
+  "libzvbi0t64_i386": {
+    "Version": "0.2.45-1",
+    "Filename": "pool/universe/z/zvbi/libzvbi0t64_0.2.45-1_i386.deb",
+    "SHA512": "a2fe2f76d20f2701113febf4e698c237a2c57482d3051720cb1ec372ab24cd07f56ec16897c2b12f36ddd4af51a20879880350245319f84339e41197a7528bd3"
+  },
+  "mesa-libgallium_i386": {
+    "Version": "26.2.4-1ubuntu1",
+    "Filename": "pool/main/m/mesa/mesa-libgallium_26.2.4-1ubuntu1_i386.deb",
+    "SHA512": "0c40b00b094094b376a4a0971975eae47d09fb1f138f401fbcd85511fe18408624b90c6a1810b4946a78957e8845bdc98336595e831248cf0cc4835d40c48c84"
+  },
+  "mesa-vulkan-drivers_i386": {
+    "Version": "26.2.4-1ubuntu1",
+    "Filename": "pool/main/m/mesa/mesa-vulkan-drivers_26.2.4-1ubuntu1_i386.deb",
+    "SHA512": "15064626b34f5b9f8379e87194ddd7c656adc3159977b28212069ef851319072ef9743c2958934415659a23f6dbb4ef4e2d58a47749cfdc3339e06f1ceb2d2ff"
+  },
+  "ocl-icd-libopencl1_i386": {
+    "Version": "2.3.4-1",
+    "Filename": "pool/main/o/ocl-icd/ocl-icd-libopencl1_2.3.4-1_i386.deb",
+    "SHA512": "3998dba28928e4ab44af8ed3f46d5c229664fe77bca35fa6c7cd2f17848976611c9869aa4230d1d29b91c5ad4ecb1985531794501cf26b8ac38429afe9b302a4"
+  },
+  "selinux-utils_i386": {
+    "Version": "3.11-2.1",
+    "Filename": "pool/main/libs/libselinux/selinux-utils_3.11-2.1_i386.deb",
+    "SHA512": "7af0fefa7ec99249eb80839a0ea39ba3cb62995e07f4cb088069731a1250318d4c756ccff9367d96553d4ee081da8fb9af610d13f78cebabb544c1f7896617dc"
+  },
+  "steam-launcher_amd64": {
+    "Version": "1:1.0.0.87",
+    "Filename": "pool/steam/s/steam/steam-launcher_1.0.0.87_amd64.deb",
+    "SHA256": "765aba9a0ed339a50226ceb614fcc9879a991ba184098bc8de920efb12c714a4"
+  },
+  "steam-libs-amd64_amd64": {
+    "Version": "1:1.0.0.87",
+    "Filename": "pool/steam/s/steam/steam-libs-amd64_1.0.0.87_amd64.deb",
+    "SHA256": "89a19f70808757c236376ec4bac7748b90a11efbe26def951c81d2b37079c56d"
+  },
+  "steam-libs-i386_i386": {
+    "Version": "1:1.0.0.87",
+    "Filename": "pool/steam/s/steam/steam-libs-i386_1.0.0.87_i386.deb",
+    "SHA256": "05cf84ce342c32a8bcc2fc6c146fa803ecfb339ebe0997584b324700e4a9514a"
+  },
+  "xbitmaps_all": {
+    "Version": "1.1.1-2.2build1",
+    "Filename": "pool/universe/x/xbitmaps/xbitmaps_1.1.1-2.2build1_all.deb",
+    "SHA512": "b885b3f92861cfff7c7d647f2b41bd6199234804932b8e1ca0f58947ccb7667bea9207c4f6a522a148d0ae6c24b8a75994919f26e3e707d8a74e9eae55d36d5b"
+  },
+  "xterm_amd64": {
+    "Version": "411-1ubuntu1",
+    "Filename": "pool/universe/x/xterm/xterm_411-1ubuntu1_amd64.deb",
+    "SHA512": "cb81c0eed0fe90d57135a0d5cbd1f84ac1749be2e1fd10c85a6b3eba3b6d503669425d13adc9328a3bf832c2a401f602f4bd4cc614479bd8e0a27ce622c1f28f"
+  },
+  "zlib1g_i386": {
+    "Version": "1:1.3.dfsg+really1.3.2-3ubuntu1.1",
+    "Filename": "pool/main/z/zlib/zlib1g_1.3.dfsg+really1.3.2-3ubuntu1.1_i386.deb",
+    "SHA512": "7f3822be34568d82ec5b52c1118d3baca429b9e2422034e81d2e5d3d93a604d76c04f2bd2605c50c274acd11dc65b61228a68079a289b7b7dec9122ee51c6bc7"
+  }
+}

@@ -26,7 +26,7 @@ def steam_uri(appid):
     return "steam://rungameid/" + appid
 
 
-def steam_games(home):
+def steam_inventory(home):
     roots = [home / suffix for suffix in (
         ".local/share/Steam", ".steam/steam", ".steam/root",
         ".var/app/com.valvesoftware.Steam/.local/share/Steam",
@@ -44,6 +44,7 @@ def steam_games(home):
             continue
 
     found = {}
+    proton = set()
     for root in sorted(libraries):
         apps = root / "steamapps"
         for manifest in apps.glob("appmanifest_*.acf"):
@@ -55,14 +56,20 @@ def steam_games(home):
                 steam_uri(appid)
                 if (manifest.name != f"appmanifest_{appid}.acf" or not name or
                         not int(data.get("stateflags", "0")) & 4 or
-                        name.lower().startswith(("proton ", "steam linux runtime", "steamworks common redistributables")) or
                         folder in ("", ".", "..") or "/" in folder or
                         not (apps / "common" / folder).is_dir()):
                     continue
-                found[appid] = name
+                if (apps / "common" / folder / "proton").is_file() and name.lower().startswith("proton "):
+                    proton.add(name)
+                elif not name.lower().startswith(("proton ", "steam linux runtime", "steamworks common redistributables")):
+                    found[appid] = name
             except (ValueError, OSError):
                 continue
-    return sorted(found.items(), key=lambda pair: pair[1].casefold())
+    return sorted(found.items(), key=lambda pair: pair[1].casefold()), sorted(proton, key=str.casefold)
+
+
+def steam_games(home):
+    return steam_inventory(home)[0]
 
 
 def windows_games(root):
