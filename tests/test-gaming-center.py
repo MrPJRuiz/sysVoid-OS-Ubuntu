@@ -27,7 +27,7 @@ class Center(unittest.TestCase):
         db = center["library"](self.root)
         rows = db.execute("SELECT * FROM games").fetchall()
         self.assertEqual(len(rows), 1)
-        self.assertEqual(tuple(rows[0]), (key, *values[:3], 1, 1))
+        self.assertEqual(tuple(rows[0]), (key, *values[:3], 1, 1, "standard"))
         db.close()
 
     def test_per_game_graphics(self):
@@ -35,6 +35,28 @@ class Center(unittest.TestCase):
                          [center["LAUNCHER"], "--profile", "demo", "--choose-gpu", "--hud", str(self.game)])
         self.assertEqual(center["command"](self.game, "demo", 2, True),
                          [center["LAUNCHER"], "--profile", "demo", "--renderer", "wine", str(self.game)])
+
+    def test_performance_profile(self):
+        db = center["library"](self.root)
+        values = ("Arcade", str(self.game), "demo", 0, 2)
+        center["save"](db, None, values, "boost")
+        db.close()
+        db = center["library"](self.root)
+        row = db.execute("SELECT * FROM games").fetchone()
+        self.assertEqual(row["preset"], "boost")
+        self.assertEqual(row["hud"], 2)
+        self.assertEqual(center["command"](self.game, "demo", 0, 2, "boost"),
+                         [center["LAUNCHER"], "--profile", "demo", "--preset", "boost",
+                          "--metrics", str(self.game)])
+        with self.assertRaises(ValueError):
+            center["command"](self.game, "demo", 2, 0, "quiet")
+        db.close()
+
+    def test_recommendation_filter(self):
+        lookup = center["recommended_nvidia"]
+        self.assertEqual(lookup("nvidia-driver-600-open linux-modules-nvidia"), "nvidia-driver-600-open")
+        self.assertIsNone(lookup("nvidia-driver-600-server"))
+        self.assertIsNone(lookup("other-driver"))
 
     def test_input(self):
         installer = self.root / "setup.msi"

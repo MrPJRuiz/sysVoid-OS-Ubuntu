@@ -82,6 +82,29 @@ def select_device(devices, index):
     return {"DXVK_FILTER_DEVICE_NAME": name, "VKD3D_FILTER_DEVICE_NAME": name}
 
 
+def performance(args, env, preset, metrics):
+    if preset == "boost":
+        args = ["/usr/games/gamemoderun", *args]
+    if metrics or preset == "quiet":
+        settings = ["fps", "frametime", "cpu_stats", "gpu_stats", "ram", "frame_timing",
+                    "position=top-left", "fps_color=BBFF36", "frametime_color=BBFF36"]
+        if preset == "quiet":
+            settings.append("fps_limit=40")
+        if not metrics:
+            settings.append("no_display")
+        env.update(MANGOHUD="1", MANGOHUD_CONFIG=",".join(settings))
+        if metrics:
+            env.pop("DXVK_HUD", None)
+    return args
+
+
+def preferred_gpu(devices):
+    discrete = [i for i, device in enumerate(devices) if device[1] == "DISCRETE_GPU"]
+    if len(discrete) == 1 and len(devices) > 1:
+        return select_device(devices, discrete[0])
+    return {}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--renderer", choices=("vulkan", "wine"), default="vulkan")
@@ -89,6 +112,8 @@ def main():
     graphics.add_argument("--list-gpus", action="store_true", help="show Vulkan devices and drivers")
     graphics.add_argument("--gpu", type=int, help="device number from --list-gpus for this launch")
     graphics.add_argument("--choose-gpu", action="store_true", help="show a graphics device chooser")
+    parser.add_argument("--preset", choices=("standard", "boost", "quiet"), default="standard")
+    parser.add_argument("--metrics", action="store_true", help="show MangoHud Vulkan performance metrics")
     parser.add_argument("--hud", action="store_true", help="show DXVK device and frame rate")
     parser.add_argument("--profile", help="trusted CLI launch without a confirmation dialog")
     parser.add_argument("file", nargs="?")
@@ -103,6 +128,8 @@ def main():
             parser.error(str(error))
     if opt.renderer == "wine" and (opt.gpu is not None or opt.choose_gpu):
         parser.error("GPU selection requires the Vulkan renderer")
+    if opt.renderer == "wine" and (opt.metrics or opt.preset == "quiet"):
+        parser.error("Metrics and the 40 FPS cap require Vulkan")
     if os.geteuid() == 0:
         parser.error("Run as a regular desktop user")
     os.umask(0o077)
@@ -125,6 +152,13 @@ def main():
                 opt.gpu = None if choice == "Auto" else int(choice)
             if opt.gpu is not None:
                 filters = select_device(devices, opt.gpu)
+        elif opt.preset == "boost" and opt.renderer == "vulkan" and not any(
+                key in os.environ for key in ("DXVK_FILTER_DEVICE_NAME", "DXVK_FILTER_DEVICE_UUID",
+                                              "VKD3D_FILTER_DEVICE_NAME", "VKD3D_VULKAN_DEVICE")):
+            try:
+                filters = preferred_gpu(probe())
+            except ValueError:
+                pass  # A diagnostic failure must not prevent the normal renderer selection.
         path = app["program"](opt.file or dialog("--file-selection"))
         name = opt.profile
         if gui:
@@ -147,7 +181,8 @@ def main():
             env["VKD3D_LOG_FILE"] = str(base / "vkd3d.log")
             if opt.hud:
                 env["DXVK_HUD"] = "devinfo,fps"
-        result = subprocess.run(app["command"](path, opt.args), cwd=path.parent, env=env)
+        args = performance(app["command"](path, opt.args), env, opt.preset, opt.metrics)
+        result = subprocess.run(args, cwd=path.parent, env=env)
         if result.returncode and gui:
             raise ValueError(f"{path.name} exited with code {result.returncode}. Check logs in {base}.")
         return result.returncode

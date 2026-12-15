@@ -30,7 +30,9 @@ def build(cache, output, fetch=False):
                 shutil.copyfileobj(src, dst)
         verify(path)
     output.mkdir()
-    shutil.copyfile(cache / "vulkan-tools.deb", output / "vulkan-tools.deb")
+    for name in LOCK:
+        if name.endswith(".deb"):
+            shutil.copyfile(cache / name, output / name)
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         pkg = work / "pkg"

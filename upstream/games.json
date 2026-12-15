@@ -22,5 +22,17 @@
   "AUTHORS": {
     "url": "https://raw.githubusercontent.com/HansKristian-Work/vkd3d-proton/v3.2/AUTHORS",
     "sha256": "825ecce7c240aa4824cd80f27640cba19c74f7187b1ecdf8c1a2645ddb4d30c3"
+  },
+  "libfmt10.deb": {
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/f/fmtlib/libfmt10_10.1.1+ds1-4build1_amd64.deb",
+    "sha256": "656ab858fbd4424d4a09097ffc6f8102828298d430a1e3c9f13eaa857b93bc95"
+  },
+  "libspdlog1.15.deb": {
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/s/spdlog/libspdlog1.15_1.15.3+ds-1build1_amd64.deb",
+    "sha256": "b810cfb3354596859296c36c5d807c75c27ec1d53fe014fb029574b058b8cfb3"
+  },
+  "mangohud.deb": {
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/m/mangohud/mangohud_0.8.4+dfsg-1_amd64.deb",
+    "sha256": "49aa9816cbdc20597f3c5cfe1f19d2f2b624bf69c232ed2d40ce4f2845c05906"
   }
 }

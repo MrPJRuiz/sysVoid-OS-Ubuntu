@@ -11,6 +11,9 @@ import sys
 
 LAUNCHER = "/usr/bin/sysvoid-games"
 DATA = Path.home() / ".local/share/sysvoid"
+PRESETS = ("standard", "boost", "quiet")
+PRESET_NAMES = ("Standard", "Boost · GameMode", "Quiet · 40 FPS")
+OVERLAYS = ("Off", "FPS", "Performance")
 MODES = ("Vulkan", "Vulkan · choose GPU", "Wine")
 
 
@@ -22,20 +25,27 @@ def library(directory):
         id INTEGER PRIMARY KEY, title TEXT NOT NULL, path TEXT NOT NULL,
         profile TEXT NOT NULL, mode INTEGER NOT NULL, hud INTEGER NOT NULL,
         UNIQUE(path, profile, mode))""")
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        if "preset" not in {col[1] for col in db.execute("PRAGMA table_info(games)")}:
+            db.execute("ALTER TABLE games ADD COLUMN preset TEXT NOT NULL DEFAULT 'standard'")
     return db
 
 
-def save(db, key, values):
+def save(db, key, values, preset="standard"):
+    if preset not in PRESETS:
+        raise ValueError("Unknown performance preset.")
+    values = (*values, preset)
     with db:
         if key is None:
-            return db.execute("INSERT INTO games(title,path,profile,mode,hud) VALUES(?,?,?,?,?)",
+            return db.execute("INSERT INTO games(title,path,profile,mode,hud,preset) VALUES(?,?,?,?,?,?)",
                               values).lastrowid
-        db.execute("UPDATE games SET title=?,path=?,profile=?,mode=?,hud=? WHERE id=?",
+        db.execute("UPDATE games SET title=?,path=?,profile=?,mode=?,hud=?,preset=? WHERE id=?",
                    (*values, key))
         return key
 
 
-def command(path, profile, mode, hud):
+def command(path, profile, mode, hud, preset="standard"):
     if not re.fullmatch("[a-z0-9][a-z0-9_-]{0,35}", profile):
         raise ValueError("Use 1–36 lowercase letters, digits, hyphens or underscores. Start with a letter or digit.")
     file = Path(path).expanduser().resolve(strict=True)
@@ -44,14 +54,26 @@ def command(path, profile, mode, hud):
     if mode not in range(len(MODES)):
         raise ValueError("Unknown graphics setting.")
     args = [LAUNCHER, "--profile", profile]
+    if preset not in PRESETS or (preset == "quiet" and mode == 2):
+        raise ValueError("Choose Standard or Boost for Wine graphics.")
+    if preset != "standard":
+        args.extend(["--preset", preset])
     if mode == 2:
         args.extend(["--renderer", "wine"])
     else:
         if mode == 1:
             args.append("--choose-gpu")
         if hud:
-            args.append("--hud")
+            args.append("--metrics" if hud == 2 else "--hud")
     return args + [str(file)]
+
+
+def recommended_nvidia(report):
+    for line in report.splitlines():
+        fields = line.split()
+        if fields and re.fullmatch(r"nvidia-driver-[0-9]+(?:-open)?", fields[0]):
+            return fields[0]
+    return None
 
 
 def main():
@@ -88,7 +110,7 @@ def main():
 
     def start(application):
         win = Gtk.ApplicationWindow(application=application, title="sysVoid Gaming Center")
-        win.set_default_size(840, 530)
+        win.set_default_size(860, 610)
         css = Gtk.CssProvider()
         css.load_from_data(b"""
         window { background: #100d19; color: #f8f6ff; }
@@ -148,6 +170,61 @@ def main():
             update()
             GLib.timeout_add_seconds(2, update)
 
+        def graphics():
+            window, content = panel("Graphics and drivers")
+            content.append(label("VULKAN DEVICES", "lime"))
+            devices = label("Detecting graphics devices…", wrap=True)
+            content.append(devices)
+            info = label("Checking system driver recommendations…", "muted", wrap=True)
+            content.append(info)
+
+            def install():
+                try:
+                    launch(["/usr/bin/pkexec", "/usr/bin/ubuntu-drivers", "install", "--no-oem", "nvidia"],
+                           lambda: status.set_text("Driver command finished. Check the log and restart if drivers changed."))
+                    window.close()
+                except OSError as error:
+                    info.set_text(str(error))
+
+            action = button("Install recommended NVIDIA driver", install)
+            action.set_visible(False)
+            content.append(action)
+            content.append(button("Done", window.close, True))
+
+            def display(report, driver, failed):
+                if not window.get_visible():
+                    return False
+                devices.set_text(report)
+                if driver:
+                    info.set_text(f"Ubuntu recommends {driver}. Installation requires administrator "
+                                  "approval and may require a restart. Keep Secure Boot enabled.")
+                    action.set_visible(True)
+                elif failed:
+                    info.set_text("Driver lookup failed. Check your software sources and system updates.")
+                else:
+                    info.set_text("No NVIDIA desktop driver recommendation found. Intel and AMD Mesa "
+                                  "drivers are maintained through system updates.")
+                return False
+
+            def detect():
+                try:
+                    report = subprocess.run([LAUNCHER, "--list-gpus"], capture_output=True,
+                                            text=True, timeout=20, check=True).stdout.strip()
+                except (OSError, subprocess.SubprocessError):
+                    report = "Vulkan unavailable. Check your graphics driver."
+                try:
+                    result = subprocess.run(["/usr/bin/ubuntu-drivers", "list", "--recommended"],
+                                            capture_output=True, text=True, timeout=45, check=True)
+                    GLib.idle_add(display, report, recommended_nvidia(result.stdout), False)
+                except (OSError, subprocess.SubprocessError):
+                    GLib.idle_add(display, report, None, True)
+
+            window.present()
+            threading.Thread(target=detect, daemon=True).start()
+
+        graphics_button = button("Graphics", graphics)
+        graphics_button.set_valign(Gtk.Align.CENTER)
+        header.append(graphics_button)
         pads = button("Controllers", controllers)
         pads.set_valign(Gtk.Align.CENTER)
         header.append(pads)
@@ -178,7 +255,7 @@ def main():
 
         def play(row):
             try:
-                launch(command(row["path"], row["profile"], row["mode"], row["hud"]))
+                launch(command(row["path"], row["profile"], row["mode"], row["hud"], row["preset"]))
             except (OSError, ValueError) as error:
                 status.set_text(str(error) + "  Use Edit to update the game.")
 
@@ -259,7 +336,8 @@ def main():
                 name.set_tooltip_text(row["path"])
                 info.append(name)
                 info.append(label(f"{MODES[row['mode']]}   ·   {row['profile']}" +
-                                  ("   ·   HUD" if row["hud"] else ""), "muted", wrap=True))
+                                  ("   ·   " + OVERLAYS[row["hud"]] if row["hud"] else "") +
+                                  ("   ·   " + row["preset"].title() if row["preset"] != "standard" else ""), "muted", wrap=True))
                 tile.append(info)
                 tile.append(button("Edit", lambda r=row: edit(r)))
                 tile.append(button("Play", lambda r=row: play(r), True))
@@ -278,7 +356,8 @@ def main():
             path = Gtk.Entry(placeholder_text="Game or installer (.exe or .msi)", hexpand=True)
             profile = Gtk.Entry(placeholder_text="Profile name", hexpand=True)
             mode = Gtk.DropDown.new_from_strings(MODES)
-            hud = Gtk.CheckButton(label="Show FPS")
+            hud = Gtk.DropDown.new_from_strings(OVERLAYS)
+            preset = Gtk.DropDown.new_from_strings(PRESET_NAMES)
             def suggest(file):
                 path.set_text(str(file))
                 if not title.get_text():
@@ -289,7 +368,8 @@ def main():
                 title.set_text(row["title"])
                 profile.set_text(row["profile"])
                 mode.set_selected(row["mode"])
-                hud.set_active(bool(row["hud"]))
+                hud.set_selected(row["hud"])
+                preset.set_selected(PRESETS.index(row["preset"]))
                 suggest(row["path"])
             elif file:
                 suggest(file)
@@ -321,8 +401,10 @@ def main():
                         raise ValueError("Enter a game title.")
                     name = profile.get_text().strip()
                     index = mode.get_selected()
-                    fps = hud.get_active() and index != 2
-                    args = command(path.get_text(), name, index, fps)
+                    fps = hud.get_selected() if index != 2 else 0
+                    tuning = PRESETS[preset.get_selected()]
+                    args = command(path.get_text(), name, index, fps if action != "install" else 0,
+                                   tuning if action != "install" else "standard")
                     if action == "install":
                         renderer = "wine" if index == 2 else "vulkan"
                         folder = DATA / "windows" / f"game-{renderer}-{name}/prefix/drive_c"
@@ -337,7 +419,7 @@ def main():
                         return
                     if Path(args[-1]).suffix.lower() != ".exe":
                         raise ValueError("Use Run installer for MSI files, then select the game's EXE.")
-                    save(db, row["id"] if row else None, (text, args[-1], name, index, fps))
+                    save(db, row["id"] if row else None, (text, args[-1], name, index, fps), tuning)
                     show()
                     if action == "play":
                         launch(args)
@@ -432,9 +514,14 @@ def main():
             options.append(label("Profile", "muted"))
             options.append(profile)
             options.append(mode)
-            options.append(hud)
             options.append(button("Dependencies", runtimes))
             page.append(options)
+            tuning = box()
+            tuning.append(label("Preset", "muted"))
+            tuning.append(preset)
+            tuning.append(label("Overlay", "muted"))
+            tuning.append(hud)
+            page.append(tuning)
             page.append(label("Keep the same profile and renderer after installation. Switching to Wine uses a different Windows folder.", "muted", wrap=True))
             actions = box(False, 7)
             actions.append(button("Cancel", show))

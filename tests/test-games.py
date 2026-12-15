@@ -76,6 +76,26 @@ GPU1:
             with self.assertRaises(ValueError):
                 games["select_device"](devices, index)
 
+    def test_game_performance(self):
+        env = {}
+        args = ["wine", "game.exe"]
+        self.assertEqual(games["performance"](args, env, "standard", False), args)
+        self.assertEqual(env, {})
+        self.assertEqual(games["performance"](args, env, "boost", True),
+                         ["/usr/games/gamemoderun", *args])
+        self.assertEqual(env["MANGOHUD"], "1")
+        self.assertNotIn("no_display", env["MANGOHUD_CONFIG"])
+        games["performance"](args, env, "quiet", False)
+        self.assertIn("fps_limit=40", env["MANGOHUD_CONFIG"])
+        self.assertIn("no_display", env["MANGOHUD_CONFIG"])
+
+    def test_preferred_gpu(self):
+        devices = [("Integrated", "INTEGRATED_GPU"), ("Dedicated", "DISCRETE_GPU")]
+        choose = games["preferred_gpu"]
+        self.assertEqual(choose(devices)["DXVK_FILTER_DEVICE_NAME"], "Dedicated")
+        self.assertEqual(choose(devices[:1]), {})
+        self.assertEqual(choose(devices + [("Other", "DISCRETE_GPU")]), {})
+
     def test_reject_corrupt_archive(self):
         archive = self.prefix / "dxvk.tar.gz"
         archive.write_bytes(b"bad")

@@ -175,7 +175,9 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None):
                 run("python3", ROOT / "scripts/build-games.py", games, output)
                 package, = output.glob("sysvoid-games_*_amd64.deb")
                 files["curtin/windows/sysvoid-games.deb"] = package
-                files["curtin/windows/vulkan-tools.deb"] = output / "vulkan-tools.deb"
+                for dependency in output.glob("*.deb"):
+                    if dependency != package:
+                        files[f"curtin/windows/{dependency.name}"] = dependency
         database = work / "sysvoid.db"
         run("dconf", "compile", database, THEME / "defaults")
         if any(row.startswith("etc/dconf/db/sysvoid ") for row in original) or "etc/dconf/db/sysvoid" in files:

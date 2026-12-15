@@ -1,4 +1,4 @@
-# sysVoid Gaming Center 0.5
+# sysVoid Gaming Center 0.6
 
 Open **sysVoid Gaming Center** and choose **Add game**. You can also use
 **Open With** on an EXE or MSI to prefill the form. Opening a file this
@@ -17,7 +17,7 @@ but provide no security sandbox.
   choose **Save**. Keep the same profile and renderer. If setup starts a
   background installer, wait until installation finishes before selecting.
 - **Settings** — Use **Edit** to update a moved executable, profile,
-  renderer or FPS display. The GPU picker option asks on each launch.
+  renderer, performance preset or overlay. The GPU picker option asks on each launch.
   Changing between Vulkan and Wine changes the Windows drive. **Remove**
   only deletes the library entry. It keeps game files, profiles and saves.
 - **Quick play** — Right-click the launcher and select **Play without
@@ -82,6 +82,12 @@ that any particular runtime is missing.
   in the profile, then run the extracted DXSETUP.exe in that same profile.
   These optional libraries complement the existing graphics translators.
 
+If the June 2010 installer fails with MDXCheck in windows/logs/DirectX.log,
+the optional managed .NET components may be unavailable in Wine. For games
+that only require native libraries, retry from a separate copy of the
+extracted folder without Apr2006_MDX1_x86.cab and Apr2006_MDX1_x86_Archive.cab.
+Keep the original intact. This does not install Managed DirectX.
+
 The OS image does not include Microsoft installers. Installation runs
 inside the chosen Wine profile. A successful exit alone does not prove
 that setup finished. Check the game afterward.
@@ -129,7 +135,42 @@ to use Wine's built-in graphics. This creates a separate game-wine-racer
 profile. Repeat installation there if needed. Store clients, additional
 runtimes and game-specific compatibility fixes are outside this package.
 
+## Performance settings
+
+Choose **Edit** on a saved Windows game. Older entries keep their previous
+FPS preference and default to Standard. These settings apply to local games.
+Steam games use Steam’s launch options.
+
+| Preset | Behavior |
+| --- | --- |
+| Standard | Keep the existing renderer defaults. |
+| Boost | Request GameMode for the game process. On Vulkan systems with multiple devices, prefer a single unambiguous discrete GPU unless a device was explicitly selected. |
+| Quiet | Limit the Vulkan frame rate to 40 FPS through MangoHud. |
+
+Choose **Off**, **FPS** for the compact DXVK display or **Performance**
+for MangoHud frame times, CPU, RAM and available GPU metrics. GPU statistics
+depend on the driver. Quiet uses MangoHud even with its display hidden.
+The Wine fallback supports Standard and Boost without an overlay.
+These presets do not overclock hardware or change persistent power settings.
+Wine helper processes may keep GameMode active briefly after closing a game.
+
+```sh
+sysvoid-games --profile racer --preset boost --metrics ./game.exe
+sysvoid-games --profile racer --preset quiet ./game.exe
+gamemoded -s
+```
+
 ## Graphics devices
+
+Open **Graphics** to check Vulkan devices and Ubuntu driver recommendations.
+Where Ubuntu returns a supported NVIDIA desktop recommendation, the
+installation button requests administrator authorization and invokes
+`ubuntu-drivers install --no-oem nvidia`. It requires working software
+sources. Restart after changing drivers. Never install a host GPU driver
+inside a guest that only exposes a virtual display. Intel and AMD Mesa
+drivers are maintained through system updates. See
+[Ubuntu driver selection](https://documentation.ubuntu.com/server/how-to/graphics/install-nvidia-drivers/).
+
 
 Right-click **sysVoid Gaming Center** in the application menu and choose **Choose
 graphics device and play**. Select a device for this launch or leave
@@ -167,7 +208,7 @@ python3 scripts/build-image.py "$BASE_ISO" profiles/sysvoid ~/games-image \
 ```
 
 On an existing sysVoid Windows Apps installation with sysvoid-windows
-0.1.0-2 installed, use `sudo apt install ./vulkan-tools.deb ./sysvoid-games_0.5.0-2_amd64.deb`
+0.1.0-2 installed, use `sudo apt install ./vulkan-tools.deb ./libfmt10.deb ./libspdlog1.15.deb ./mangohud.deb ./sysvoid-games_0.6.0-2_amd64.deb`
 from the package directory. The launcher is for regular desktop users.
 
 ## Graphics verification
@@ -209,3 +250,13 @@ installer. Select users/your-user/AppData/Local/sysVoidOrbit/orbit-i686.exe
 inside the profile. Save and play, then quit the game and reopen Gaming
 Center. Confirm the entry launches without the MSI. Removing the entry
 should leave the installed EXE intact.
+
+
+## Runtime verification
+
+After installing the required runtimes in a test profile, run both
+runtime-i686.exe and runtime-x86_64.exe from the graphics test build using
+that profile. Exit codes 1, 2 and 3 identify missing exports from vcruntime140,
+msvcp140 and d3dx9_43 respectively. Zero confirms the exports are available.
+Wine may provide built-in implementations. Check the Microsoft installer logs
+separately to confirm installation.
