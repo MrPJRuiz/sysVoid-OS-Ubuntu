@@ -7,3 +7,8 @@ Icon=applications-games
 Terminal=false
 Categories=Game;
 MimeType=application/x-ms-dos-executable;application/x-msdownload;application/vnd.microsoft.portable-executable;
+Actions=SelectGPU;
+
+[Desktop Action SelectGPU]
+Name=Choose graphics device and play
+Exec=/usr/bin/sysvoid-games --choose-gpu

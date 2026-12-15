@@ -46,6 +46,36 @@ class Games(unittest.TestCase):
             with self.assertRaises(ValueError):
                 name("wine", invalid)
 
+    def test_report(self):
+        report = """Devices:
+GPU0:
+    deviceType = PHYSICAL_DEVICE_TYPE_CPU
+    deviceName = llvmpipe (LLVM)
+    apiVersion = 1.4
+    driverInfo = Mesa
+GPU1:
+    deviceType = PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
+    deviceName = Example 123
+    apiVersion = 1.3
+    driverName = Example
+"""
+        devices = games["parse_devices"](report)
+        self.assertIn("software", devices[0][1])
+        self.assertEqual(devices[1], ("Example 123", "DISCRETE_GPU", "1.3", "Example"))
+        self.assertEqual(games["select_device"](devices, 1),
+                         {"DXVK_FILTER_DEVICE_NAME": "Example 123", "VKD3D_FILTER_DEVICE_NAME": "Example 123"})
+
+    def test_empty_report(self):
+        for report in ("", "GPU0:\n deviceName = GPU"):
+            with self.assertRaises(ValueError):
+                games["parse_devices"](report)
+
+    def test_ambiguous_device(self):
+        devices = [("Example",), ("Example 2",)]
+        for index in (-1, 0, 2):
+            with self.assertRaises(ValueError):
+                games["select_device"](devices, index)
+
     def test_reject_corrupt_archive(self):
         archive = self.prefix / "dxvk.tar.gz"
         archive.write_bytes(b"bad")

@@ -1,4 +1,4 @@
-# sysVoid Games 0.1
+# sysVoid Games 0.2
 
 On the installed gaming image, open **sysVoid Games**, select a trusted
 Windows executable or installer, choose a short profile name and select
@@ -31,6 +31,31 @@ to use Wine's built-in graphics. This creates a separate game-wine-racer
 profile. Repeat installation there if needed. Store clients, additional
 runtimes and game-specific compatibility fixes are outside this package.
 
+## Graphics devices
+
+Right-click **sysVoid Games** in the application menu and choose **Choose
+graphics device and play**. Select a device for this launch or leave
+selection automatic. The default launcher continues to use automatic
+selection. No persistent system driver settings are changed.
+
+```sh
+sysvoid-games --list-gpus
+sysvoid-games --profile racer --gpu 0 --hud ./game.exe
+```
+
+Check the current list before choosing a number. It can change between boots.
+A CPU software renderer such as llvmpipe can run diagnostics but is unsuitable
+for demanding games. If your GPU is missing, check `vulkaninfo --summary`
+on the installed OS. A virtual machine may expose different devices from
+the host. The report shows Vulkan enumeration, not game compatibility.
+
+Explicit selection passes device name filters to
+[DXVK](https://github.com/doitsujin/dxvk) and
+[VKD3D-Proton](https://github.com/HansKristian-Work/vkd3d-proton).
+If a name matches multiple devices, use automatic selection.
+Games using other graphics libraries may select their own devices.
+The Wine fallback does not use these filters.
+
 ## Build on a native Linux filesystem
 
 Start with the [Windows Apps build](WINDOWS.md). Install zstd and use
@@ -44,7 +69,7 @@ python3 scripts/build-image.py "$BASE_ISO" profiles/sysvoid ~/games-image \
 ```
 
 On an existing sysVoid Windows Apps installation with sysvoid-windows
-0.1.0-2 installed, use `sudo apt install ./sysvoid-games_0.1.0-1_amd64.deb`
+0.1.0-2 installed, use `sudo apt install ./vulkan-tools.deb ./sysvoid-games_0.2.0-1_amd64.deb`
 from the package directory. The launcher is for regular desktop users.
 
 ## Graphics verification
@@ -65,6 +90,8 @@ sysvoid-games --profile demo --hud ./orbit-x86_64.exe
 Move the paddle with the arrow keys. Press Esc to exit each run.
 Both Direct3D 9 games rendered in an installed Secure Boot guest with
 Mesa llvmpipe. Keyboard input moved the paddle. Both architectures
-created Direct3D 11 and 12 devices. These checks do not exercise full
+read back a green 16 by 16 Direct3D 11 texture and signaled a Direct3D 12
+queue fence. A nonzero exit identifies the failed stage in tests/games/device.c.
+These checks do not exercise full
 D3D11/12 gameplay. Test commercial games on real graphics hardware
 before drawing performance or compatibility conclusions.

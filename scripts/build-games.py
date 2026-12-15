@@ -30,6 +30,7 @@ def build(cache, output, fetch=False):
                 shutil.copyfileobj(src, dst)
         verify(path)
     output.mkdir()
+    shutil.copyfile(cache / "vulkan-tools.deb", output / "vulkan-tools.deb")
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         pkg = work / "pkg"
@@ -59,8 +60,9 @@ def build(cache, output, fetch=False):
             os.utime(path, (1792108800, 1792108800))
         subprocess.run(["dpkg-deb", "--root-owner-group", "--build", pkg, output],
                        env=dict(os.environ, SOURCE_DATE_EPOCH="1792108800"), check=True)
-        deb, = output.glob("*.deb")
-        (output / "SHA256SUMS").write_text(f"{hashlib.sha256(deb.read_bytes()).hexdigest()}  {deb.name}\n")
+        debs = sorted(output.glob("*.deb"))
+        (output / "SHA256SUMS").write_text("".join(
+            f"{hashlib.sha256(deb.read_bytes()).hexdigest()}  {deb.name}\n" for deb in debs))
 
 
 if __name__ == "__main__":

@@ -48,14 +48,61 @@ def profile_id(renderer, name):
     return f"game-{renderer}-{name}"
 
 
+def parse_devices(summary):
+    devices = []
+    for block in re.split(r"(?m)^GPU[0-9]+:\s*$", summary)[1:]:
+        data = dict(re.findall(r"(?m)^\s*(\w+)[ \t]*=[ \t]*(.+)$", block))
+        if not data.get("deviceName") or not data.get("deviceType"):
+            raise ValueError("Incomplete Vulkan device report")
+        kind = data["deviceType"].removeprefix("PHYSICAL_DEVICE_TYPE_")
+        if kind == "CPU":
+            kind = "CPU software rendering"
+        devices.append((data["deviceName"], kind, data.get("apiVersion", "?"),
+                        data.get("driverInfo", data.get("driverName", "?"))))
+    if not devices:
+        raise ValueError("No Vulkan devices found. Check the graphics driver or try --renderer wine.")
+    return devices
+
+
+def probe():
+    try:
+        result = subprocess.run(["/usr/bin/vulkaninfo", "--summary"], env=dict(os.environ, LC_ALL="C"),
+                                capture_output=True, text=True, timeout=15, check=True)
+    except (OSError, subprocess.SubprocessError) as error:
+        raise ValueError("Vulkan detection failed. Check vulkaninfo --summary or try --renderer wine.") from error
+    return parse_devices(result.stdout)
+
+
+def select_device(devices, index):
+    if not 0 <= index < len(devices):
+        raise ValueError("Unknown GPU number. Run sysvoid-games --list-gpus.")
+    name = devices[index][0]
+    if sum(name in device[0] for device in devices) != 1:
+        raise ValueError("Device name matches multiple GPUs. Use automatic selection.")
+    return {"DXVK_FILTER_DEVICE_NAME": name, "VKD3D_FILTER_DEVICE_NAME": name}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--renderer", choices=("vulkan", "wine"), default="vulkan")
+    graphics = parser.add_mutually_exclusive_group()
+    graphics.add_argument("--list-gpus", action="store_true", help="show Vulkan devices and drivers")
+    graphics.add_argument("--gpu", type=int, help="device number from --list-gpus for this launch")
+    graphics.add_argument("--choose-gpu", action="store_true", help="show a graphics device chooser")
     parser.add_argument("--hud", action="store_true", help="show DXVK device and frame rate")
     parser.add_argument("--profile", help="trusted CLI launch without a confirmation dialog")
     parser.add_argument("file", nargs="?")
     parser.add_argument("args", nargs=argparse.REMAINDER)
     opt = parser.parse_args()
+    if opt.list_gpus:
+        try:
+            for i, (name, kind, api, driver) in enumerate(probe()):
+                print(f"{i}  {name} | {kind} | Vulkan {api} | {driver}")
+            return 0
+        except ValueError as error:
+            parser.error(str(error))
+    if opt.renderer == "wine" and (opt.gpu is not None or opt.choose_gpu):
+        parser.error("GPU selection requires the Vulkan renderer")
     if os.geteuid() == 0:
         parser.error("Run as a regular desktop user")
     os.umask(0o077)
@@ -65,6 +112,19 @@ def main():
     if not gui and not opt.file:
         parser.error("Provide a game or installer path")
     try:
+        filters = {}
+        if opt.choose_gpu or opt.gpu is not None:
+            devices = probe()
+            if opt.choose_gpu:
+                rows = [field for i, (name, kind, api, _) in enumerate(devices)
+                        for field in (str(i), name, kind, api)]
+                choice = dialog("--list", "--width=740", "--height=320", "--no-markup",
+                                "--text=sysVoid Games · Choose a Vulkan device for this launch",
+                                "--column=ID", "--column=Device", "--column=Type", "--column=Vulkan",
+                                "Auto", "Automatic selection", "", "", *rows)
+                opt.gpu = None if choice == "Auto" else int(choice)
+            if opt.gpu is not None:
+                filters = select_device(devices, opt.gpu)
         path = app["program"](opt.file or dialog("--file-selection"))
         name = opt.profile
         if gui:
@@ -79,6 +139,10 @@ def main():
                 fcntl.flock(lock, fcntl.LOCK_EX)
                 configure(base / "prefix")
             env["WINEDLLOVERRIDES"] += ";" + ",".join(DLLS) + "=n"
+            if filters:
+                for key in ("DXVK_FILTER_DEVICE_UUID", "VKD3D_VULKAN_DEVICE"):
+                    env.pop(key, None)
+                env.update(filters)
             env["DXVK_LOG_PATH"] = str(base)
             env["VKD3D_LOG_FILE"] = str(base / "vkd3d.log")
             if opt.hud:

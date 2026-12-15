@@ -1,4 +1,8 @@
 {
+  "vulkan-tools.deb": {
+    "url": "https://archive.ubuntu.com/ubuntu/pool/universe/v/vulkan-tools/vulkan-tools_1.4.341.0+dfsg1-1_amd64.deb",
+    "sha256": "e01690b8dda42b177cd6cb979160e7478f78809637362384101182190c185eec"
+  },
   "dxvk.tar.gz": {
     "url": "https://github.com/doitsujin/dxvk/releases/download/v3.2.1/dxvk-3.2.1.tar.gz",
     "sha256": "18798917339c189a6b310f7f72a52fb85bbffc3b2c947b7934b5d271e522405c"
