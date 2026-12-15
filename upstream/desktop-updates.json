@@ -1,0 +1,1107 @@
+{
+  "release": "stonking",
+  "snapshot": "2026-12-15",
+  "additions": [
+    "libmpdec4",
+    "libtk8.6",
+    "libxss1",
+    "linux-headers-7.3.0-15",
+    "linux-headers-7.3.0-15-generic",
+    "linux-image-7.3.0-15-generic",
+    "linux-main-modules-v4l2loopback-7.3.0-15-generic",
+    "linux-main-modules-zfs-7.3.0-15-generic",
+    "linux-modules-7.3.0-15-generic"
+  ],
+  "packages": {
+    "apparmor": {
+      "Filename": "pool/main/a/apparmor/apparmor_6.0.0~alpha1-0ubuntu4.1_amd64.deb",
+      "SHA512": "b2398d00f34f869cb3339ca809f883af8b9ce8764eabbf2b4dbade6be04e8eb6f97ab3aea4e4da29bc4bf3cd19e8835cfdcea4fb67b4fbfce6db18c9baecddf4",
+      "Version": "6.0.0~alpha1-0ubuntu4.1"
+    },
+    "apt": {
+      "Filename": "pool/main/a/apt/apt_3.3.3ubuntu0.2_amd64.deb",
+      "SHA512": "74e0a41621283b7f04dff7b7adbfaa6da5a090e2f0dbe21add9ae92f588fdbd4caef864d7a6cce197beeacc570b94fbec1d9e1bc1bf3b15bf990abe78fd335fe",
+      "Version": "3.3.3ubuntu0.2"
+    },
+    "base-files": {
+      "Filename": "pool/main/b/base-files/base-files_14.2ubuntu2.1_amd64.deb",
+      "SHA512": "d790f96f9a4ff6faa3cdac8a45a422a56e033fc51f6d3e8c68f381c7c723a6108fd68ac9120b2c190545cd9b0a1bbe6faa86e53e446901d555f6dfd9a43fb752",
+      "Version": "14.2ubuntu2.1"
+    },
+    "bind9-dnsutils": {
+      "Filename": "pool/main/b/bind9/bind9-dnsutils_9.20.24-1ubuntu3.1_amd64.deb",
+      "SHA512": "b83980d75cf1af926ed99e399f1e6b2c6e8ca3cae61cade40ecbf334498b667da0b5df09e746684baa528948c205c65aad2a1ca8e1954ea2591cbad5472bef6c",
+      "Version": "1:9.20.24-1ubuntu3.1"
+    },
+    "bind9-host": {
+      "Filename": "pool/main/b/bind9/bind9-host_9.20.24-1ubuntu3.1_amd64.deb",
+      "SHA512": "7d518c9fadf65e3b3666ed996b65db248b482908ff6dc5a3791710a0feba8febf5b24ef5aa36d0973258f0b9fa55e75cd59b130c0f161102b6ea247de62c95e3",
+      "Version": "1:9.20.24-1ubuntu3.1"
+    },
+    "bind9-libs": {
+      "Filename": "pool/main/b/bind9/bind9-libs_9.20.24-1ubuntu3.1_amd64.deb",
+      "SHA512": "4036bd598280e5e9911f102ebe93b6d235422e9ef3bc216fe269abcd59e4b770da2a4cb1a29156a497623f0f355cb9fb7bf0608ca30b41fdae643525b0bc1689",
+      "Version": "1:9.20.24-1ubuntu3.1"
+    },
+    "bluez": {
+      "Filename": "pool/main/b/bluez/bluez_5.87-4ubuntu0.1_amd64.deb",
+      "SHA512": "6d0b63e5322b4164ff7a864d0d8f583426d7a3f07617d720735f58decb0993ee4191c97c84b04bea07082a4cb947582c1cdb80b98752f458bbe79c4493c4a658",
+      "Version": "5.87-4ubuntu0.1"
+    },
+    "bluez-cups": {
+      "Filename": "pool/main/b/bluez/bluez-cups_5.87-4ubuntu0.1_amd64.deb",
+      "SHA512": "93d59430d7bdd7363e730491de3b41defee33e2e8a77a524e6838e583cd54b03999977ff2eae193f02cc818eb03ddf02e8668a454fc701f2abf2fc56133e876e",
+      "Version": "5.87-4ubuntu0.1"
+    },
+    "bluez-obexd": {
+      "Filename": "pool/main/b/bluez/bluez-obexd_5.87-4ubuntu0.1_amd64.deb",
+      "SHA512": "b9e26122c881c337c549fa6d4639dd5944432f37990875ea1ea5fc9eac310324ea73981bcb1e4d028403a7c509e187d9ea2407744b2be7a178665f1e66c158aa",
+      "Version": "5.87-4ubuntu0.1"
+    },
+    "bpftool": {
+      "Filename": "pool/main/l/linux/bpftool_7.8.0+7.3.0-15.15_amd64.deb",
+      "SHA512": "c5a7e22b16fd1ea818287fa67eeb84e977ad2d943c5cfa1bd201c415d80d4acb80c849f5db48d44df8511e6cce2d453b908e25c0137d5388c7db939298432906",
+      "Version": "7.8.0+7.3.0-15.15"
+    },
+    "ca-certificates": {
+      "Filename": "pool/main/c/ca-certificates/ca-certificates_20261130ubuntu0.26.10.1_all.deb",
+      "SHA512": "71396c5f6185290a5c9c8f4341b00e18f39f266269f2d73dec44750be55b093a75e07f3603d29e60ba66fd955f55cdd5525ed5d151d07f0cef1a2dd8c892d68b",
+      "Version": "20261130ubuntu0.26.10.1"
+    },
+    "cloud-init": {
+      "Filename": "pool/main/c/cloud-init/cloud-init_26.2-0ubuntu3~26.10.2_all.deb",
+      "SHA512": "93160266ee9b5d8ed9c11d588c3c2ef322f872345a85845ea02006bed0014bc4e051016ac79ce6d0226edea4b1fddff6ef26f9e6401fae921d7b3f39e5fa49c9",
+      "Version": "26.2-0ubuntu3~26.10.2"
+    },
+    "cloud-init-base": {
+      "Filename": "pool/main/c/cloud-init/cloud-init-base_26.2-0ubuntu3~26.10.2_all.deb",
+      "SHA512": "4e774dcde7b9cab96b5603bc348be136b131966e7cff378bb38ec27619befb51045c19ed7a45f6b1a29f5396ccd4aea7014a87e79bf7db36f8de6cb5b0dcc6fd",
+      "Version": "26.2-0ubuntu3~26.10.2"
+    },
+    "cups": {
+      "Filename": "pool/main/c/cups/cups_2.4.16-1ubuntu3.3_amd64.deb",
+      "SHA512": "e71ebfa98ff8cc7dc1ce3ea452340d5e6b8f4af0232797acbeaa160773b1996019381813ebedc6b8d5c766c6d60b3e5e3b98a33b16323d3783553857c4eaf3a7",
+      "Version": "2.4.16-1ubuntu3.3"
+    },
+    "cups-bsd": {
+      "Filename": "pool/main/c/cups/cups-bsd_2.4.16-1ubuntu3.3_amd64.deb",
+      "SHA512": "bc5120ae75fb809535f4a9e0b2f2ae6e6eec95a57ad10dea0719b0e8de969bb183064fb9dd1e1b1cc61bfb1dd5e204425eb5c74abf70c22c6cf5a273b7668c2a",
+      "Version": "2.4.16-1ubuntu3.3"
+    },
+    "cups-client": {
+      "Filename": "pool/main/c/cups/cups-client_2.4.16-1ubuntu3.3_amd64.deb",
+      "SHA512": "2f5cf0a45a19ac50db6bc6c4fec762f05131857c9b98e5608a97ed6f90ef0b4742a01127dc488932c86ce28bafec419765f828e5241b17eb4c3e94e37fd0d6ed",
+      "Version": "2.4.16-1ubuntu3.3"
+    },
+    "cups-common": {
+      "Filename": "pool/main/c/cups/cups-common_2.4.16-1ubuntu3.3_all.deb",
+      "SHA512": "acadca31d0828fbbcee574643d7a7d6c910c457b125a7506dcb7a12ed64d5297a4612ee6a21f6914026e139ef3a64f8334bfd81b3257299047a3b7260e347e81",
+      "Version": "2.4.16-1ubuntu3.3"
+    },
+    "cups-core-drivers": {
+      "Filename": "pool/main/c/cups/cups-core-drivers_2.4.16-1ubuntu3.3_amd64.deb",
+      "SHA512": "855ba1f080e5ac9d9e4303c0f6f431db5f2a41fa6ef3ab0ce432409a5c99ad1c9d408c4189803def2105446ef0e1846d307389d32a2989deaa51ab07379a8748",
+      "Version": "2.4.16-1ubuntu3.3"
+    },
+    "cups-daemon": {
+      "Filename": "pool/main/c/cups/cups-daemon_2.4.16-1ubuntu3.3_amd64.deb",
+      "SHA512": "d06596323f03f689b9f554408e34f55d878dc89a7d452bdfeb09092d48b64a74def03375fb5f5d4ff899db0d3598e99e115d60be23062f7e84ebae06b175dc4f",
+      "Version": "2.4.16-1ubuntu3.3"
+    },
+    "cups-ipp-utils": {
+      "Filename": "pool/main/c/cups/cups-ipp-utils_2.4.16-1ubuntu3.3_amd64.deb",
+      "SHA512": "0dd54673d9c9f53eaa0f27539c762e3e5dc660c82e3f564d6f28ba3b8f9f822c3d8fcec0f4e598a45707a9c8d6548b28c0353810495d5d1fc5767ace84119382",
+      "Version": "2.4.16-1ubuntu3.3"
+    },
+    "cups-ppdc": {
+      "Filename": "pool/main/c/cups/cups-ppdc_2.4.16-1ubuntu3.3_amd64.deb",
+      "SHA512": "7c2ed27bd6402b2e4986a559ff4b7f3b66a8cc09695c33e82892fbc4ea45f1a12b5a8302d53114c8b9136693d1c8ab63928b7964d8a3b2d8194d84705c5c6435",
+      "Version": "2.4.16-1ubuntu3.3"
+    },
+    "cups-server-common": {
+      "Filename": "pool/main/c/cups/cups-server-common_2.4.16-1ubuntu3.3_all.deb",
+      "SHA512": "224e46b7c226c4c9baf7de30f5dca6e4c39f0dda99a28102b8bff0b03784bf90c389b644e50699117ca4b955260ee09eb876c292509d77a40163f99042103eab",
+      "Version": "2.4.16-1ubuntu3.3"
+    },
+    "dbus-bin": {
+      "Filename": "pool/main/d/dbus/dbus-bin_1.16.2-5ubuntu2.1_amd64.deb",
+      "SHA512": "332349e27b530fd265b2703d645133cdeaad832cad1f697729243f756fbf8e28b68cef100693dbde8314042c72ef1ba485afbb61fd2234cb1a8001a1a4a86460",
+      "Version": "1.16.2-5ubuntu2.1"
+    },
+    "dbus-broker": {
+      "Filename": "pool/main/d/dbus-broker/dbus-broker_37-5ubuntu5.1_amd64.deb",
+      "SHA512": "f02f9f99221563e7bfe144dc8750ea5639e2b5a4f4b253acc13ce5b11c2a3a213606915d23a049473b0cb235e95721a8aa323d27ac518b9c9aa9c3b308291dcc",
+      "Version": "37-5ubuntu5.1"
+    },
+    "dbus-session-bus-common": {
+      "Filename": "pool/main/d/dbus/dbus-session-bus-common_1.16.2-5ubuntu2.1_all.deb",
+      "SHA512": "1562680f56105acf390730d03ef93ef93efee98441f2e3dea0ddd5ac077c1e950261e6069efb36290a81e15f0b563da313ae537b9147baf22ee6961d68738582",
+      "Version": "1.16.2-5ubuntu2.1"
+    },
+    "dbus-system-bus-common": {
+      "Filename": "pool/main/d/dbus/dbus-system-bus-common_1.16.2-5ubuntu2.1_all.deb",
+      "SHA512": "ed640b6e24c526b9b22c788a2d4a09535f077501bf1b5cad0d104a386dba4473dec5827a4865f883a7ef8ab5a860dac22f0c9be0ab927700b87aa2d3bb118345",
+      "Version": "1.16.2-5ubuntu2.1"
+    },
+    "dbus-user-session": {
+      "Filename": "pool/main/d/dbus/dbus-user-session_1.16.2-5ubuntu2.1_amd64.deb",
+      "SHA512": "d4446401655507993f066311ac087055363dcd33a603a3afd4869dd3dfb720d20be5b1d145b5d40107d4d90494aa96dadee10e1b90648c0e3cfcdb47e7c7e5d3",
+      "Version": "1.16.2-5ubuntu2.1"
+    },
+    "distro-info-data": {
+      "Filename": "pool/main/d/distro-info-data/distro-info-data_2026.10.12-1_all.deb",
+      "SHA512": "a7cbb7cdbecb3d01fcf936b3f25e6ea88c0b0b5429606c0a48428b534347fa72bbd417b30ae72ea715f5b575131a29ee17917f02e1a64980dba5ddef54bea096",
+      "Version": "2026.10.12-1"
+    },
+    "dpkg": {
+      "Filename": "pool/main/d/dpkg/dpkg_1.23.7ubuntu2.1_amd64.deb",
+      "SHA512": "00b60cc3b57509bf9f3c63d77bf32b0216daed4bde005a56850702bbdadcf1f2e66fb71819bfc674912dffc9c1a3cd501791a66186818b0e0f6b1a8b288cb055",
+      "Version": "1.23.7ubuntu2.1"
+    },
+    "fwupd": {
+      "Filename": "pool/main/f/fwupd/fwupd_2.1.6-3ubuntu4_amd64.deb",
+      "SHA512": "1a4c73567a1d22a3042f767b37492afbb8ed807962899675e0acb2cad3dca112ada322c3bd183c5970b2051a75680239480c1d7cea5d7a9a9cfa017570c95616",
+      "Version": "2.1.6-3ubuntu4"
+    },
+    "gdm3": {
+      "Filename": "pool/main/g/gdm3/gdm3_51.0-0ubuntu1.3_amd64.deb",
+      "SHA512": "84f516e5f1185b5c845f60b29c1e60821dd246d29f37aff1e69ad1ac638fb792c9e37a81fc7f69698de90598e84eff14ef3b553d85b65367b4c6acfd6758fc2f",
+      "Version": "51.0-0ubuntu1.3"
+    },
+    "ghostscript": {
+      "Filename": "pool/main/g/ghostscript/ghostscript_10.07.1~dfsg-1ubuntu2.1_amd64.deb",
+      "SHA512": "7d3f14436e847babb9d0f6e69674a89ea5636d5925a41eaa8ebcabc464cc24ae783666d831795c611c797b76581c80d65dd2ad4a8c8e8d1acb3371a360dedd00",
+      "Version": "10.07.1~dfsg-1ubuntu2.1"
+    },
+    "gir1.2-gdm-1.0": {
+      "Filename": "pool/main/g/gdm3/gir1.2-gdm-1.0_51.0-0ubuntu1.3_amd64.deb",
+      "SHA512": "2180e0cb359c87fcb86eb8e0ee52df6f5d6a0cddfe23568645a2096972af423889d4098f13baf5d18504f8fc7b567f3e2b9d1173716ad29a365468c30126b6a7",
+      "Version": "51.0-0ubuntu1.3"
+    },
+    "gir1.2-ibus-1.0": {
+      "Filename": "pool/main/i/ibus/gir1.2-ibus-1.0_1.5.34-1ubuntu3.1_amd64.deb",
+      "SHA512": "fb3334f75eca9c250a0293990fa75ba31579047ebf5a37deaf8eb2d1a3661d4e29d9ef00ebe60ac24a1c8e4fc2710d927f0392345e2327b2a7c86183264f0afe",
+      "Version": "1.5.34-1ubuntu3.1"
+    },
+    "gir1.2-javascriptcoregtk-4.1": {
+      "Filename": "pool/main/w/webkit2gtk/gir1.2-javascriptcoregtk-4.1_2.52.6-1ubuntu1.1_amd64.deb",
+      "SHA512": "86b91550141a428dbbd5bea0693af8918692fce00e771464bfa0ca3f0cb10c0172b5ec4eb9e5aac7dc4cd39161c69cdd3d4e0649c876b2fa4c529df6ffa9b584",
+      "Version": "2.52.6-1ubuntu1.1"
+    },
+    "gir1.2-nm-1.0": {
+      "Filename": "pool/main/n/network-manager/gir1.2-nm-1.0_1.58.1-1ubuntu3.1_amd64.deb",
+      "SHA512": "8c69e0318891f90572ac0b0edcaec1c198324bdf202727d16d35c6448a3189ef3ed0e5854e13d46fe87c7b9c7042da9205e51db11948cd3141f26fb7001ac619",
+      "Version": "1.58.1-1ubuntu3.1"
+    },
+    "gir1.2-pango-1.0": {
+      "Filename": "pool/main/p/pango1.0/gir1.2-pango-1.0_1.58.0-1ubuntu0.1_amd64.deb",
+      "SHA512": "771c6149fa8ff0625a23757c0c815a4ef062ea4be32f944c7583b1db8fdfebb572df6da8941f2cbaccd8e72ed2cbf811c484bde2146dddc3857128636fc5d0e9",
+      "Version": "1.58.0-1ubuntu0.1"
+    },
+    "gir1.2-soup-3.0": {
+      "Filename": "pool/main/libs/libsoup3/gir1.2-soup-3.0_3.6.6-1ubuntu3.2_amd64.deb",
+      "SHA512": "8aa79a95f5fbe08672196cf9352dab39b1a9c1537ee0e52126ce134ed9dc496c9d34cd1c8eacf9d71b07881a80e3bedcaa0fd29a3b71b1ed1ef6ed69fc25f39f",
+      "Version": "3.6.6-1ubuntu3.2"
+    },
+    "gir1.2-webkit2-4.1": {
+      "Filename": "pool/main/w/webkit2gtk/gir1.2-webkit2-4.1_2.52.6-1ubuntu1.1_amd64.deb",
+      "SHA512": "dd7be3d5baa11b5b8dc36a5aa12737fec42746477518ba5e3bd6ce361e27d07b42ae2469f1f8243c16ae0a1f163fd903073781db4954854bae04d7c00ed94bd2",
+      "Version": "2.52.6-1ubuntu1.1"
+    },
+    "gnome-remote-desktop": {
+      "Filename": "pool/main/g/gnome-remote-desktop/gnome-remote-desktop_51.0-0ubuntu1.1_amd64.deb",
+      "SHA512": "c2b0c94acebc353bf96f7613bcc46fb3f43fa93c70b88879f66a124b09b79b23907c8a523625752efdd2e63eada38d361439337f337e0999137500ac9f41d583",
+      "Version": "51.0-0ubuntu1.1"
+    },
+    "gstreamer1.0-alsa": {
+      "Filename": "pool/main/g/gst-plugins-base1.0/gstreamer1.0-alsa_1.28.7-1ubuntu0.3_amd64.deb",
+      "SHA512": "51ebdd26a318e3d6557605f4a1b829cc243dea126b8faf0371b593d41c15d50e46a2f5e17a1a7c142469418c03672a6d9ef13016641e575e30248a3efcce2b11",
+      "Version": "1.28.7-1ubuntu0.3"
+    },
+    "gstreamer1.0-gl": {
+      "Filename": "pool/main/g/gst-plugins-base1.0/gstreamer1.0-gl_1.28.7-1ubuntu0.3_amd64.deb",
+      "SHA512": "a34d3ad626a66ebe6be10b8ff415e2a1bec50e87272f4247a70ce1a599c4c6fa3e74437d914e9302fd8bbbb476cba2f1f4ac2dada2de4df23c839da54bae0b4a",
+      "Version": "1.28.7-1ubuntu0.3"
+    },
+    "gstreamer1.0-pipewire": {
+      "Filename": "pool/main/p/pipewire/gstreamer1.0-pipewire_1.6.8-1ubuntu4.26.10.1_amd64.deb",
+      "SHA512": "f2376df14e1f82745937c9c8385db88f6900b43076519d33df4f38cbe67e2213ba1f64f7c146cb8769c6a2c18255a5d4d6a3279552103e05d2658b8382134811",
+      "Version": "1.6.8-1ubuntu4.26.10.1"
+    },
+    "gstreamer1.0-plugins-base": {
+      "Filename": "pool/main/g/gst-plugins-base1.0/gstreamer1.0-plugins-base_1.28.7-1ubuntu0.3_amd64.deb",
+      "SHA512": "af43eb2d7444299b7b7b75b92a62047bfc4b3ae9199920bf7879c0d7ba79ea1b534574a5a1c1750bd6a1d89e757c99ba3841182bca03283111c6cec5cc7c4ea6",
+      "Version": "1.28.7-1ubuntu0.3"
+    },
+    "gstreamer1.0-plugins-base-apps": {
+      "Filename": "pool/main/g/gst-plugins-base1.0/gstreamer1.0-plugins-base-apps_1.28.7-1ubuntu0.3_amd64.deb",
+      "SHA512": "0aca665e53b62875dd0b197dfb16498df24421d45a19d2982c683af1a4bcacd9859fab99b82adfbd8f5ca406a7516ee50b2da74d0cc7b6a80ce6f4271f75ef1f",
+      "Version": "1.28.7-1ubuntu0.3"
+    },
+    "gstreamer1.0-plugins-good": {
+      "Filename": "pool/main/g/gst-plugins-good1.0/gstreamer1.0-plugins-good_1.28.7-1ubuntu0.2_amd64.deb",
+      "SHA512": "240fb694637021f667f32ea0018743b1ac7089e54f50ba88ec3d1da6cecd7e3d6635621053f08d5cc3e552167c2282e969d9f6420e085f48ebac979082e073d5",
+      "Version": "1.28.7-1ubuntu0.2"
+    },
+    "gstreamer1.0-x": {
+      "Filename": "pool/main/g/gst-plugins-base1.0/gstreamer1.0-x_1.28.7-1ubuntu0.3_amd64.deb",
+      "SHA512": "3c5e022006c86366c4edcd93e97fd8f05cd815b15c012abaeaf09f761b0834197da13abdfacc54e7daf5051b8ad5a1d7829f6f877e2b492732bdc16e0a7117a7",
+      "Version": "1.28.7-1ubuntu0.3"
+    },
+    "hplip": {
+      "Filename": "pool/main/h/hplip/hplip_3.24.4+dfsg0-0ubuntu10.3_amd64.deb",
+      "SHA512": "94f6dd1931c829646aefce3396785574d5c0b6f8f7f30cf7ed413fcc005809af4e28d5c82c3f436079598cd15eee487483e49a9d6b66745028aceb5bf22ff26b",
+      "Version": "3.24.4+dfsg0-0ubuntu10.3"
+    },
+    "hplip-data": {
+      "Filename": "pool/main/h/hplip/hplip-data_3.24.4+dfsg0-0ubuntu10.3_all.deb",
+      "SHA512": "ba2013d495589f1f3cb59dfc7aa3d8ad68fa0d3347662ea1dacac388b20878bb52c7f56f85b8ed29a83d42aeac5d78e6961df61940c205d034c6243ba3006507",
+      "Version": "3.24.4+dfsg0-0ubuntu10.3"
+    },
+    "ibus": {
+      "Filename": "pool/main/i/ibus/ibus_1.5.34-1ubuntu3.1_amd64.deb",
+      "SHA512": "7c677c6ba4a41e0d4862bbdd9bd87bbd85da6fba2bfef6effbd8e64e800e2c7205fe4ba55d1fe41c71a60a95487f838051277d0a25c208346d4c6c872b55e9ae",
+      "Version": "1.5.34-1ubuntu3.1"
+    },
+    "ibus-data": {
+      "Filename": "pool/main/i/ibus/ibus-data_1.5.34-1ubuntu3.1_all.deb",
+      "SHA512": "0b666d61bfb721cc3d857e5ecac82cccfba8349dddffcee0e48f3681bd8f183e74c88e31846996d0db86b8b65f76ed6d82ea3c717d4472c51f35d8f00df73f9d",
+      "Version": "1.5.34-1ubuntu3.1"
+    },
+    "ibus-gtk": {
+      "Filename": "pool/main/i/ibus/ibus-gtk_1.5.34-1ubuntu3.1_amd64.deb",
+      "SHA512": "13e3a621fe5d4cd78613fa8a6054b30702b0c8d2392adfa7ebde8f050429418edec56bb2fff1ac7fb43d53c1ec4c74dafa67ee062ad0a99518313f9f39f301d7",
+      "Version": "1.5.34-1ubuntu3.1"
+    },
+    "ibus-gtk3": {
+      "Filename": "pool/main/i/ibus/ibus-gtk3_1.5.34-1ubuntu3.1_amd64.deb",
+      "SHA512": "338b8da6a28b4ad0739ee476d7959f9a1db667d47ed50269d27adf147c313ecbef4dbd4f9a21c5714f4835508422a9e88785419bb82027d1070314ea5f4f59a1",
+      "Version": "1.5.34-1ubuntu3.1"
+    },
+    "ibus-gtk4": {
+      "Filename": "pool/main/i/ibus/ibus-gtk4_1.5.34-1ubuntu3.1_amd64.deb",
+      "SHA512": "26f42de2322e10017c5c490a8f75bf571aee8b0086f684dcd65b866e28109382e910a8bd7949a9234d838cef700f151b46c9f13864485f2f2e26249b1c36e9aa",
+      "Version": "1.5.34-1ubuntu3.1"
+    },
+    "krb5-locales": {
+      "Filename": "pool/main/k/krb5/krb5-locales_1.22.1-3ubuntu2.1_all.deb",
+      "SHA512": "07a1595140bac05e75232859163c4fecc1090cc5eea22f146a4d7c47a87d4eff9a9442c682d3582bfdcdcead2569b3752086749a46bfab4a55adac01453713d0",
+      "Version": "1.22.1-3ubuntu2.1"
+    },
+    "language-selector-common": {
+      "Filename": "pool/main/l/language-selector/language-selector-common_0.231ubuntu_all.deb",
+      "SHA512": "c18f1862eee8d94a6f238a2ba2add5c920962e573bef257ebb0eaa57ed4fc0c177ee64b61d443fb57628d291ba751a2eea94f50e60a6038cb7f4382396fae7f3",
+      "Version": "0.231ubuntu"
+    },
+    "language-selector-gnome": {
+      "Filename": "pool/main/l/language-selector/language-selector-gnome_0.231ubuntu_all.deb",
+      "SHA512": "e9960bec2ddc0645ae5dd72ee069d9149b50963f16fa090ec0b5d60dc524d0ab229a32737b722a028f3ca07e6f57a9157b2f449c91dc5a4cd8d2b4b76980e3d2",
+      "Version": "0.231ubuntu"
+    },
+    "libapparmor1": {
+      "Filename": "pool/main/a/apparmor/libapparmor1_6.0.0~alpha1-0ubuntu4.1_amd64.deb",
+      "SHA512": "09869c7800f4b8be4be1be18277180c4d512f572ca4fbdbd5bf4e813721f0d353dc673154456cdf421d46e1bf17b7669d2e786745d4901c52f30c401cf8d6708",
+      "Version": "6.0.0~alpha1-0ubuntu4.1"
+    },
+    "libapt-pkg7.0": {
+      "Filename": "pool/main/a/apt/libapt-pkg7.0_3.3.3ubuntu0.2_amd64.deb",
+      "SHA512": "6d0ad4f569b1f4dc6b08257931df8b4b5af6031eca3687ddef8389c29692ac324e0a48fd088b3eb64b55f45ab00703ac02ef27cf9b6825e011c968ac39de8e8d",
+      "Version": "3.3.3ubuntu0.2"
+    },
+    "libasound2-data": {
+      "Filename": "pool/main/a/alsa-lib/libasound2-data_1.2.16.1-1ubuntu0.1_all.deb",
+      "SHA512": "b1a9c31f6f9a62df123fb67e08fdad11b033e1a97c768b20f09f940239757c698674c9aa40cb4ab0dc436b1ba7527fdb3150d2dcd8072a5ab53c9b43bb79eab5",
+      "Version": "1.2.16.1-1ubuntu0.1"
+    },
+    "libasound2t64": {
+      "Filename": "pool/main/a/alsa-lib/libasound2t64_1.2.16.1-1ubuntu0.1_amd64.deb",
+      "SHA512": "900f31a12bac95992c6a0cc71c01f95aea406edbf2f55b14e7aefdae3ea870c1de356cae44340f47f9e3d844d2c63ab9bae7d4defba9f368c87719c2e1bebf36",
+      "Version": "1.2.16.1-1ubuntu0.1"
+    },
+    "libatopology2t64": {
+      "Filename": "pool/main/a/alsa-lib/libatopology2t64_1.2.16.1-1ubuntu0.1_amd64.deb",
+      "SHA512": "4dd83cc4d4feba42f684e0b94861b6b55ede36c0a0f8e0deb0b1bcb868a647ff5779781cac4a49b7505f1672d65b5f5178a17ddc170b37aa46e15cd60376755f",
+      "Version": "1.2.16.1-1ubuntu0.1"
+    },
+    "libbluetooth3": {
+      "Filename": "pool/main/b/bluez/libbluetooth3_5.87-4ubuntu0.1_amd64.deb",
+      "SHA512": "074a4b1904b70fb828a2a3ca5680c825de0567feb61646f4aaf66570cf3e27dfa2bd5e154c7128370120f875fa9c76e7dd54aeb2700401c8e46fb32cf277077a",
+      "Version": "5.87-4ubuntu0.1"
+    },
+    "libbrotli1": {
+      "Filename": "pool/main/b/brotli/libbrotli1_1.2.0-4ubuntu0.1_amd64.deb",
+      "SHA512": "f4a75458643a207d11ab78aac1e05277c4249a763932195e23ab4db2d981355ee6f75e233bbf5a651c1b81235d0d0a6743445ea5677bb126a463fb2bc810c441",
+      "Version": "1.2.0-4ubuntu0.1"
+    },
+    "libc-bin": {
+      "Filename": "pool/main/g/glibc/libc-bin_2.44-1ubuntu2.2_amd64.deb",
+      "SHA512": "b6d5c61586ce1537cef99bd589b227d70626e0f8168aaf87437561e6505ac77895fb89be52029fdfbf625aff2c224fdfe1610c96b64af61111a79c21cd286644",
+      "Version": "2.44-1ubuntu2.2"
+    },
+    "libc-dev-bin": {
+      "Filename": "pool/main/g/glibc/libc-dev-bin_2.44-1ubuntu2.2_amd64.deb",
+      "SHA512": "cfbc498c9e6513b83e2426cd5d070f63b2968e03b13e38b7fadfdd9d217cb178ef3c4f293e4142fe1eca4a465b4da85fadb9fd23457b549fd4d775084a601ca7",
+      "Version": "2.44-1ubuntu2.2"
+    },
+    "libc-gconv-modules-extra": {
+      "Filename": "pool/main/g/glibc/libc-gconv-modules-extra_2.44-1ubuntu2.2_amd64.deb",
+      "SHA512": "4458e0133c51a89b8f4dc3d0b63811ae2cf646d84e05c834c70e46ddb247f29e0a18b8f5c0df9b924d50ad9b2ea57d40032ba856027ec9235db8640bbaacfe79",
+      "Version": "2.44-1ubuntu2.2"
+    },
+    "libc6": {
+      "Filename": "pool/main/g/glibc/libc6_2.44-1ubuntu2.2_amd64.deb",
+      "SHA512": "504b3cb210ce4d83c9c5153b579258ae9522a668c0f8e57c96f8845f97a239f2bed2d643ba25656b363b76cd8802479118c8d08244d2b183d81ddfcf7eb93bf9",
+      "Version": "2.44-1ubuntu2.2"
+    },
+    "libc6-dbg": {
+      "Filename": "pool/main/g/glibc/libc6-dbg_2.44-1ubuntu2.2_amd64.deb",
+      "SHA512": "5116d0d0b212a2495253ea8f3df1a183bcecc7e5f3b21c6feca1de56b3dfc32e650652a24bb4d4c84681ec6df7ef8bd8d31d022a62fbb70f505d99dfcbd2d975",
+      "Version": "2.44-1ubuntu2.2"
+    },
+    "libc6-dev": {
+      "Filename": "pool/main/g/glibc/libc6-dev_2.44-1ubuntu2.2_amd64.deb",
+      "SHA512": "5a3108c16ffbd98c96d0120a21b48b8a1635b1d6b8f8a30f17347c29a842eae4b5059273b30b0b4e6324f872477318eb7726265dfa273f243fff1364750fde9d",
+      "Version": "2.44-1ubuntu2.2"
+    },
+    "libcups2t64": {
+      "Filename": "pool/main/c/cups/libcups2t64_2.4.16-1ubuntu3.3_amd64.deb",
+      "SHA512": "ea755a2de79f63b789d9e662897672c89c6c7fdae53a3be7a40d209b0dcc3fafbb8205d1f87328c99d3154cc7d85310fb4052203edc34acc5a5b7b11e14a25da",
+      "Version": "2.4.16-1ubuntu3.3"
+    },
+    "libcupsimage2t64": {
+      "Filename": "pool/main/c/cups/libcupsimage2t64_2.4.16-1ubuntu3.3_amd64.deb",
+      "SHA512": "b8869b644700a15c42fb563ed341b296e9af9d66e6cc911d787f40b46f88f944b368ed4dcf1fd41809e03723a0b1da6642895368c80ce9c243c9a7e0258ad0a8",
+      "Version": "2.4.16-1ubuntu3.3"
+    },
+    "libcurl3t64-gnutls": {
+      "Filename": "pool/main/c/curl/libcurl3t64-gnutls_8.20.0-2ubuntu11.1_amd64.deb",
+      "SHA512": "d16083692252e3f0885f2c6dfc37e279df6535640e0632824a0e46c85243fc6bb4ecd65c1012775f3bf8413c37e78b2747ce42e388bd1cd47f5f747530a537d8",
+      "Version": "8.20.0-2ubuntu11.1"
+    },
+    "libcurl4t64": {
+      "Filename": "pool/main/c/curl/libcurl4t64_8.20.0-2ubuntu11.1_amd64.deb",
+      "SHA512": "2226174818232988d5d69b77937971587f0732ddf22580fd629ad1005bc6ddf23a88fdeb1e8ca9591922b87f6add58ef15d02f8943533ea671c688fa8f8c288f",
+      "Version": "8.20.0-2ubuntu11.1"
+    },
+    "libdbus-1-3": {
+      "Filename": "pool/main/d/dbus/libdbus-1-3_1.16.2-5ubuntu2.1_amd64.deb",
+      "SHA512": "4517b8026fa111ebe3add78feedd988b4c82da5533d091a19867dfae8f3dec9117abd2c1db22caa21f903a61a91c5582db1ef9682305e639b23e3a37cdc3b28b",
+      "Version": "1.16.2-5ubuntu2.1"
+    },
+    "libdjvulibre-text": {
+      "Filename": "pool/main/d/djvulibre/libdjvulibre-text_3.5.30-1ubuntu0.1_all.deb",
+      "SHA512": "f76b35983a517085f60603367111cf25cc80798c7e877a8dcd48c3ca425f781dda1453bd02a475288ce48578d790fe49e651546334876bbb58032fd09798c139",
+      "Version": "3.5.30-1ubuntu0.1"
+    },
+    "libdjvulibre21": {
+      "Filename": "pool/main/d/djvulibre/libdjvulibre21_3.5.30-1ubuntu0.1_amd64.deb",
+      "SHA512": "e85c03ef89612597b3d0b2a449cee271d5f51f27b7344caf36ea4c2fc95506993a705a9455676ef82133db7321869a9322cb5eb92e5e33445f596ed3e4e7c710",
+      "Version": "3.5.30-1ubuntu0.1"
+    },
+    "libfreerdp-server3-3": {
+      "Filename": "pool/main/f/freerdp3/libfreerdp-server3-3_3.33.1+dfsg-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "dce76ff678ee8a252452863becd5ff4988b5f8a700903fc2428533d858d0fc952b8d8e14287504c44cb5cf60df668600eea4cb97ae3a5f85c075771ec2ed49a0",
+      "Version": "3.33.1+dfsg-0ubuntu0.26.10.1"
+    },
+    "libfreerdp3-3": {
+      "Filename": "pool/main/f/freerdp3/libfreerdp3-3_3.33.1+dfsg-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "352f83ba1c062d7e2f42a5c873e3c52a745781e522deca6801a627c8c1b43d5ed882b3b7c38f8f24912968cc023b91b20f9b33e035d4f207c38b22c6fce01c00",
+      "Version": "3.33.1+dfsg-0ubuntu0.26.10.1"
+    },
+    "libfwupd3": {
+      "Filename": "pool/main/f/fwupd/libfwupd3_2.1.6-3ubuntu4_amd64.deb",
+      "SHA512": "7c33d5e5c64f9f67cdd85357c5ddb642ec89ec196579eaae18cb01e5aa9c0b8f6031e10ff4ca772e1df977526c39a2e06e7b5bf11fca77c100bc6b7b80ef3923",
+      "Version": "2.1.6-3ubuntu4"
+    },
+    "libgdm1": {
+      "Filename": "pool/main/g/gdm3/libgdm1_51.0-0ubuntu1.3_amd64.deb",
+      "SHA512": "1288417789ee24fa101b84280079f93562a464d66b443f8c7935b28739b8e767e8eeaa4817456eda916dd3bf9f9e3cba613a552102a2b868df7f53f122b5c9fb",
+      "Version": "51.0-0ubuntu1.3"
+    },
+    "libgpgme45": {
+      "Filename": "pool/main/g/gpgme1.0/libgpgme45_2.1.2-1ubuntu0.1_amd64.deb",
+      "SHA512": "b0e4d763d45b0235914dff77cc1c0012ed14572bd1fcdb4a5ec4a7745cf49877ca828df05d6e19eff92559ba8325f32e7d5ee5ece986471460807fa562efbf98",
+      "Version": "2.1.2-1ubuntu0.1"
+    },
+    "libgphoto2-6t64": {
+      "Filename": "pool/main/libg/libgphoto2/libgphoto2-6t64_2.5.33-1ubuntu2.2_amd64.deb",
+      "SHA512": "314414ccc6dea601f7f304ceb7d39a81ef8c5664023bdb34193a14b37f8658120264b77643acdae99ca3105304ddad638a15dd4b6db384cc4bdb99291b374fbc",
+      "Version": "2.5.33-1ubuntu2.2"
+    },
+    "libgphoto2-l10n": {
+      "Filename": "pool/main/libg/libgphoto2/libgphoto2-l10n_2.5.33-1ubuntu2.2_all.deb",
+      "SHA512": "e1be860c81778ad2fc5a1893cf9e1162674b82fa852bbf14b38d7d259f7307c107b12009db5261e4aaf58f1c73378c126bf9532ce35276bdd622bb3bc01f17c4",
+      "Version": "2.5.33-1ubuntu2.2"
+    },
+    "libgphoto2-port12t64": {
+      "Filename": "pool/main/libg/libgphoto2/libgphoto2-port12t64_2.5.33-1ubuntu2.2_amd64.deb",
+      "SHA512": "7413f8adea8ca369d1609ca48eadecc6fdbcc90add539c837c31f6a4958744b057164e719a4bcc87fb376baf1a1bffeafc2d1e23b7119f8ec8cd3655c27d7fd0",
+      "Version": "2.5.33-1ubuntu2.2"
+    },
+    "libgs-common": {
+      "Filename": "pool/main/g/ghostscript/libgs-common_10.07.1~dfsg-1ubuntu2.1_all.deb",
+      "SHA512": "3cd5637b2719b4f66e76ca2142faf71c7c76b4ee50e8c2566b759d6d9805149ec76cca3a2368b5dc066574661008c2003dccdae8474f81c0686a212226cda708",
+      "Version": "10.07.1~dfsg-1ubuntu2.1"
+    },
+    "libgs10": {
+      "Filename": "pool/main/g/ghostscript/libgs10_10.07.1~dfsg-1ubuntu2.1_amd64.deb",
+      "SHA512": "3dedb6b54899590c9bf2fed4e9759005a6301957060c50dbd619d9a1dae05dd76a8567dc8027b57c6a304e106b6c7349efeb47a1f05ec38d7606b36c31a0cc67",
+      "Version": "10.07.1~dfsg-1ubuntu2.1"
+    },
+    "libgs10-common": {
+      "Filename": "pool/main/g/ghostscript/libgs10-common_10.07.1~dfsg-1ubuntu2.1_all.deb",
+      "SHA512": "70d09deb6fff42528d66b8a645f4d1ecc0d1415af3b34ff400cb89f5086ab013d91d0797715121bd19b4126b086e6859ee17d30ef9714f852975f5434762f9df",
+      "Version": "10.07.1~dfsg-1ubuntu2.1"
+    },
+    "libgssapi-krb5-2": {
+      "Filename": "pool/main/k/krb5/libgssapi-krb5-2_1.22.1-3ubuntu2.1_amd64.deb",
+      "SHA512": "9ab6b22db447abcb5059add516ac4a0c0eab03567bf22ff1b1193ea1791b9a53929c302107867d8d16eb49096818aa6becf8732880442a82a810dc7075a71cb4",
+      "Version": "1.22.1-3ubuntu2.1"
+    },
+    "libgstreamer-gl1.0-0": {
+      "Filename": "pool/main/g/gst-plugins-base1.0/libgstreamer-gl1.0-0_1.28.7-1ubuntu0.3_amd64.deb",
+      "SHA512": "326d802919b288c7a7adf108e7008a981919734a8c81511c2bc9b4cad9aec16824a9eff49180c27e4ae043cd2355e6d44c071749a37f5907ad0f65b6bd9b29da",
+      "Version": "1.28.7-1ubuntu0.3"
+    },
+    "libgstreamer-plugins-base1.0-0": {
+      "Filename": "pool/main/g/gst-plugins-base1.0/libgstreamer-plugins-base1.0-0_1.28.7-1ubuntu0.3_amd64.deb",
+      "SHA512": "2a5aa662033bc4fd6acda1138b24a8702a509c873b4b8efee1148b44f834aaf4209320179cf1783c8b0b12b09067b914f341a2f72c3a44d0d3aa5dda6302cb55",
+      "Version": "1.28.7-1ubuntu0.3"
+    },
+    "libhpmud0": {
+      "Filename": "pool/main/h/hplip/libhpmud0_3.24.4+dfsg0-0ubuntu10.3_amd64.deb",
+      "SHA512": "a81bb2bf8ffd7f0f3a95ef9462e07202ba287bf43a5d23fcf1fdd8350044607da76aa7ab73cc6e485579129c388777a06b55ae43f3513cd45f3d6fe1e66d6287",
+      "Version": "3.24.4+dfsg0-0ubuntu10.3"
+    },
+    "libibus-1.0-5": {
+      "Filename": "pool/main/i/ibus/libibus-1.0-5_1.5.34-1ubuntu3.1_amd64.deb",
+      "SHA512": "99911ce01e335bc6a166c907f15dd6bd471fd57756adaf31f46ea7f717ceac1914f423d93415653411d9682935067843fe576370831141be4416ece4f520795f",
+      "Version": "1.5.34-1ubuntu3.1"
+    },
+    "libicu78": {
+      "Filename": "pool/main/i/icu/libicu78_78.3-2ubuntu1.1_amd64.deb",
+      "SHA512": "d8845dc3e5ca51df39f492c71574a780a4c8c0eb56d580a053cc6291248e0994a776f8b36273d32bc941da4cd4656c9658b2fe3aef27e665d70b59d1517f0b9c",
+      "Version": "78.3-2ubuntu1.1"
+    },
+    "libipa-hbac0t64": {
+      "Filename": "pool/main/s/sssd/libipa-hbac0t64_2.12.0-4ubuntu4.1_amd64.deb",
+      "SHA512": "a8f58f5899e736ca31078aee569f76a6e7ba5fd81baef1eef8e10eed074d7f2cd0a5554733936f5d0c1ebb045cc0c6bcc59f0a64cb81d1f41de57c7bb3d01abb",
+      "Version": "2.12.0-4ubuntu4.1"
+    },
+    "libjavascriptcoregtk-4.1-0": {
+      "Filename": "pool/main/w/webkit2gtk/libjavascriptcoregtk-4.1-0_2.52.6-1ubuntu1.1_amd64.deb",
+      "SHA512": "97b498b2a3b0d3ad92f02b2304ce554df46c933062206dd1701897e92d8d44dd8a7d2962b905b14a692058f4294b4cdc1db6ac179f9aa5603b19612f0b93374c",
+      "Version": "2.52.6-1ubuntu1.1"
+    },
+    "libjavascriptcoregtk-6.0-1": {
+      "Filename": "pool/main/w/webkit2gtk/libjavascriptcoregtk-6.0-1_2.52.6-1ubuntu1.1_amd64.deb",
+      "SHA512": "8055c6522281a9644d0d9a5289a96debfc6a571d8c5f3d88f05b07da2b7962a43dcc5cff684016f26cf5ce8c0129ed0503fb80c439a3babe90074d6e6c9fee0b",
+      "Version": "2.52.6-1ubuntu1.1"
+    },
+    "libk5crypto3": {
+      "Filename": "pool/main/k/krb5/libk5crypto3_1.22.1-3ubuntu2.1_amd64.deb",
+      "SHA512": "9b0c6569cffd816a03174f16745cded984cd8bd0569826203b22a53aaed1f495ad29f549ae7f2ebb70fc5454fe701ebd187677b2447fdd26e65e04b37c22db28",
+      "Version": "1.22.1-3ubuntu2.1"
+    },
+    "libkrb5-3": {
+      "Filename": "pool/main/k/krb5/libkrb5-3_1.22.1-3ubuntu2.1_amd64.deb",
+      "SHA512": "8c5eec63797da6bb3d529e6813aa56b8c6a131dfd2f4fbd5d55a84155fe246ae1a305ceb7c5057642bbf55f87500828e7d33ba1fc18de8989fc9292a0ffb5d84",
+      "Version": "1.22.1-3ubuntu2.1"
+    },
+    "libkrb5support0": {
+      "Filename": "pool/main/k/krb5/libkrb5support0_1.22.1-3ubuntu2.1_amd64.deb",
+      "SHA512": "d1772ab9a5422caa1b82d439e7f78bb4edd52cd08cfeed5fde4a3d21c3ff02795ab7ac4bbb2ec9814dd9dfdeb455841b432ae49711ebe9658f3b3724f9ed780f",
+      "Version": "1.22.1-3ubuntu2.1"
+    },
+    "liblzma5": {
+      "Filename": "pool/main/x/xz-utils/liblzma5_5.8.3-1ubuntu1_amd64.deb",
+      "SHA512": "575efbc899dd185dec75a541d2623fed80fb1009fdfeb15c44845947c0cc15a671cd8273bbbac1e8ed7c1333e1dba09e4caea1ed648e27cfbc2f743fc3f54d05",
+      "Version": "5.8.3-1ubuntu1"
+    },
+    "libmpdec4": {
+      "Filename": "pool/universe/m/mpdecimal/libmpdec4_4.0.1-6_amd64.deb",
+      "SHA512": "7253efe080d9cf1e0f80e20898a8b7813bc7cd31f694d2f5ed290ccce4c4927691c11f12c8c5d64d57650728ca35983957e68aa3534ef32d46be53f21b7c98dd",
+      "Version": "4.0.1-6"
+    },
+    "libnfs14": {
+      "Filename": "pool/main/libn/libnfs/libnfs14_5.0.2-1ubuntu3.1_amd64.deb",
+      "SHA512": "d32be5abce55a62839baac445da88d5f58f56b3aef2dd227bda2703024821d63e6b58cd2707509fcbaf5bebd0c41131107617cd0686ad286984e45b596c51cb7",
+      "Version": "5.0.2-1ubuntu3.1"
+    },
+    "libnm0": {
+      "Filename": "pool/main/n/network-manager/libnm0_1.58.1-1ubuntu3.1_amd64.deb",
+      "SHA512": "d31016a31163bcffb0b65c6072107679b7e3226fc9c1d50c2ea66e7c4b3dabf8c299b6fbcb3b3f9298ce764891fb2201fbcbd893f589adb73a968ff4805e7e70",
+      "Version": "1.58.1-1ubuntu3.1"
+    },
+    "libnss-sss": {
+      "Filename": "pool/main/s/sssd/libnss-sss_2.12.0-4ubuntu4.1_amd64.deb",
+      "SHA512": "e6febb2960db7c8dfe1c652c335ce143cb8f5113d16b88ed1f25330d57b42f5ae46049d2c9c91ce93d4286b74a556cd971a76ee88653b38d17fb268ee121de2d",
+      "Version": "2.12.0-4ubuntu4.1"
+    },
+    "libnss3": {
+      "Filename": "pool/main/n/nss/libnss3_3.127-1ubuntu0.1_amd64.deb",
+      "SHA512": "5e3d85a8a14773cf952e28d18fc54075348a06e0353eb71c69f1712ec7e7bf538a3a9552375582308b01e13d278efe06c506b6e0cdffce6117c95cfa61a438ff",
+      "Version": "2:3.127-1ubuntu0.1"
+    },
+    "libpam-sss": {
+      "Filename": "pool/main/s/sssd/libpam-sss_2.12.0-4ubuntu4.1_amd64.deb",
+      "SHA512": "fc261c9da383242681d5b651f727bfc982b40aa24cfdee0df626371ddd3cfc0d85b32075e5c4c899cbfde29da62780f6ee6612f7544765b7d9ba7a80275ecd67",
+      "Version": "2.12.0-4ubuntu4.1"
+    },
+    "libpango-1.0-0": {
+      "Filename": "pool/main/p/pango1.0/libpango-1.0-0_1.58.0-1ubuntu0.1_amd64.deb",
+      "SHA512": "04de4daedc1553bd3ecf74284fd6b4197c822074f663ebd96ff9085b95681bc03e8c8c0be246bf8338144a928b19953799ab70cb36dbecb9b87afcbdfff34b77",
+      "Version": "1.58.0-1ubuntu0.1"
+    },
+    "libpangocairo-1.0-0": {
+      "Filename": "pool/main/p/pango1.0/libpangocairo-1.0-0_1.58.0-1ubuntu0.1_amd64.deb",
+      "SHA512": "7f400f9aeedb10eddcbf3db326295039c8821554ce6df1f22d4018b148ef1a6015e6a30f21dc428604d170c5ed70eac635918fadd57381deeb227cb17a311ded",
+      "Version": "1.58.0-1ubuntu0.1"
+    },
+    "libpangoft2-1.0-0": {
+      "Filename": "pool/main/p/pango1.0/libpangoft2-1.0-0_1.58.0-1ubuntu0.1_amd64.deb",
+      "SHA512": "0306d03c0153f608b3287b62538b23aed977a95a335150890e826e94467c5c54e6bfafe7c38b79ea50c04d7ad38a28a3c631dede6f62e1bc3b01dd470f5cedf6",
+      "Version": "1.58.0-1ubuntu0.1"
+    },
+    "libpangoxft-1.0-0": {
+      "Filename": "pool/main/p/pango1.0/libpangoxft-1.0-0_1.58.0-1ubuntu0.1_amd64.deb",
+      "SHA512": "fb73fcca4af6f8f0c8e882922e82e31de5b4408ac375d2b74830d7fd48033ce6b3bcf4a6549ac1f2123f97105e34ad17f1d1756f307181a153ea20defe65c888",
+      "Version": "1.58.0-1ubuntu0.1"
+    },
+    "libpcre2-32-0": {
+      "Filename": "pool/main/p/pcre2/libpcre2-32-0_10.46-1ubuntu1_amd64.deb",
+      "SHA512": "4e4fede5d7505bb2c109a86e6437759959aaa99d171cd22241f1836efc228272521ffd3b3efb40bbe4911c4cf04b6e0ca52fb8eec494267b0a1fd2e8c3dd159e",
+      "Version": "10.46-1ubuntu1"
+    },
+    "libpcre2-8-0": {
+      "Filename": "pool/main/p/pcre2/libpcre2-8-0_10.46-1ubuntu1_amd64.deb",
+      "SHA512": "0bbc1874a117d3c9ccee3faf92040c591bd115f2ac56bafe580089870bca33682d403136aa8e668d8d2896c4a157c379609df04f5906992c5ce40e8dfc152489",
+      "Version": "10.46-1ubuntu1"
+    },
+    "libperl5.42": {
+      "Filename": "pool/main/p/perl/libperl5.42_5.42.3-1ubuntu0.1_amd64.deb",
+      "SHA512": "07d574b032b98047aa9ff7765f03b8b3cf18cdb3abc53f9b04375d129090c51a81bc87548938b82c2a15763f1bb43ee6312584bf6463e227355343fc78be2c94",
+      "Version": "5.42.3-1ubuntu0.1"
+    },
+    "libpipewire-0.3-0t64": {
+      "Filename": "pool/main/p/pipewire/libpipewire-0.3-0t64_1.6.8-1ubuntu4.26.10.1_amd64.deb",
+      "SHA512": "cdf3d96254e953074731c3598c364171b199e4bd2e054ecaeeb34847923715e75c1c9289066a300b992947ddc054606ae48bcf6031ba0ed58a0c0924757b2535",
+      "Version": "1.6.8-1ubuntu4.26.10.1"
+    },
+    "libpipewire-0.3-common": {
+      "Filename": "pool/main/p/pipewire/libpipewire-0.3-common_1.6.8-1ubuntu4.26.10.1_all.deb",
+      "SHA512": "de1b6f26fa0c47d1b096da70aa9fd41c3d671d63b6663e334f1eef257ea7b65689bc5b64d9c7f05f4432f8b6b211e35c4fba80f5418aac269cb6ff0d8942b787",
+      "Version": "1.6.8-1ubuntu4.26.10.1"
+    },
+    "libpipewire-0.3-modules": {
+      "Filename": "pool/main/p/pipewire/libpipewire-0.3-modules_1.6.8-1ubuntu4.26.10.1_amd64.deb",
+      "SHA512": "3a724bb78c6b924207ec8b6aa18b9f0874e9a65f6f5b8618047a9df39a7ddd28e6d31090ca70f07ed1f020aa7b8db9fdf7673b28a335d41001dd212fb84af1bd",
+      "Version": "1.6.8-1ubuntu4.26.10.1"
+    },
+    "libplymouth5": {
+      "Filename": "pool/main/p/plymouth/libplymouth5_24.004.60+git20250831.4a3c171d-0ubuntu10.1_amd64.deb",
+      "SHA512": "fcd77e2c0e5c2c0622394e2ea2e49ff7e3a5031f5ae48d816e0972034425d9e699b1400888651ccb8262eddca475493c61fd44316de02a341b7e24be7e2cfeee",
+      "Version": "24.004.60+git20250831.4a3c171d-0ubuntu10.1"
+    },
+    "libpoppler-cpp3": {
+      "Filename": "pool/main/p/poppler/libpoppler-cpp3_26.07.0-2ubuntu1.1_amd64.deb",
+      "SHA512": "1b07812dee6931b1be53b6185dc87bcbf3391f53f2b6e5066bf5107d15261650e9755244f47941638fc5ad02010409840f74137adb88d77327c3e3b27e781e6b",
+      "Version": "26.07.0-2ubuntu1.1"
+    },
+    "libpoppler-glib8t64": {
+      "Filename": "pool/main/p/poppler/libpoppler-glib8t64_26.07.0-2ubuntu1.1_amd64.deb",
+      "SHA512": "13d782e9322c9abf38e3939a94482241236e1556684df85e4e34c1c8335958dcc8479119d9a671557e861f55556d385075f90eae896566f55c5f0ea2e5c7397a",
+      "Version": "26.07.0-2ubuntu1.1"
+    },
+    "libpoppler162": {
+      "Filename": "pool/main/p/poppler/libpoppler162_26.07.0-2ubuntu1.1_amd64.deb",
+      "SHA512": "9b8109ff42670cbbcaee387f71722a1b8256d5fa864d550c082f446595314ee7d098c35b6aa0475dfc7d0006ec62df2aab7ffa730bff801defd7f2f7a5d72720",
+      "Version": "26.07.0-2ubuntu1.1"
+    },
+    "libpopt0": {
+      "Filename": "pool/main/p/popt/libpopt0_1.19+dfsg-2ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "cdc2ee8c21bd3462d8e80e0a9d537654598a28c93fca9aad4c1bac2240b3fe7d3655842062481c7dfaf6d2689845ac2fa6a75d6e2deedb90a44fcde03b4e06c3",
+      "Version": "1.19+dfsg-2ubuntu0.26.10.1"
+    },
+    "librest-1.0-0": {
+      "Filename": "pool/main/libr/librest/librest-1.0-0_0.10.2-1ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "7ddb3e03889ad67294113b5aefab6170ae4f09fb03220e223573a77551208d6950d4168c2a8aabd64365722932824a993f91a9bcf4457812dd018c078ea515a9",
+      "Version": "0.10.2-1ubuntu0.26.10.1"
+    },
+    "libsane-hpaio": {
+      "Filename": "pool/main/h/hplip/libsane-hpaio_3.24.4+dfsg0-0ubuntu10.3_amd64.deb",
+      "SHA512": "ed69210172bf37b11fa62597f016d09578891cbe8dc987d504761cc65b6beda1cdb7b5f6f80cea7986524512d1cab21ef275fb44719ab340ecfc91cc4658ce33",
+      "Version": "3.24.4+dfsg0-0ubuntu10.3"
+    },
+    "libsasl2-2": {
+      "Filename": "pool/main/c/cyrus-sasl2/libsasl2-2_2.1.28+dfsg1-11ubuntu2.1_amd64.deb",
+      "SHA512": "a0591272f2965d4467bfc1e4608a0fae5969eab52461215fbfe198322b63502fef64aee7c6224fb0f3245060ec76b26c490a3fdca82e026bec7bf4c3a45d0990",
+      "Version": "2.1.28+dfsg1-11ubuntu2.1"
+    },
+    "libsasl2-modules": {
+      "Filename": "pool/main/c/cyrus-sasl2/libsasl2-modules_2.1.28+dfsg1-11ubuntu2.1_amd64.deb",
+      "SHA512": "02af2becd730ec2128d9e8a61f9408f6bfa422c334627cbbbb1adbc2393533c5b77b50ae110dccd963a164c834cc2fbc7362f58905c05a7476045ced44b2dc05",
+      "Version": "2.1.28+dfsg1-11ubuntu2.1"
+    },
+    "libsasl2-modules-db": {
+      "Filename": "pool/main/c/cyrus-sasl2/libsasl2-modules-db_2.1.28+dfsg1-11ubuntu2.1_amd64.deb",
+      "SHA512": "09cb9d562c37589c358430ea6b8b38d15376fdc2f9624a95691e9a2a11ed1c74794cccab9b090b8244d9308b211de09bd5ba300c4f0ad7b65ad28bb410df0f2c",
+      "Version": "2.1.28+dfsg1-11ubuntu2.1"
+    },
+    "libsasl2-modules-gssapi-mit": {
+      "Filename": "pool/main/c/cyrus-sasl2/libsasl2-modules-gssapi-mit_2.1.28+dfsg1-11ubuntu2.1_amd64.deb",
+      "SHA512": "3551046500d8c17bdfa4bff7309f8eb49defda3c8876c0497e6e502b1511d3bbc2d9a4348b713df0611392b0252b69ea2a3221039ad68d1fc2bec75b1ef22927",
+      "Version": "2.1.28+dfsg1-11ubuntu2.1"
+    },
+    "libsndfile1": {
+      "Filename": "pool/main/libs/libsndfile/libsndfile1_1.2.2-4ubuntu0.26.10.2_amd64.deb",
+      "SHA512": "adfe6cf68c678a160cb1baa1cfdb2394fb06b80685a31a676e60d71ac5bfdffdea699dfedbe722fd3705bcac6b57d0b61608c27736719419f89e8349e9e17f1c",
+      "Version": "1.2.2-4ubuntu0.26.10.2"
+    },
+    "libsoup-3.0-0": {
+      "Filename": "pool/main/libs/libsoup3/libsoup-3.0-0_3.6.6-1ubuntu3.2_amd64.deb",
+      "SHA512": "b5a7f7de30ceb851d9babfc92455799f50e596f946d9b9b6ec471134b93ea8ac8b76152e26b6b16d6ba6fe4dea1948cd3548e49f37f8e74dc34c8d4df3721adf",
+      "Version": "3.6.6-1ubuntu3.2"
+    },
+    "libsoup-3.0-common": {
+      "Filename": "pool/main/libs/libsoup3/libsoup-3.0-common_3.6.6-1ubuntu3.2_all.deb",
+      "SHA512": "e50b4535c919deab31bb51d7fa4d8d4d8d839ec6326db64b5c15c627d367582279cfa6d433ccba653aae0fee3034207a7fb1c1fddf915d8a96f20a45e3371a0f",
+      "Version": "3.6.6-1ubuntu3.2"
+    },
+    "libspa-0.2-bluetooth": {
+      "Filename": "pool/main/p/pipewire/libspa-0.2-bluetooth_1.6.8-1ubuntu4.26.10.1_amd64.deb",
+      "SHA512": "4258fa2119c63663cbaf26cfc27c52b3a5e348e977ccbb35479a3056ff7796a0a1e4a24bcd5254c159227fd561fe6904193305fed9759048e2eac30c043c0132",
+      "Version": "1.6.8-1ubuntu4.26.10.1"
+    },
+    "libspa-0.2-modules": {
+      "Filename": "pool/main/p/pipewire/libspa-0.2-modules_1.6.8-1ubuntu4.26.10.1_amd64.deb",
+      "SHA512": "90b9bd03c335b178ed917e04025d1bd6ae0fc823bc2bcaf4a64ae2d2dab81eff3ccd85bc7d0c7b79a15e542064216e75317701a54006a7344ccc337e7c456980",
+      "Version": "1.6.8-1ubuntu4.26.10.1"
+    },
+    "libspeex1": {
+      "Filename": "pool/main/s/speex/libspeex1_1.2.1-3ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "93876e8ccbb815ead6537aad39feef78149843e7430e345f36aa10fd027c0184615352da60fb3fbcda90deaf34f05c46e6e4c56a3f5548dff40ffb76ea188261",
+      "Version": "1.2.1-3ubuntu0.26.10.1"
+    },
+    "libsss-certmap0": {
+      "Filename": "pool/main/s/sssd/libsss-certmap0_2.12.0-4ubuntu4.1_amd64.deb",
+      "SHA512": "562c8e36bc424ceb1f53f224bbd3ae1d5feb3718162690be7bde0fb20f9fe4e9d43b312891288777df2f9df7aa83b65fc7f32a3892e1642c1de22e12fcedf0b9",
+      "Version": "2.12.0-4ubuntu4.1"
+    },
+    "libsss-idmap0": {
+      "Filename": "pool/main/s/sssd/libsss-idmap0_2.12.0-4ubuntu4.1_amd64.deb",
+      "SHA512": "9c0767c366ace4a0de3db9c4839111c7c4adae5a75d8b94ecbbeca776cc5ca82ae63eda233b97ef70da69d16c42dd8499ed3b08f03406030c52a4fcef51b286b",
+      "Version": "2.12.0-4ubuntu4.1"
+    },
+    "libsss-nss-idmap0": {
+      "Filename": "pool/main/s/sssd/libsss-nss-idmap0_2.12.0-4ubuntu4.1_amd64.deb",
+      "SHA512": "dc54f6848c22debfaab34430e693d0b693e49bc45cbd659f0239bdac3f5a8e17851f1ee46f7a51cf9eef32028cc982466f24e70921309caa1b7c6b08a30be5cf",
+      "Version": "2.12.0-4ubuntu4.1"
+    },
+    "libtk8.6": {
+      "Filename": "pool/main/t/tk8.6/libtk8.6_8.6.18-1_amd64.deb",
+      "SHA512": "55d3b66add0e31996cbe71921911c8a74c7e00e6d9dcb69eb45fb27c063c73c4dd0c40ff2fcc15c1f12241978b42ceafdbc275ebbb5aa3a0f2e1db11d00d35d3",
+      "Version": "8.6.18-1"
+    },
+    "libwebkit2gtk-4.1-0": {
+      "Filename": "pool/main/w/webkit2gtk/libwebkit2gtk-4.1-0_2.52.6-1ubuntu1.1_amd64.deb",
+      "SHA512": "e20ab58ef90ce3e2a2cae53ecf3e5f7b319b08de27f2f4d41536a2c3664537186706d08f21a8ac5d023eddee9fb967d5efe113a4c4dcf48f372ce010ffad67d8",
+      "Version": "2.52.6-1ubuntu1.1"
+    },
+    "libwebkitgtk-6.0-4": {
+      "Filename": "pool/main/w/webkit2gtk/libwebkitgtk-6.0-4_2.52.6-1ubuntu1.1_amd64.deb",
+      "SHA512": "4568ab9f33195a124b990e087385b41f281338d192229e3edc7fd0741658aabe8880a783a038e4910f3c5eddfb1f3f9888d89f784fe70e745f8fea26d8c4fc94",
+      "Version": "2.52.6-1ubuntu1.1"
+    },
+    "libwinpr3-3": {
+      "Filename": "pool/main/f/freerdp3/libwinpr3-3_3.33.1+dfsg-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "b52fa8ba248124b40e3d07e3d1a8279dbe62dd67042e8ad470576076c2d167f002c146cca9395b2e45631be497d57084dd26a2a5c46ac94e9e9fa5ebb9117ade",
+      "Version": "3.33.1+dfsg-0ubuntu0.26.10.1"
+    },
+    "libx11-6": {
+      "Filename": "pool/main/libx/libx11/libx11-6_1.8.13-1ubuntu1_amd64.deb",
+      "SHA512": "ae3167617194578a6cc6decce4932ea854ac2f148f4694ae22a661cbe649894881e61dbb5df95f416e8eeb78eed33c81e7c8af8a88b5d626eb72661043790d4a",
+      "Version": "2:1.8.13-1ubuntu1"
+    },
+    "libx11-data": {
+      "Filename": "pool/main/libx/libx11/libx11-data_1.8.13-1ubuntu1_all.deb",
+      "SHA512": "9071f4ecd871fd817c142066ecc034969e7759a27dcc024fdf00b4a752692748ff24b9d77daf6801de4acd7125576d76abda81284e5a9c1c31972052ca3fca30",
+      "Version": "2:1.8.13-1ubuntu1"
+    },
+    "libx11-xcb1": {
+      "Filename": "pool/main/libx/libx11/libx11-xcb1_1.8.13-1ubuntu1_amd64.deb",
+      "SHA512": "7fb09af88655bd0cc8051ef9294febb30827f08f45a14b94b038c0fa18d96a991dc446d841ba0ddff192ab6d7c3f33284b7d6cd6aa7a78589001a657c9d6207e",
+      "Version": "2:1.8.13-1ubuntu1"
+    },
+    "libxi6": {
+      "Filename": "pool/main/libx/libxi/libxi6_1.8.2-2ubuntu0.26.10.2_amd64.deb",
+      "SHA512": "9cf2337850e0c23fd632fbb726db6b4200caaaabfafa8d15fa81f8ec50bb0a5fc9a4898b2e2a7f28ebe9d74bc5a859ff69ffec78285b9157ff3d70d80f685d14",
+      "Version": "2:1.8.2-2ubuntu0.26.10.2"
+    },
+    "libxrender1": {
+      "Filename": "pool/main/libx/libxrender/libxrender1_0.9.12-1ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "120fd2bca2eed5c0b61a3eabbe4923c2d3c4062fd1976bf0676aceb34fb0548f7926c8cf61f80e4e9ff5e4028576d4c83dc8f88f000303b8b23657dc2651c06d",
+      "Version": "1:0.9.12-1ubuntu0.26.10.1"
+    },
+    "libxss1": {
+      "Filename": "pool/main/libx/libxss/libxss1_1.2.3-1build4_amd64.deb",
+      "SHA512": "28d6238e9ea3bf72e49d76b0545d1f0316088e4b548adf878cfa52e132aaddda6d6fb364010368be90f6f304f5f581ed560b79586cdcfdaca53d191af5667901",
+      "Version": "1:1.2.3-1build4"
+    },
+    "libxtst6": {
+      "Filename": "pool/main/libx/libxtst/libxtst6_1.2.5-1ubuntu1_amd64.deb",
+      "SHA512": "3639cc206321ad074803fa152d3572d9ef0aa836a2a038d67114d1659d8fb1ecd02b465dcdbd43b3f8dc0f91619a554c4c0e841f1035bcda22de10afae14aa4f",
+      "Version": "2:1.2.5-1ubuntu1"
+    },
+    "libzstd1": {
+      "Filename": "pool/main/libz/libzstd/libzstd1_1.5.7+dfsg-4ubuntu0.1_amd64.deb",
+      "SHA512": "9f5a9762dc87219622a4431d167df847c6d72c7d788adc2434ccda406d7233a73ac337d084db2da26c0e18f2a8f10d99333c81f625ee0ab444c7f3ade40dbe7a",
+      "Version": "1.5.7+dfsg-4ubuntu0.1"
+    },
+    "linux-firmware-amd-graphics": {
+      "Filename": "pool/main/l/linux-firmware-amd-graphics/linux-firmware-amd-graphics_20260915.git1522c78a-0ubuntu1.1_all.deb",
+      "SHA512": "a2285672557bc91114c542acaf8df423ccd992b5123a5ca1875853b4ad4fb72e3c07d0804ab39b80b7fdbc50902746872f0fdbf5d6ad0120457c8713d7f84d7d",
+      "Version": "20260915.git1522c78a-0ubuntu1.1"
+    },
+    "linux-firmware-intel-graphics": {
+      "Filename": "pool/main/l/linux-firmware-intel-graphics/linux-firmware-intel-graphics_20260915.git1522c78a-0ubuntu1.1_all.deb",
+      "SHA512": "b598d97872c1109f7c9fd33be1fec2ce643bd0c5736c07a339f0559bd8631b2e7bf81fe3b9b070067efaca4eabee8bee839b84eb4b23a3770f82ff76baeaa2e5",
+      "Version": "20260915.git1522c78a-0ubuntu1.1"
+    },
+    "linux-firmware-intel-misc": {
+      "Filename": "pool/main/l/linux-firmware-intel-misc/linux-firmware-intel-misc_20260915.git1522c78a-0ubuntu1.1_all.deb",
+      "SHA512": "33c79681ec3cb4055d3419120958426f7f69035f17cb735c76b757a3cd4f553bb229b31e81fe2afc8135d31e4e6b4d331c046abb9a1500bd4cb7620374ea9bd0",
+      "Version": "20260915.git1522c78a-0ubuntu1.1"
+    },
+    "linux-firmware-intel-wireless": {
+      "Filename": "pool/main/l/linux-firmware-intel-wireless/linux-firmware-intel-wireless_20260915.git1522c78a-0ubuntu1.1_all.deb",
+      "SHA512": "d0cae0feecbb5df482a90d6a1400f9fc315f816580e4967ec0a4c97ed8bfc4d560a87c8796826f2340601e39bcc09815c1822634be994b7d8b6cb7dc53555fde",
+      "Version": "20260915.git1522c78a-0ubuntu1.1"
+    },
+    "linux-generic-hwe-26.04": {
+      "Filename": "pool/main/l/linux-meta/linux-generic-hwe-26.04_7.3.0-15.15_amd64.deb",
+      "SHA512": "00e32afe3c8d5123393723013cabf272a320b0f33686d551eb1ff9c0c751d238eec8ca0026035ab97750edf9d1f05dd648cf2f12d0fc7ba642c00b947a53fb84",
+      "Version": "7.3.0-15.15"
+    },
+    "linux-headers-7.3.0-15": {
+      "Filename": "pool/main/l/linux/linux-headers-7.3.0-15_7.3.0-15.15_all.deb",
+      "SHA512": "bf0ca1dcc0a31942eeed6e5054ea26acc36448c88a4dcf18e8050d157d1f128ab2c16d37c08e3db5289d43bbe840c6116224b9e903a05ebf967341813ecff3f0",
+      "Version": "7.3.0-15.15"
+    },
+    "linux-headers-7.3.0-15-generic": {
+      "Filename": "pool/main/l/linux/linux-headers-7.3.0-15-generic_7.3.0-15.15_amd64.deb",
+      "SHA512": "9bc00ac866e35cd95d2251a2bf20bc818cf90ff6d32f1bf7dbce90aaf1b9ffc26da5e96ac5e0ec1cf4b67f975d1496d7e5f02137f8261f571a4801082eb3898b",
+      "Version": "7.3.0-15.15"
+    },
+    "linux-headers-generic-hwe-26.04": {
+      "Filename": "pool/main/l/linux-meta/linux-headers-generic-hwe-26.04_7.3.0-15.15_amd64.deb",
+      "SHA512": "4c398b02854f7d9219786be48b3247949fdeacdd9da5d50c9f33606b79ebeaf3229d2ab131841ad27767a4d43e2b87d2a6651fbc9746a17f426f0d92aff636c9",
+      "Version": "7.3.0-15.15"
+    },
+    "linux-image-7.3.0-15-generic": {
+      "Filename": "pool/main/l/linux-signed/linux-image-7.3.0-15-generic_7.3.0-15.15_amd64.deb",
+      "SHA512": "64f817341628e0c28049a7028eaa2b12d3b66bc1dbfe8c8024c86c601c613b02ecc42a91263222ce47aa6f7ef11b90dad197cf0596291bb5f9088344d2291252",
+      "Version": "7.3.0-15.15"
+    },
+    "linux-image-generic-hwe-26.04": {
+      "Filename": "pool/main/l/linux-meta/linux-image-generic-hwe-26.04_7.3.0-15.15_amd64.deb",
+      "SHA512": "10b6478cd83448c7c5374e046b8a03f360ce2f2a3795cb9f3a61a436d09c68a726844c396b090a375da7d78309bf19a27a058dd28e54ddd9e5a669aa8a4933f2",
+      "Version": "7.3.0-15.15"
+    },
+    "linux-libc-dev": {
+      "Filename": "pool/main/l/linux/linux-libc-dev_7.3.0-15.15_amd64.deb",
+      "SHA512": "03b596e72a52bc371ce26514f84cc2a39eb30944a2c879cf0baa4381f9ba09181ed1115ebf317b8c355e8f88e39d0905e2bfb68786c5f891da102d35d11de12c",
+      "Version": "7.3.0-15.15"
+    },
+    "linux-main-modules-v4l2loopback-7.3.0-15-generic": {
+      "Filename": "pool/main/l/linux-main-signed/linux-main-modules-v4l2loopback-7.3.0-15-generic_7.3.0-15.15_amd64.deb",
+      "SHA512": "589bf4bd649df7a687a185259d25e0fd7396f93415c3118bcb22fa3122c50ba0ed8f5216010770881eaa1a7b1a3ea29a4cc97a9de46e2a0f3acb8dbfed278571",
+      "Version": "7.3.0-15.15"
+    },
+    "linux-main-modules-zfs-7.3.0-15-generic": {
+      "Filename": "pool/main/l/linux-main-signed/linux-main-modules-zfs-7.3.0-15-generic_7.3.0-15.15_amd64.deb",
+      "SHA512": "97b139ae87e9d39bdd98759216ab7e4f1984508d05888eb403db9041ee5d53242c25e5ea13562321e83601574b718ec4566bdf76f8bf060076797de069416241",
+      "Version": "7.3.0-15.15"
+    },
+    "linux-modules-7.3.0-15-generic": {
+      "Filename": "pool/main/l/linux/linux-modules-7.3.0-15-generic_7.3.0-15.15_amd64.deb",
+      "SHA512": "2689080f83e9cfc571daef9d258645b1198d5dec3be2244fa3c09a7dc1d65cc26f92b4e4937917b478a03a172d4cf1f3e2fa10c2c2288a07ad7fa03ba8faefef",
+      "Version": "7.3.0-15.15"
+    },
+    "linux-perf": {
+      "Filename": "pool/main/l/linux/linux-perf_7.3.0-15.15_amd64.deb",
+      "SHA512": "12025abe52662bd7bbc540f7c0697072f26fba87d7981bef61f7c169a639d1353ce4b73d275fa7136a7814f9f1aaf51c08cfb4f9f7e12887613b6efecef4e26e",
+      "Version": "7.3.0-15.15"
+    },
+    "linux-tools-common": {
+      "Filename": "pool/main/l/linux/linux-tools-common_7.3.0-15.15_all.deb",
+      "SHA512": "4e7224f4d579f6bfa1d9115651f6b72f8fbbbade617f0f19119276e031a95d5640436e9f4828e7be9d875ef7121c297b373dbb79df3c84e29accbc0a968aaf10",
+      "Version": "7.3.0-15.15"
+    },
+    "locales": {
+      "Filename": "pool/main/g/glibc/locales_2.44-1ubuntu2.2_all.deb",
+      "SHA512": "b1f026e255ea64b9c81c54ea8c1099dc58c85658c2022083bf73fe0a09b157a2e8ab3c9204b363ad1e546142b6a99e1a7bbcf4990f3859c23aa50eb3bd4ae806",
+      "Version": "2.44-1ubuntu2.2"
+    },
+    "localsearch": {
+      "Filename": "pool/main/l/localsearch/localsearch_3.11.2-2ubuntu0.1_amd64.deb",
+      "SHA512": "c4715ffb03f683f333276105974c47b0cf8e3ee25bae37009b8509e1bf862abd90996064b7ffb6bf655c0162458f6f561fa5f4ac27f93a3d9ee5a347bd5c5948",
+      "Version": "3.11.2-2ubuntu0.1"
+    },
+    "login.defs": {
+      "Filename": "pool/main/s/shadow/login.defs_4.19.3-2ubuntu2.1_all.deb",
+      "SHA512": "bfd55d1c3933f11fe9486d24fb91a3f38a7fd0beae13ed533be5099a47f369aedb95351270c00fb691d86f9ad20b343e50ecc0bbe3a4b2f8e130cd4bc6cd2650",
+      "Version": "1:4.19.3-2ubuntu2.1"
+    },
+    "network-manager": {
+      "Filename": "pool/main/n/network-manager/network-manager_1.58.1-1ubuntu3.1_amd64.deb",
+      "SHA512": "7c7804cc1524da5b47ed0892c1a154a9479b577b01ec456d6ae224de725b110d4f75fac7910e44eac397a2eca807050b2d4611dfb313c6ed2d317b3554003dad",
+      "Version": "1.58.1-1ubuntu3.1"
+    },
+    "network-manager-config-connectivity-ubuntu": {
+      "Filename": "pool/main/n/network-manager/network-manager-config-connectivity-ubuntu_1.58.1-1ubuntu3.1_all.deb",
+      "SHA512": "5f1f51437516c7a515b7fb822781ab5bc37fe24b6266cf8d3859278d6a486fcf222bc991b2e9569a458da4819083e7923e53fb71ca63fbde41d496fd4ec687cc",
+      "Version": "1.58.1-1ubuntu3.1"
+    },
+    "network-manager-l10n": {
+      "Filename": "pool/main/n/network-manager/network-manager-l10n_1.58.1-1ubuntu3.1_all.deb",
+      "SHA512": "b4c3a7f1f7ec61eec1179d7227bcf0899ea6588a5e301b1731df0394d7594340bbcde3f642fe1d8d3e1aad0a0ec5d6a625957fa90fe9554fb2b5bec392662cdc",
+      "Version": "1.58.1-1ubuntu3.1"
+    },
+    "network-manager-tui": {
+      "Filename": "pool/main/n/network-manager/network-manager-tui_1.58.1-1ubuntu3.1_amd64.deb",
+      "SHA512": "966ace0765daccf41309fd8386a88933a3b4dac3b5b9db0e53ac244f952f1394601c6fffed74fcf4db3778407408722c345a63192a61fbe44cb6541f7322667a",
+      "Version": "1.58.1-1ubuntu3.1"
+    },
+    "openssh-client": {
+      "Filename": "pool/main/o/openssh/openssh-client_10.5p1-1ubuntu3.1_amd64.deb",
+      "SHA512": "97fe2155e5a6b7370b0303d0b60c8861f69c719a63287993beb442efe4ccf60c5cc9c6b24847075d8844887ee9705090b2a07bbcee5a36b8e19391c1c7c9bced",
+      "Version": "1:10.5p1-1ubuntu3.1"
+    },
+    "openssh-common": {
+      "Filename": "pool/main/o/openssh/openssh-common_10.5p1-1ubuntu3.1_amd64.deb",
+      "SHA512": "1e8171c288811b345cc3bf256478a2cfd25d361294e13ea77dfef7ea22117ee6320f8291d6909834391ab943bf13f32f8650be5c0002313caa2b7a5b7bc5fc72",
+      "Version": "1:10.5p1-1ubuntu3.1"
+    },
+    "openvpn": {
+      "Filename": "pool/main/o/openvpn/openvpn_2.7.7-1ubuntu1.1_amd64.deb",
+      "SHA512": "9f5f3765e415e64e07d9569369419993c301c63acef0432125aa94289b65fec5de90e26f0465e41b5e06d132988ea15ff14f10c9f99a2da36111a7980735a8ce",
+      "Version": "2.7.7-1ubuntu1.1"
+    },
+    "passwd": {
+      "Filename": "pool/main/s/shadow/passwd_4.19.3-2ubuntu2.1_amd64.deb",
+      "SHA512": "fa0c8219ca8710e7e961afcdda8992afbfe8fd48f9bd1174cc111a368392ec5176d8beed8310d87965abfb92bc355b4d9e67fc6c041a523edaeb88e4159a26b5",
+      "Version": "1:4.19.3-2ubuntu2.1"
+    },
+    "patch": {
+      "Filename": "pool/main/p/patch/patch_2.8-2ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "6ffd3824959edcf976b070ca142622ab1ca374fa0266fc63a0739870057ec6bbb0d2c123f20532545bc0ebbf4283aeded7ea48d61fc5334cef538424810a3cf7",
+      "Version": "2.8-2ubuntu0.26.10.1"
+    },
+    "perl": {
+      "Filename": "pool/main/p/perl/perl_5.42.3-1ubuntu0.1_amd64.deb",
+      "SHA512": "941a61026622a3cbc1d5c56ad24e589cfb4986d4176792ca7e1364c32866f3235d1b90a42f2a1308952094b9c6c15d6dbbef95dbc1775d5d485ca3ef690e67cc",
+      "Version": "5.42.3-1ubuntu0.1"
+    },
+    "perl-base": {
+      "Filename": "pool/main/p/perl/perl-base_5.42.3-1ubuntu0.1_amd64.deb",
+      "SHA512": "7a1b3bfb8e0c9dae3eccc092aa732763f3bd8c8ef4abce9dddc5a055e9f34f78a35fe9d1d66629d297453cb48ffa6ab6675954a7fdbfc04b301e795f93fc9e54",
+      "Version": "5.42.3-1ubuntu0.1"
+    },
+    "perl-modules-5.42": {
+      "Filename": "pool/main/p/perl/perl-modules-5.42_5.42.3-1ubuntu0.1_all.deb",
+      "SHA512": "7538776b48788c8e15101aad304b15ad98351d04f60fb2d71dbbc34ff92e06df20e654e86d045fe7fef15c0eb05c5494c75827d5633be312bd783aed67105fad",
+      "Version": "5.42.3-1ubuntu0.1"
+    },
+    "pipewire": {
+      "Filename": "pool/main/p/pipewire/pipewire_1.6.8-1ubuntu4.26.10.1_amd64.deb",
+      "SHA512": "c960d6dd48a5c077d254fedc0e6c363eaf799756cbfccdce04147f84332ab199fdb0a6f0cc2520ac1920dcb98b7d753df26a7f27de6dda0db37b2dd1708a3491",
+      "Version": "1.6.8-1ubuntu4.26.10.1"
+    },
+    "pipewire-alsa": {
+      "Filename": "pool/main/p/pipewire/pipewire-alsa_1.6.8-1ubuntu4.26.10.1_amd64.deb",
+      "SHA512": "43e699584f0ccc657a0b03af0597d71ac37412dffc8e967a558406f511727b040303422f20653c77cde91ca61b9fe223056c5947f4a311c65ff42dc46545d2ef",
+      "Version": "1.6.8-1ubuntu4.26.10.1"
+    },
+    "pipewire-audio": {
+      "Filename": "pool/main/p/pipewire/pipewire-audio_1.6.8-1ubuntu4.26.10.1_all.deb",
+      "SHA512": "caf722ef78fa6dd6bdca9eda051d74e1021fb17df5a93da7cc923edd1353f378bd10f6a0a0ee58e59c5f1bc80e2b82211a2792ad46cfb6b544527e0d9f887ed9",
+      "Version": "1.6.8-1ubuntu4.26.10.1"
+    },
+    "pipewire-bin": {
+      "Filename": "pool/main/p/pipewire/pipewire-bin_1.6.8-1ubuntu4.26.10.1_amd64.deb",
+      "SHA512": "85e93a462e705f8807b2d9ccf8f0dbc2c0812eb9dbe5331f19e2cd01b763ddcf49c42a360b1675e8755baa708d0475dbc693da8a7aa27dabafd4a889f315cad5",
+      "Version": "1.6.8-1ubuntu4.26.10.1"
+    },
+    "pipewire-pulse": {
+      "Filename": "pool/main/p/pipewire/pipewire-pulse_1.6.8-1ubuntu4.26.10.1_amd64.deb",
+      "SHA512": "c22d9f2c82c6c3a7e6a269048c75291022aaa787d0e71dc4e5ed8097de8a3a73c74fb899ca30dc38c0cb08f68dea84036442fce637fb46be299f6bae2290c331",
+      "Version": "1.6.8-1ubuntu4.26.10.1"
+    },
+    "plymouth": {
+      "Filename": "pool/main/p/plymouth/plymouth_24.004.60+git20250831.4a3c171d-0ubuntu10.1_amd64.deb",
+      "SHA512": "2f919d5459830ca239341e963ecca12e64741950db44761912b681a1a9ebafcf2a7bc21ca8751dadbb0bd0cea7d49fe04a892f06d37b1e92a8a890b5f4796dd7",
+      "Version": "24.004.60+git20250831.4a3c171d-0ubuntu10.1"
+    },
+    "plymouth-label": {
+      "Filename": "pool/main/p/plymouth/plymouth-label_24.004.60+git20250831.4a3c171d-0ubuntu10.1_amd64.deb",
+      "SHA512": "fc66a8173dc6ee16685461e5cf2d530aec6df7f9c81ae3782b370ccaf73548676a8d46810ac65f34d9a1e8237e59ebd96ea512a1286c61eb9e5cd99f08277536",
+      "Version": "24.004.60+git20250831.4a3c171d-0ubuntu10.1"
+    },
+    "plymouth-theme-spinner": {
+      "Filename": "pool/main/p/plymouth/plymouth-theme-spinner_24.004.60+git20250831.4a3c171d-0ubuntu10.1_amd64.deb",
+      "SHA512": "7c08b076b9fb5552a220a69ef113f6bc1bfe39296823a894f4476a19329aa23dad88e25bc5c6883135b6dc90c0f0fbbf9b1f865f74de2c80381564233f20c0ca",
+      "Version": "24.004.60+git20250831.4a3c171d-0ubuntu10.1"
+    },
+    "plymouth-theme-ubuntu-text": {
+      "Filename": "pool/main/p/plymouth/plymouth-theme-ubuntu-text_24.004.60+git20250831.4a3c171d-0ubuntu10.1_amd64.deb",
+      "SHA512": "6764cf9492e177b606a8e650aa12167115b3f8581ec3a290729edeaa1b54dbba2aefde9069bd4b92a46c1ca9fd7e5ce4b659436011aec31e8a5a759e6fbf8761",
+      "Version": "24.004.60+git20250831.4a3c171d-0ubuntu10.1"
+    },
+    "poppler-utils": {
+      "Filename": "pool/main/p/poppler/poppler-utils_26.07.0-2ubuntu1.1_amd64.deb",
+      "SHA512": "1636494b2b0c88c2385a0ab20d2c3f80b72739cef619b1b02431f6b8db54e2b97d9a0107517a05452fafe15ed90a878e4611625e19b958f42a34666f0b6fea4a",
+      "Version": "26.07.0-2ubuntu1.1"
+    },
+    "printer-driver-hpcups": {
+      "Filename": "pool/main/h/hplip/printer-driver-hpcups_3.24.4+dfsg0-0ubuntu10.3_amd64.deb",
+      "SHA512": "8c37d5c3e3fa24a97a80b45c46ee6d36034413df9524cceebeada8660f76c0baa8cc6a7cee712ea5d77553e95f9819650cc6c76b57c48eee968fcc171b356092",
+      "Version": "3.24.4+dfsg0-0ubuntu10.3"
+    },
+    "printer-driver-postscript-hp": {
+      "Filename": "pool/main/h/hplip/printer-driver-postscript-hp_3.24.4+dfsg0-0ubuntu10.3_amd64.deb",
+      "SHA512": "b3e91b316bd56083f35125513e3bb5dec7b38455c463a2e446db454553dbdb331d400c419c0d90182260c303372564e918fd809c25be5db7482c117dfc60173d",
+      "Version": "3.24.4+dfsg0-0ubuntu10.3"
+    },
+    "python3-distupgrade": {
+      "Filename": "pool/main/u/ubuntu-release-upgrader/python3-distupgrade_26.10.16_all.deb",
+      "SHA512": "e9b7a2b546d7444efed24cee88aa9e3275d04ddf51cb770522e49e47c866fe83ad99d4cb852ca88761ee4ef0d8772f70d07aa15c4b4e2e6f90e8c1cc4850707a",
+      "Version": "1:26.10.16"
+    },
+    "python3-ibus-1.0": {
+      "Filename": "pool/main/i/ibus/python3-ibus-1.0_1.5.34-1ubuntu3.1_all.deb",
+      "SHA512": "5f3e8821ffbd024cb262adad4c823e17b6cb69e03926397c9f57aa9b61a9a8a95d6bc4c80c0cea6f61ed098b074377412a9035d461ea3ed279c05d23f2d0521a",
+      "Version": "1.5.34-1ubuntu3.1"
+    },
+    "python3-jwt": {
+      "Filename": "pool/main/p/pyjwt/python3-jwt_2.13.0-1ubuntu1.1_all.deb",
+      "SHA512": "bf55e1b43834c6a3d14d9f00931df04205b2ae56ec813142e89bb6944f88763cab72beedae2bfe6ded55d0b640248b3bcd91ae1c7d7cf64dd6f949b578fce5ec",
+      "Version": "2.13.0-1ubuntu1.1"
+    },
+    "python3-oauthlib": {
+      "Filename": "pool/main/p/python-oauthlib/python3-oauthlib_3.3.1-2ubuntu0.1_all.deb",
+      "SHA512": "889ed40bd02b2f858aa6e5ad3932ad8f6440d4227c7b75e85bd7274cb405769492558e52a7f27269ff7ef6833c476f1a590b0657bef8d2d7481faf3caaf536c1",
+      "Version": "3.3.1-2ubuntu0.1"
+    },
+    "python3-pil": {
+      "Filename": "pool/main/p/pillow/python3-pil_12.3.0-1ubuntu2.1_amd64.deb",
+      "SHA512": "c071254696afc3be4a2ea916cd4a74196bbf3a0e0eefabd09e305ed76ccca4f2172e8834ca176e54f4961135325bd9bc850006e758dba162347d2a93ca55e44a",
+      "Version": "12.3.0-1ubuntu2.1"
+    },
+    "python3-sss": {
+      "Filename": "pool/main/s/sssd/python3-sss_2.12.0-4ubuntu4.1_amd64.deb",
+      "SHA512": "b492189c1cee6f905e7623ae8065b6f4142ddbad3c33bc9b5caa4754abe873e5218cea35e4c5c79a935b37193e11541cb7ed83aa6cb5574f9134dd4ab5461dff",
+      "Version": "2.12.0-4ubuntu4.1"
+    },
+    "rsync": {
+      "Filename": "pool/main/r/rsync/rsync_3.5.2+ds1-2ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "64298b5b0b46da9f807a15e047e651580098ec83dc6daccdd2e03f6d18158e38e74ecdaa622fd2a638486f10bb95ead947bbfbf86af84e5a89d2d6553f67ab6f",
+      "Version": "3.5.2+ds1-2ubuntu0.26.10.1"
+    },
+    "rsyslog": {
+      "Filename": "pool/main/r/rsyslog/rsyslog_8.2608.0-4ubuntu3.1_amd64.deb",
+      "SHA512": "6f230b9e6834957a593aa0d5c8bcefd97affe6bbcd9d18ea7bacfa9e4ba30c38c56805793bf5a2178507d92521a21633fe43a6b19d4c41cd5e4f1433503df8be",
+      "Version": "8.2608.0-4ubuntu3.1"
+    },
+    "snapd": {
+      "Filename": "pool/main/s/snapd/snapd_2.78+ubuntu26.10_amd64.deb",
+      "SHA512": "cc37ad3d1ee0085f36f3314762412416ba8ae7030b78ebae8d052231148ebcedb6d963efa02724ce994457c5a2651b73a3daf6c0a4797d01c155fcfb4e4d117e",
+      "Version": "2.78+ubuntu26.10"
+    },
+    "sssd": {
+      "Filename": "pool/main/s/sssd/sssd_2.12.0-4ubuntu4.1_amd64.deb",
+      "SHA512": "68bd01d7647197273ca3ecc9a8b9f5be7a7ebf46f929e44aaceb82714f2fbeed09c703fbe2917b2c0c8cd44c111f3497d49ac3ddebef3031b5d1c297b6323aa6",
+      "Version": "2.12.0-4ubuntu4.1"
+    },
+    "sssd-ad": {
+      "Filename": "pool/main/s/sssd/sssd-ad_2.12.0-4ubuntu4.1_amd64.deb",
+      "SHA512": "840ac59b18275b710fbd9fda9907bc9ef7132c95e0af746c0aa153e2b2d48be01984ba4b36ae2ce8d9a22b49e0680c8326d1674a2026d4260ea160b4e495ce65",
+      "Version": "2.12.0-4ubuntu4.1"
+    },
+    "sssd-ad-common": {
+      "Filename": "pool/main/s/sssd/sssd-ad-common_2.12.0-4ubuntu4.1_amd64.deb",
+      "SHA512": "8bdf445517a0d0b9d739ceea071221a874243349b01a8adb647f9547e057903545ec82beb21d0136526283ed472fa12043834debd84578edad1deddcf1fb8801",
+      "Version": "2.12.0-4ubuntu4.1"
+    },
+    "sssd-common": {
+      "Filename": "pool/main/s/sssd/sssd-common_2.12.0-4ubuntu4.1_amd64.deb",
+      "SHA512": "eaa82423527e8cf7c86c9c908d9b6df679237a80c3222df8cea9e2f318f1fc963a21fc262cd4683e1d05aa898c7329997bdd961ef9ee81d116cb82f43956c446",
+      "Version": "2.12.0-4ubuntu4.1"
+    },
+    "sssd-ipa": {
+      "Filename": "pool/main/s/sssd/sssd-ipa_2.12.0-4ubuntu4.1_amd64.deb",
+      "SHA512": "fbeb07fa71142fbc5983177eb3630ab8bd2ba9f5f5434c2f854eb2bb8d263d45be88be5e141747d665fcad2d7a4a10fb0357ea4d017210e106e80ae6b0bc232d",
+      "Version": "2.12.0-4ubuntu4.1"
+    },
+    "sssd-krb5": {
+      "Filename": "pool/main/s/sssd/sssd-krb5_2.12.0-4ubuntu4.1_amd64.deb",
+      "SHA512": "2051fadaf40cb5e097a4f56ae0ce6a2191d988be13456b44be711867916171d1b775856a3d04852e77fe33cf93bacf46671796b939ce4519ae6b58ae5c16750b",
+      "Version": "2.12.0-4ubuntu4.1"
+    },
+    "sssd-krb5-common": {
+      "Filename": "pool/main/s/sssd/sssd-krb5-common_2.12.0-4ubuntu4.1_amd64.deb",
+      "SHA512": "849bf15f4cf6e1a1870cc573ee18b73a199efd72c73cdcbec696e37545470ac06c5b983728dd2a0458aeda618a50c329d0ac4f3957deb5673b62c7ab1fef80a0",
+      "Version": "2.12.0-4ubuntu4.1"
+    },
+    "sssd-ldap": {
+      "Filename": "pool/main/s/sssd/sssd-ldap_2.12.0-4ubuntu4.1_amd64.deb",
+      "SHA512": "c32437fcee8b9b0fb244ad30265b2377cee3e1a6eaea0a9a62deed73f596ac2546c76d3a0c2892b75800feb92f7cbc1d02d6d2913de9db13292b2eef4666e132",
+      "Version": "2.12.0-4ubuntu4.1"
+    },
+    "sssd-proxy": {
+      "Filename": "pool/main/s/sssd/sssd-proxy_2.12.0-4ubuntu4.1_amd64.deb",
+      "SHA512": "79dcfb4df6d005818b8685e6035a82f8a9e86cf3caf88ce3b7e9dd7bcfa9512358d4c9c7cc7a7393078fa487c7421954505d6b25db67cbc61aa6ae803e4ddae7",
+      "Version": "2.12.0-4ubuntu4.1"
+    },
+    "sudo": {
+      "Filename": "pool/main/s/sudo/sudo_1.9.17p2-7ubuntu5.1_amd64.deb",
+      "SHA512": "f7dc7e0ec6811314ffef3d0eca6b2a703f0b6a6955fe59318b0615de9308e59f3f49b0c9d2363e382056f81a423b9e42dcbf9912033b26e4459993e518d383ef",
+      "Version": "1.9.17p2-7ubuntu5.1"
+    },
+    "sudo-rs": {
+      "Filename": "pool/main/r/rust-sudo-rs/sudo-rs_0.2.14-1ubuntu4.2_amd64.deb",
+      "SHA512": "b9835879840bfcecaa1a89573b50b134f613b44b827b811f8e32a009482f049b01195fa7041176745976c54fa3955bc2b399f773f3d798c7b918ddc1ba43d050",
+      "Version": "0.2.14-1ubuntu4.2"
+    },
+    "tzdata": {
+      "Filename": "pool/main/t/tzdata/tzdata_2026f-0ubuntu0.26.10.1_all.deb",
+      "SHA512": "553b8a88f130494265e853047de89cbd296e04b309b1e3f29e6fff3a16fdc54441baad593f2a83c1c36119330e6c64eb004c2d8ebd26305e707d1b2ed125edad",
+      "Version": "2026f-0ubuntu0.26.10.1"
+    },
+    "ubuntu-release-upgrader-core": {
+      "Filename": "pool/main/u/ubuntu-release-upgrader/ubuntu-release-upgrader-core_26.10.16_all.deb",
+      "SHA512": "453e0283d5a1751ce6fac904bcc78f553c86d59329db208d13c7fe8caf800d9a3756f35e879b9f59adff5470d7a955bf8e7de845d80bc404616ae93cae44e204",
+      "Version": "1:26.10.16"
+    },
+    "ubuntu-release-upgrader-gtk": {
+      "Filename": "pool/main/u/ubuntu-release-upgrader/ubuntu-release-upgrader-gtk_26.10.16_all.deb",
+      "SHA512": "1273c67bd7c88e9b7803f742d4e0569f3e28f19421c832cfcdc402d7b6f0fba791990931162ae9dfc31afdbb96597e5ef0e9923419c80f61b8dcf67032b7db5b",
+      "Version": "1:26.10.16"
+    },
+    "xz-utils": {
+      "Filename": "pool/main/x/xz-utils/xz-utils_5.8.3-1ubuntu1_amd64.deb",
+      "SHA512": "43b7606b5c4f67524bfa24a4f286cb27982371d9b17513ae1c38730bb38b76903c5d9e8825d6c50c8ba80af56f1eee9c6fcf11785b6fc41b03194b43d2b635e7",
+      "Version": "5.8.3-1ubuntu1"
+    },
+    "zlib1g": {
+      "Filename": "pool/main/z/zlib/zlib1g_1.3.dfsg+really1.3.2-3ubuntu1.1_amd64.deb",
+      "SHA512": "9aef833ca5774c21817ca4659dda85814900e0c283a62583079b118397ebe6a76eaccfecaae1ec93a76556e0bde6d4f97b3622dec67a00092fac6eabdc141417",
+      "Version": "1:1.3.dfsg+really1.3.2-3ubuntu1.1"
+    },
+    "zstd": {
+      "Filename": "pool/main/libz/libzstd/zstd_1.5.7+dfsg-4ubuntu0.1_amd64.deb",
+      "SHA512": "c301c9112c37c91ecf5b6cd34aa4be2c7c734bb5f4b5f0f05cd0456dc837ced11087e06af449635af0758aa5922256ed056b8066c48a81b8218c8eb7a8afc9fd",
+      "Version": "1.5.7+dfsg-4ubuntu0.1"
+    }
+  }
+}

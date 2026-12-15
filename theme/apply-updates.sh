@@ -1,0 +1,31 @@
+#!/bin/sh
+# Called in the freshly installed target. Use only the staged local packages.
+set -eu
+cd "$(dirname "$0")"
+test -f updates/sysvoid-python.deb
+test "$(id -u)" = 0
+state=$(mktemp -d)
+trap 'rm -f "$state/automatic" "$state/offline.list" "$state/restore"; rmdir "$state/empty" "$state"' EXIT
+mkdir "$state/empty"
+touch "$state/offline.list" "$state/restore"
+apt-mark showauto > "$state/automatic"
+set --
+for file in "$PWD"/updates/*.deb; do
+    name=${file##*/}
+    name=${name%.deb}
+    if [ "$(dpkg-query -W -f='${db:Status-Status}' "$name" 2>/dev/null || true)" = installed ]; then
+        if grep -Fxq "$name" "$state/automatic"; then
+            echo "$name" >> "$state/restore"
+        fi
+    elif [ "$name" != sysvoid-python ]; then
+        grep -Fxq "$name" additions || continue
+        echo "$name" >> "$state/restore"
+    fi
+    set -- "$@" "$file"
+done
+export DEBIAN_FRONTEND=noninteractive
+apt-get -y --no-install-recommends --no-remove \
+    -o Dir::Etc::sourcelist="$state/offline.list" -o Dir::Etc::sourceparts="$state/empty" \
+    -o Dpkg::Options::=--force-confold install "$@"
+# Explicit local packages otherwise become manually installed.
+xargs -r apt-mark auto < "$state/restore" >/dev/null

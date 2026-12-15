@@ -139,7 +139,25 @@ def stage_windows(files, runtime, work):
     files["curtin/windows/sysvoid-windows.deb"] = launcher
 
 
-def build(iso, profile, out, work, installer=None, windows=None, games=None):
+def stage_updates(files, pool, python_deb, work):
+    snapshot = json.loads((ROOT / "upstream/desktop-updates.json").read_text())
+    for name, record in snapshot["packages"].items():
+        deb = pool / (name + ".deb")
+        if digest(deb, "sha512") != record["SHA512"]:
+            raise ValueError(f"Ubuntu update mismatch: {name}")
+        files[f"curtin/updates/{name}.deb"] = deb
+    version = subprocess.check_output(["dpkg-deb", "-f", python_deb, "Version"], text=True).strip()
+    package = subprocess.check_output(["dpkg-deb", "-f", python_deb, "Package"], text=True).strip()
+    if (package, version) != ("sysvoid-python", "3.15.3-1"):
+        raise ValueError("Unexpected Python build")
+    files["curtin/updates/sysvoid-python.deb"] = python_deb
+    files["curtin/apply-updates.sh"] = THEME / "apply-updates.sh"
+    additions = work / "additions.list"
+    additions.write_text("".join(name + "\n" for name in snapshot["additions"]))
+    files["curtin/additions"] = additions
+
+
+def build(iso, profile, out, work, installer=None, windows=None, games=None, updates=None, python_deb=None):
     if digest(iso) != LOCK["sha256"]:
         raise ValueError("Input differs from pinned ISO")
     tree = work / "tree"
@@ -162,12 +180,16 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None):
     base = work / "minimal"
     original = set(records(base, full=True))
     files = profile_files(profile, original)
+    if bool(updates) != bool(python_deb) or (updates and ART not in files):
+        raise ValueError("Offline upgrades require the sysVoid profile, --updates and --python-deb")
     if games and not windows:
         raise ValueError("Games require the Windows runtime")
     if windows and ART not in files:
         raise ValueError("Windows support requires the sysVoid profile")
     if ART in files:
         stage_branding(files, original, work)
+        if updates:
+            stage_updates(files, updates, python_deb, work)
         if windows:
             stage_windows(files, windows, work)
             if games:
@@ -322,7 +344,9 @@ if __name__ == "__main__":
     parser.add_argument("--installer", type=Path, help="sysVoid Flutter libapp.so for bootstrap 705")
     parser.add_argument("--windows", type=Path, help="directory of locked Wine runtime packages")
     parser.add_argument("--games", type=Path, help="verified game runtime cache (requires --windows)")
+    parser.add_argument("--updates", type=Path, help="locked Ubuntu update directory")
+    parser.add_argument("--python-deb", type=Path, help="trusted local sysVoid CPython package")
     args = parser.parse_args()
     args.output.mkdir()
     with tempfile.TemporaryDirectory(dir=args.output.resolve().parent, prefix="sysvoid-") as tmp:
-        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer, args.windows, args.games)
+        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer, args.windows, args.games, args.updates, args.python_deb)

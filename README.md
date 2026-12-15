@@ -2,6 +2,8 @@
 
 Independent operating system distribution project based on the official
 Ubuntu 26.10 Desktop amd64 release.
+See [desktop updates](docs/UPDATES.md) for the offline upgrade set and sysvoid-python.
+
 
 **Foundation 0.1 — installation and recovery testing.** See the
 [VM runbook](docs/FOUNDATION.md) for BIOS, Secure Boot and recovery checks. The

@@ -1,3 +1,5 @@
+import json
+from unittest.mock import patch
 import importlib.util
 from pathlib import Path
 import hashlib
@@ -13,6 +15,36 @@ spec.loader.exec_module(image)
 
 
 class ImageTests(unittest.TestCase):
+    def test_runtime_candidate_drift(self):
+        spec = importlib.util.spec_from_file_location("updates", image.ROOT / "scripts/desktop-updates.py")
+        updates = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(updates)
+        with patch.object(updates.subprocess, "check_output",
+                          return_value="Package: libavcodec62\nVersion: newer\n"):
+            with self.assertRaisesRegex(ValueError, "libavcodec62"):
+                updates.audit_runtime([])
+
+    def test_desktop_snapshot(self):
+        lock = json.loads((image.ROOT / "upstream/desktop-updates.json").read_text())
+        self.assertEqual(lock["release"], "stonking")
+        self.assertTrue(set(lock["additions"]) <= lock["packages"].keys())
+        for name, rec in lock["packages"].items():
+            self.assertRegex(name, r"^[a-z0-9][a-z0-9.+-]+$")
+            self.assertRegex(rec["SHA512"], r"^[a-f0-9]{128}$")
+            self.assertTrue(rec["Filename"].startswith("pool/"))
+            self.assertNotIn("..", Path(rec["Filename"]).parts)
+        subprocess.run(["sh", "-n", image.THEME / "apply-updates.sh"], check=True)
+        subprocess.run(["bash", "-n", image.ROOT / "scripts/build-python.sh"], check=True)
+
+    def test_reject_corrupt_update(self):
+        lock = json.loads((image.ROOT / "upstream/desktop-updates.json").read_text())
+        first = next(iter(lock["packages"]))
+        with tempfile.TemporaryDirectory() as directory:
+            pool = Path(directory)
+            (pool / (first + ".deb")).write_bytes(b"truncated")
+            with self.assertRaisesRegex(ValueError, "Ubuntu update mismatch"):
+                image.stage_updates({}, pool, pool / "python.deb", pool)
+
     def test_sysvoid_profile(self):
         profile = image.ROOT / "profiles/sysvoid"
         defaults = configparser.ConfigParser()

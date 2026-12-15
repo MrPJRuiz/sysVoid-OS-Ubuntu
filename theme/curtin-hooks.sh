@@ -14,5 +14,11 @@ if [ -d "$target/curtin/windows" ]; then
     rm -- "$target/curtin/windows/"*.deb
     rmdir "$target/curtin/windows"
 fi
+if [ -f "$target/curtin/apply-updates.sh" ]; then
+    curtin in-target --target="$target" -- /bin/sh /curtin/apply-updates.sh
+    rm -- "$target/curtin/updates/"*.deb
+    rmdir "$target/curtin/updates"
+    rm -- "$target/curtin/additions" "$target/curtin/apply-updates.sh"
+fi
 rm -- "$target/curtin/sysvoid-branding.deb" "$target/curtin/curtin-hooks"
 rmdir --ignore-fail-on-non-empty "$target/curtin"
