@@ -1,0 +1,89 @@
+"""Game profile runtime downloads and Linux joystick discovery."""
+import hashlib
+import os
+from pathlib import Path
+import struct
+import tempfile
+import urllib.request
+
+# Microsoft Visual C++ v14, 14.52.37025.0, Authenticode verified on Windows.
+VC = {
+    "x86": ("9b86116f-5f77-4f8f-8eba-bcea3cbdddc6",
+            "067b997e8e2d444eda6f5adce816fcab23154192c4c04f8eebb24b01a757f4bf"),
+    "x64": ("c5d455ba-0384-409f-a5c4-c8faba4b0205",
+            "7aca0477c32519e54d888102ecf02495c8c05f83d61858a73bf75958ddc29835"),
+}
+
+
+def fetch(arch, cache, opener=urllib.request.urlopen):
+    release, expected = VC[arch]
+    url = (f"https://download.visualstudio.microsoft.com/download/pr/{release}/"
+           f"{expected.upper()}/VC_redist.{arch}.exe")
+    cache.mkdir(mode=0o700, exist_ok=True, parents=True)
+    target = cache / f"vc_redist.{arch}.exe"
+
+    def verify(file):
+        with file.open("rb") as stream:
+            if hashlib.file_digest(stream, "sha256").hexdigest() != expected:
+                raise ValueError(f"Checksum mismatch. Check the runtime cache at {cache}.")
+
+    if target.is_symlink():
+        raise ValueError("Unexpected runtime cache link.")
+    if target.exists():
+        verify(target)
+        return target
+    with tempfile.TemporaryDirectory(dir=cache) as tmp:
+        file = Path(tmp) / target.name
+        with opener(url, timeout=45) as response, file.open("xb") as out:
+            while chunk := response.read(256 * 1024):
+                if out.tell() + len(chunk) > 64 * 1024 * 1024:
+                    raise ValueError("Unexpected runtime download size.")
+                out.write(chunk)
+        verify(file)
+        os.link(file, target)
+    return target
+
+
+def architecture(file):
+    """Determine the EXE machine type, not whether it needs a runtime."""
+    try:
+        if not file.is_file():
+            return None
+        with file.open("rb") as stream:
+            header = stream.read(64)
+            if len(header) != 64 or header[:2] != b"MZ":
+                return None
+            stream.seek(struct.unpack_from("<I", header, 60)[0])
+            machine = stream.read(6)
+            if machine[:4] == b"PE\0\0":
+                return {b"\x4c\x01": "x86", b"\x64\x86": "x64"}.get(machine[4:])
+    except OSError:
+        pass
+    return None
+
+
+def directx(file):
+    for folder in [file.parent, *list(file.parents)[1:3]]:
+        if folder == folder.parent or folder.name.lower() == "drive_c":
+            break
+        for suffix in ("_CommonRedist/DirectX/Jun2010", "Redist/DirectX", "DirectX", "redist/directx"):
+            path = folder / suffix / "DXSETUP.exe"
+            if path.is_file() and not path.is_symlink():
+                return path
+    return None
+
+
+def controllers(sysfs=Path("/sys/class/input"), udev=Path("/run/udev/data")):
+    devices = []
+    for event in sorted(sysfs.glob("event*")):
+        try:
+            dev = (event / "dev").read_text().strip()
+            properties = (udev / ("c" + dev)).read_text().splitlines()
+            if "E:ID_INPUT_JOYSTICK=1" not in properties:
+                continue
+            name = (event / "device/name").read_text().strip()
+            access = os.access(Path("/dev/input") / event.name, os.R_OK)
+            devices.append(name + (" · readable" if access else " · no access"))
+        except OSError:
+            continue
+    return devices

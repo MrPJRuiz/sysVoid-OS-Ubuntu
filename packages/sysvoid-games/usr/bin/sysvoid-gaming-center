@@ -62,6 +62,8 @@ def main():
 
     tools = runpy.run_path(str(Path(__file__).resolve().parents[1] /
                                "share/sysvoid-games/discovery.py"))
+    support = runpy.run_path(str(Path(__file__).resolve().parents[1] /
+                                 "share/sysvoid-games/support.py"))
     os.umask(0o077)
     db = library(DATA)
     app = Gtk.Application(application_id="org.sysvoid.Games",
@@ -121,6 +123,34 @@ def main():
         add.set_valign(Gtk.Align.CENTER)
         refresh = button("Rescan", lambda: show())
         refresh.set_valign(Gtk.Align.CENTER)
+        def panel(title):
+            window = Gtk.Window(title=title, transient_for=win, modal=True, default_width=580)
+            content = box(True, 16)
+            for edge in ("top", "bottom", "start", "end"):
+                getattr(content, "set_margin_" + edge)(24)
+            window.set_child(content)
+            return window, content
+
+        def controllers():
+            window, content = panel("Controllers")
+            content.append(label("CONNECTED GAMEPADS", "lime"))
+            report = label("", wrap=True)
+            content.append(report)
+            def update():
+                devices = support["controllers"]()
+                report.set_text("\n".join(devices) or "No gamepad detected.")
+                return window.get_visible()
+            content.append(label("Connect your controller over USB or pair it in Bluetooth settings. "
+                                 "Linux detection does not guarantee support in every Windows game.",
+                                 "muted", wrap=True))
+            content.append(button("Done", window.close, True))
+            window.present()
+            update()
+            GLib.timeout_add_seconds(2, update)
+
+        pads = button("Controllers", controllers)
+        pads.set_valign(Gtk.Align.CENTER)
+        header.append(pads)
         header.append(refresh)
         header.append(add)
         outer.append(header)
@@ -316,6 +346,76 @@ def main():
                 except (OSError, ValueError, sqlite3.Error) as error:
                     status.set_text(str(error))
 
+            def runtimes():
+                name = profile.get_text().strip()
+                index = 2 if mode.get_selected() == 2 else 0
+                game = Path(path.get_text()).expanduser()
+                if not re.fullmatch("[a-z0-9][a-z0-9_-]{0,35}", name) or not game.is_file():
+                    status.set_text("Select a game file and enter a valid profile name first.")
+                    return
+                game = game.resolve()
+                arch = support["architecture"](game)
+                window, content = panel("Game dependencies")
+                content.append(label(f"{name}   /   {MODES[index]}   /   {arch or 'unknown architecture'}", "lime", wrap=True))
+                content.append(label("Visual C++ v14", "game"))
+                content.append(label("Download and verify a Microsoft installer for this profile. "
+                                     "Match the game architecture only if the game requires this runtime.",
+                                     "muted", wrap=True))
+                message = label("", wrap=True)
+                options = box()
+                content.append(options)
+
+                def run(file):
+                    try:
+                        launch(command(file, name, index, False),
+                               lambda: status.set_text("Installer exited. Check the game before assuming setup succeeded."))
+                        window.close()
+                    except (ValueError, OSError) as error:
+                        message.set_text(str(error))
+
+                def download(cpu):
+                    content.set_sensitive(False)
+                    message.set_text("Checking the cache and downloading if needed…")
+                    def complete(file, error):
+                        if window.get_visible():
+                            content.set_sensitive(True)
+                            if error:
+                                message.set_text(error)
+                            else:
+                                run(file)
+                        return False
+                    def worker():
+                        try:
+                            file = support["fetch"](cpu, Path.home() / ".cache/sysvoid/vc14/14.52.37025")
+                            GLib.idle_add(complete, file, "")
+                        except Exception as error:
+                            GLib.idle_add(complete, None, str(error))
+                    threading.Thread(target=worker, daemon=True).start()
+
+                recommended = None
+                for cpu in ("x86", "x64"):
+                    choice = button("Install " + cpu, lambda c=cpu: download(c), arch == cpu)
+                    options.append(choice)
+                    if arch == cpu:
+                        recommended = choice
+                content.append(label("Legacy DirectX", "game"))
+                dx = support["directx"](game)
+                if dx:
+                    content.append(label("Run only if you trust this game’s installer.\n" + str(dx),
+                                         "muted", wrap=True))
+                    content.append(button("Run bundled DXSETUP", lambda: run(dx)))
+                else:
+                    content.append(label("No DXSETUP found nearby. For older games, extract the Microsoft "
+                                         "redistributable and use Run installer with DXSETUP.exe in this same profile.",
+                                         "muted", wrap=True))
+                    content.append(Gtk.LinkButton.new_with_label(
+                        "https://www.microsoft.com/en-us/download/details.aspx?id=8109", "Microsoft DirectX downloads"))
+                content.append(message)
+                content.append(button("Close", window.close))
+                window.present()
+                if recommended:
+                    recommended.grab_focus()
+
             def remove():
                 with db:
                     db.execute("DELETE FROM games WHERE id=?", (row["id"],))
@@ -333,6 +433,7 @@ def main():
             options.append(profile)
             options.append(mode)
             options.append(hud)
+            options.append(button("Dependencies", runtimes))
             page.append(options)
             page.append(label("Keep the same profile and renderer after installation. Switching to Wine uses a different Windows folder.", "muted", wrap=True))
             actions = box(False, 7)

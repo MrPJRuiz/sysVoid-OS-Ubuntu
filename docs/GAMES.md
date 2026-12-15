@@ -1,4 +1,4 @@
-# sysVoid Gaming Center 0.4
+# sysVoid Gaming Center 0.5
 
 Open **sysVoid Gaming Center** and choose **Add game**. You can also use
 **Open With** on an EXE or MSI to prefill the form. Opening a file this
@@ -58,6 +58,49 @@ ownership, distinguish every tool from a game, or guarantee that the
 selected Steam client can access every library. If multiple Steam clients
 are installed, the desktop’s default Steam handler receives the request.
 Missing or offline games disappear on rescan without changing saved entries.
+
+## Windows dependencies
+
+In **Add game** or **Edit**, select the game EXE, profile and renderer
+before opening **Dependencies**. Only install components the game needs.
+The executable header identifies x86 or x64, which may differ from the
+architecture of a launcher or installer. This check does not establish
+that any particular runtime is missing.
+
+- **Visual C++ v14** downloads the selected Microsoft installer on demand.
+  The first download needs internet access. Gaming Center verifies the
+  pinned SHA-256 on every use, including cached copies under
+  `~/.cache/sysvoid/vc14/14.52.37025`. Complete setup interactively.
+  The two installers are pinned to 14.52.37025.0 from
+  [Microsoft's Visual C++ downloads](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
+  To update the pins, check the Microsoft Authenticode signatures,
+  version and SHA-256 of both architectures before changing support.py.
+- **Legacy DirectX** checks common game redistributable directories for
+  DXSETUP.exe. Only run a local installer if you trust its source.
+  If absent, use [Microsoft's June 2010 package](https://www.microsoft.com/en-us/download/details.aspx?id=8109).
+  Run the downloaded extractor with **Run installer**, choose a folder
+  in the profile, then run the extracted DXSETUP.exe in that same profile.
+  These optional libraries complement the existing graphics translators.
+
+The OS image does not include Microsoft installers. Installation runs
+inside the chosen Wine profile. A successful exit alone does not prove
+that setup finished. Check the game afterward.
+
+## Gamepads
+
+Select **Controllers** to list gamepads identified by Linux and see
+whether the desktop user can read their input devices. The list updates
+every two seconds while open. Connect over USB or pair with Bluetooth
+in Settings. This screen does not remap inputs or grant device access.
+
+Orbit accepts the first XInput controller’s left stick and D-pad in addition
+to the keyboard. A lime indicator near the upper left shows a connected
+controller. To reproduce the virtual controller check, compile
+`cc -Wall -Wextra tests/games/virtual-pad.c -o virtual-pad`. Only in a
+disposable test guest, run `sudo ./virtual-pad` with /dev/uinput available.
+The test device alternates horizontal input for one minute. Start Orbit
+during that minute and confirm the paddle moves without pressing keys.
+Physical Xbox and PlayStation controllers still need separate testing.
 
 ## Command line
 
@@ -124,7 +167,7 @@ python3 scripts/build-image.py "$BASE_ISO" profiles/sysvoid ~/games-image \
 ```
 
 On an existing sysVoid Windows Apps installation with sysvoid-windows
-0.1.0-2 installed, use `sudo apt install ./vulkan-tools.deb ./sysvoid-games_0.4.0-1_amd64.deb`
+0.1.0-2 installed, use `sudo apt install ./vulkan-tools.deb ./sysvoid-games_0.5.0-2_amd64.deb`
 from the package directory. The launcher is for regular desktop users.
 
 ## Graphics verification

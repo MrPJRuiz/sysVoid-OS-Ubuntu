@@ -1,6 +1,7 @@
 #define COBJMACROS
 #include <windows.h>
 #include <d3d9.h>
+#include <xinput.h>
 
 static IDirect3DDevice9 *gpu;
 static D3DPRESENT_PARAMETERS params;
@@ -30,8 +31,12 @@ void start(void) {
             for(int i=0;i<30;i++) bricks[i]=1;
             left=30; x=360; y=200; dy=3;
         }
-        if (GetAsyncKeyState(VK_LEFT)&0x8000 && pad>0) pad-=10;
-        if (GetAsyncKeyState(VK_RIGHT)&0x8000 && pad<600) pad+=10;
+        XINPUT_STATE state = {0};
+        int connected = XInputGetState(0, &state) == ERROR_SUCCESS;
+        int stick = connected ? state.Gamepad.sThumbLX : 0;
+        int buttons = connected ? state.Gamepad.wButtons : 0;
+        if (((GetAsyncKeyState(VK_LEFT)&0x8000) || stick < -9000 || (buttons & XINPUT_GAMEPAD_DPAD_LEFT)) && pad>0) pad-=10;
+        if (((GetAsyncKeyState(VK_RIGHT)&0x8000) || stick > 9000 || (buttons & XINPUT_GAMEPAD_DPAD_RIGHT)) && pad<600) pad+=10;
         x+=dx; y+=dy;
         if (x<=3 || x>=708) dx=-dx;
         if (y<=3 || (dy>0 && y>=380 && y<384 && x+10>=pad && x<pad+120)) dy=-dy;
@@ -44,6 +49,7 @@ void start(void) {
             }
             box(a,b,64,22,i<10?0xffbdff30:i<20?0xffc055ff:0xff7953ee);
         }
+        if (connected) box(12,12,32,8,0xffbdff30);
         box(pad,390,120,10,0xffbdff30);
         box(x,y,10,10,0xffffffff);
         if (FAILED(IDirect3DDevice9_Present(gpu,NULL,NULL,NULL,NULL))) ExitProcess(8);

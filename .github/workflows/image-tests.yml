@@ -1,7 +1,7 @@
 name: Image profile tests
 on:
   push:
-    paths: ['packages/sysvoid-games/**', 'tests/games/**', 'tests/test-games.py', 'tests/test-gaming-center.py', 'tests/test-discovery.py', 'scripts/build-games.py', 'upstream/games.json', 'scripts/fetch-windows-runtime.py', 'scripts/build-windows.sh', 'packages/sysvoid-windows/**', 'upstream/windows-runtime.json', 'tests/test-windows.py', 'tests/windows/**', 'scripts/build-image.py', 'scripts/build-installer.sh', 'scripts/foundation-vm.py', 'scripts/checkpoint.py', 'scripts/build-branding.sh', 'tests/test-image.py', 'tests/test-foundation.py', 'tests/test-branding.py', 'packages/sysvoid-branding/**', 'profiles/**', 'theme/**', '.github/workflows/image-tests.yml']
+    paths: ['packages/sysvoid-games/**', 'tests/games/**', 'tests/test-games.py', 'tests/test-gaming-center.py', 'tests/test-discovery.py', 'tests/test-game-support.py', 'scripts/build-games.py', 'upstream/games.json', 'scripts/fetch-windows-runtime.py', 'scripts/build-windows.sh', 'packages/sysvoid-windows/**', 'upstream/windows-runtime.json', 'tests/test-windows.py', 'tests/windows/**', 'scripts/build-image.py', 'scripts/build-installer.sh', 'scripts/foundation-vm.py', 'scripts/checkpoint.py', 'scripts/build-branding.sh', 'tests/test-image.py', 'tests/test-foundation.py', 'tests/test-branding.py', 'packages/sysvoid-branding/**', 'profiles/**', 'theme/**', '.github/workflows/image-tests.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,4 +21,6 @@ jobs:
       - run: python3 tests/test-games.py
       - run: python3 tests/test-gaming-center.py
       - run: python3 tests/test-discovery.py
+      - run: python3 tests/test-game-support.py
+      - run: cc -Wall -Wextra -Werror tests/games/virtual-pad.c -o "$RUNNER_TEMP/virtual-pad"
       - run: bash tests/games/build.sh /usr "$RUNNER_TEMP/games"

@@ -8,7 +8,7 @@ for arch in x86_64 i686; do
     entry=start
     if [[ $arch == i686 ]]; then entry=_start; fi
     cc=(clang --target="$arch-w64-windows-gnu" --sysroot="$root/$arch-w64-mingw32" -O2 -ffreestanding -fuse-ld=lld -nostdlib -Wl,--entry,"$entry" -mwindows)
-    "${cc[@]}" orbit.c -o "$out/orbit-$arch.exe" -ld3d9 -luser32 -lkernel32
+    "${cc[@]}" orbit.c -o "$out/orbit-$arch.exe" -ld3d9 -lxinput1_4 -luser32 -lkernel32
     "${cc[@]}" device.c -o "$out/check11-$arch.exe" -ld3d11 -lkernel32
     "${cc[@]}" -DTEST12 device.c -o "$out/check12-$arch.exe" -ld3d12 -lkernel32
 done
