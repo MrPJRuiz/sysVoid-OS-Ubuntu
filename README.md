@@ -2,7 +2,7 @@
 
 Independent operating system distribution project based on the official
 Ubuntu 26.10 Desktop amd64 release.
-See the [Build 52 PC test and recovery guide](docs/PC-TEST.md).
+**[Alpha 1 release notes and USB instructions](docs/ALPHA-1.md)** · [PC test and recovery guide](docs/PC-TEST.md)
 Read the [performance and driver cleanup notes](docs/PERFORMANCE.md) for Build 51.
 See [first setup and shared computers](docs/FIRST-LOGIN.md) for account, weather and application choices.
 Read the [security and privacy review](docs/SECURITY.md) before creating or sharing installation media.
