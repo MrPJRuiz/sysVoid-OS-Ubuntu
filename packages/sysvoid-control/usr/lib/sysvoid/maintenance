@@ -2,6 +2,7 @@
 """Fixed privileged operations. Never accept executable paths or shell text."""
 import fcntl
 import json
+import re
 import os
 from pathlib import Path
 import subprocess
@@ -31,15 +32,46 @@ def snapshot_args(reason):
     return args
 
 
+def previous_kernel(config, current, boot):
+    """Choose the installed predecessor by GRUB entry ID, never a translated title."""
+    group = re.search(r"(?m)^submenu .*?'(gnulinux-advanced-[a-fA-F0-9-]+)'", config)
+    if not group:
+        raise ValueError("No recognized Ubuntu GRUB submenu.")
+    entries = re.findall(r"(?m)^\s+menuentry .*?'(gnulinux-([0-9.]+-\d+-generic)-advanced-[a-fA-F0-9-]+)'",
+                         config[group.end():])
+    if len(entries) < 2 or entries[0][1] != current:
+        raise ValueError("Boot the default kernel before requesting its predecessor.")
+    entry, version = entries[1]
+    if version == current or not all((boot / (name + version)).is_file() for name in ("initrd.img-", "vmlinuz-")):
+        raise ValueError("Previous kernel or initramfs missing.")
+    return group[1] + ">" + entry
+
+
 def perform(action, packages):
     if action in ("install", "remove"):
         if not packages or not set(packages) <= APPS:
             raise ValueError("Invalid catalog selection")
-    elif packages or action not in {"snapshot", "update", "driver", "check"}:
+    elif packages or action not in {"snapshot", "update", "driver", "check", "previous", "snap", "cleanup"}:
         raise ValueError("Invalid maintenance operation")
     def run(*args):
         print("Running", *args, flush=True)
         subprocess.run(args, check=True, stdin=subprocess.DEVNULL)
+    if action == "previous":
+        boot = Path("/boot")
+        key = previous_kernel((boot / "grub/grub.cfg").read_text(), os.uname().release, boot)
+        if "next_entry=" in subprocess.check_output(["grub-editenv", "list"], text=True):
+            raise ValueError("An existing next-boot selection is pending.")
+        run("grub-reboot", key)
+        print("Previous kernel selected for the next boot only. Restart when ready.")
+        return
+    if action == "snap":
+        run("snap", "refresh")
+        return
+    if action == "cleanup":
+        run("apt-get", "autoclean")
+        run("apt-get", "--simulate", "autoremove")
+        print("Dependency removal was simulated only.")
+        return
     if action == "remove":
         # Refuse removals which cascade beyond the explicit catalog selection.
         result = subprocess.check_output(["apt-get", "--simulate", "remove", *packages], text=True)

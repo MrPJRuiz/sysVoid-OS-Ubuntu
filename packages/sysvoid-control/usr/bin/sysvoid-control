@@ -272,6 +272,9 @@ def main():
                         "Install gufw and its dependencies? Review firewall settings in GUFW after installation.", ["gufw"]))
                 tool("Control location access, screen locking and file history.", "Privacy", "gnome-control-center", "privacy")
             elif section == "Recovery":
+                row("Try the prior installed kernel once. The next restart returns to the default kernel.",
+                    "Previous kernel", lambda: maintenance("One-time recovery boot", "previous",
+                    "Use the previous kernel at the next startup? This does not restart the machine now."))
                 page.append(label("System snapshots and personal backups are separate.", "brand"))
                 tool("Choose a snapshot disk, set a schedule or restore a previous system.", "Timeshift", "timeshift-launcher")
                 row("Create a system restore point. The first snapshot can take several gigabytes.",
@@ -285,7 +288,14 @@ def main():
                 row("Create a restore point before upgrading APT packages. Review held packages in the log.",
                     "Update", lambda: maintenance("System update", "update",
                     "Create a Timeshift snapshot, then apply available APT upgrades without removals?"))
-                tool("Review snap updates separately.", "App Center", "snap", "run", "snap-store")
+                row("Refresh installed snaps from the Snap Store.", "Update snaps",
+                    lambda: maintenance("Snap update", "snap", "Update all installed snaps now?"))
+                if shutil.which("flatpak"):
+                    row("Update applications in your personal Flatpak installation.", "Update Flatpak",
+                        lambda: task("Personal Flatpak update", ["flatpak", "update", "--user", "-y"],
+                                     "Update installed personal Flatpak apps and their runtimes?"))
+                row("Clean obsolete package downloads and preview unused dependencies.", "Clean cache",
+                    lambda: maintenance("Package cleanup", "cleanup", "Remove obsolete downloads? Installed packages will remain."))
                 page.append(label("Bundled GE-Proton, Wine, developer tools and graphics translation libraries need separate releases."))
             elif section == "Gaming":
                 tool("Full-screen library for installed games and Windows shortcuts.", "Console", "sysvoid-hub", "--console")

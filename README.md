@@ -58,3 +58,5 @@ Ubuntu 26.10 amd64. See [source mirror and downstream builds](docs/SOURCE-MIRROR
 for scope and checkpoint instructions.
 
 See [Universal desktop development](docs/UNIVERSAL.md) for App Center, performance profiles, migration, testing and roadmap coverage.
+
+See [Build 32 platform changes](docs/PLATFORM.md) for the current local development features and validation procedure.

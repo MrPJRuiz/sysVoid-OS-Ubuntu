@@ -121,3 +121,11 @@ One pair of 30-second KVM samples with a mostly unobstructed desktop measured
 The run used virtual graphics and four virtual CPUs. This comparison is directional.
 The animated desktop exceeded the proposed idle CPU target in the VM. Use Density
 Off on a software renderer. Verify motion cost with hardware acceleration separately.
+
+## Build 32 follow-up
+
+See the [platform guide](PLATFORM.md) for save recovery, offline trials,
+profile switching and validation. Outstanding work includes store reconciliation,
+per-game ratings and tuning, network prioritization, HDR and VRR automation,
+RGB controls, video and lightning effects, guided repairs and full system rollback.
+Test Battle.net, World of Warcraft and graphics performance on physical hardware.

@@ -33,6 +33,7 @@ def diagnose():
     if free < 10:
         lines.append("Move large game libraries or backups before updating.")
     for title, cmd in [
+        ("Startup services by duration", ["systemd-analyze", "blame", "--no-pager"]),
         ("Memory pressure", ["cat", "/proc/pressure/memory"]),
         ("Swap", ["swapon", "--show"]), ("Trim schedule", ["systemctl", "is-enabled", "fstrim.timer"]),
         ("Storage", ["lsblk", "-d", "-o", "NAME,MODEL,ROTA,SIZE,TRAN"]),
@@ -42,6 +43,18 @@ def diagnose():
         ("Cached firmware inventory", ["fwupdmgr", "get-devices", "--no-unreported-check", "--no-metadata-check"])]:
         code, output = api["capture"](*cmd)
         lines.extend(["", title, output[:3200] or ("Unavailable or no records" if code else "None")])
+    lines += ["", "Storage and graphics capabilities"]
+    for node in sorted(Path("/sys/class/drm").glob("card*-*/status")):
+        try:
+            if node.read_text().strip() == "connected":
+                lines.append(node.parent.name + " connected. Review HDR and variable refresh in Displays.")
+        except OSError:
+            continue
+    for drive in sorted(Path("/sys/block").glob("nvme*n*")):
+        try:
+            lines.append(drive.name + " scheduler " + (drive / "queue/scheduler").read_text().strip())
+        except OSError:
+            continue
     for sensor in Path("/sys/class/hwmon").glob("*/temp*_input"):
         try:
             title = (sensor.parent / "name").read_text().strip()

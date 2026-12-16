@@ -81,6 +81,18 @@ class Manager(unittest.TestCase):
                 service(self.base, app, "repair", "unknown")
             self.assertEqual(run.call_count, 2)
 
+    def test_both_backup_formats(self):
+        archive = self.base.parent / "archives"
+        for target in (archive / "game-a-20261216-100000", archive / "123456789" / "game-b"):
+            manager["backup"](self.base, target)
+        (archive / "game-c-20261216-100000").symlink_to(self.base)
+        entries = manager["archive_entries"](archive)
+        self.assertEqual(sorted(name for _, name, _ in entries), ["game-a", "game-b"])
+        for path, name, _ in entries:
+            dest = self.base.parent / name
+            manager["backup"](path, dest)
+            self.assertTrue((dest / "ready").is_file())
+
     def test_backup_is_additive(self):
         destination = self.base.parent / "copy"
         (self.base / "link").symlink_to("ready")

@@ -1,0 +1,152 @@
+#!/usr/bin/python3 -I
+"""Versioned, incremental local save copies. Never write back into a running game."""
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import subprocess
+import tempfile
+import time
+
+DATA = Path.home() / ".local/share/sysvoid"
+VAULT = DATA / "saved-games"
+ID = re.compile("[a-z0-9][a-z0-9_-]{0,47}")
+
+
+def roots(base):
+    # These prefixes deliberately have their own HOME. Do not follow Wine mappings.
+    users = base / "prefix/drive_c/users"
+    for user in [base / "home", *users.glob("*")]:
+        for name in ("Saved Games", "Documents/My Games", "AppData/LocalLow"):
+            yield user / name
+    for folder in (base / "prefix/drive_c").glob("Program Files*/World of Warcraft/*/WTF"):
+        yield folder
+
+
+def files(base):
+    def fail(exc):
+        raise exc
+    for folder in roots(base):
+        if not folder.is_dir() or folder.resolve() != folder:
+            continue
+        for here, _, names in os.walk(folder, onerror=fail):
+            for name in names:
+                path = Path(here) / name
+                if stat.S_ISREG(path.lstat().st_mode):
+                    yield path.relative_to(base)
+
+
+def snapshot(base, vault=VAULT):
+    if not ID.fullmatch(base.name) or base.resolve() != base or not (base / "ready").is_file():
+        return None
+    directory = vault / base.name
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if directory.resolve() != directory:
+        raise ValueError("Save destination cannot be a link")
+    with (directory / ".lock").open("a") as lock, tempfile.TemporaryDirectory(dir=directory) as scratch:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        stage = Path(scratch) / "version"
+        stage.mkdir()
+        entries = {}
+        old = sorted(directory.glob("20*/manifest.json"))
+        latest = old[-1].parent if old else None
+        for rel in files(base):
+            path = base / rel
+            target = stage / "files" / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as src:
+                before = os.fstat(src.fileno())
+                digest = hashlib.file_digest(src, "sha256").hexdigest()
+                prior = latest / "files" / rel if latest else None
+                if prior and prior.is_file() and prior.resolve() == prior and checksum(prior) == digest:
+                    os.link(prior, target)
+                else:
+                    if shutil.disk_usage(directory).free < before.st_size + 1024**3:
+                        raise ValueError("Save protection requires more disk space.")
+                    src.seek(0)
+                    with target.open("xb") as dst:
+                        shutil.copyfileobj(src, dst, 1024**2)
+                    if checksum(target) != digest:
+                        raise ValueError("A save changed during backup. Close the game and retry.")
+                    target.chmod(0o400)
+                entries[str(rel)] = digest
+        if not entries:
+            return None
+        manifest = json.dumps(entries, sort_keys=True, indent=2)
+        if latest and old[-1].read_text() == manifest:
+            return latest
+        (stage / "manifest.json").write_text(manifest)
+        final = directory / (time.strftime("%Y%m%d-%H%M%S") + "-" + str(time.time_ns()))
+        stage.rename(final)
+        return final
+
+
+def checksum(path):
+    with path.open("rb") as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def recover(version, destination):
+    manifest = json.loads((version / "manifest.json").read_text())
+    if not isinstance(manifest, dict) or not manifest or destination.exists() or destination.is_symlink():
+        raise ValueError("Choose an unused recovery destination and a valid version.")
+    with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
+        stage = Path(tmp) / "files"
+        for name, digest in manifest.items():
+            path = version / "files" / name
+            if Path(name).is_absolute() or ".." in Path(name).parts or path.resolve() != path or not path.is_file():
+                raise ValueError("Invalid save location.")
+            out = stage / name
+            out.parent.mkdir(parents=True, exist_ok=True)
+            with path.open("rb") as src, out.open("xb") as dst:
+                shutil.copyfileobj(src, dst, 1024**2)
+            if checksum(out) != digest:
+                raise ValueError("Save integrity check failed.")
+        stage.rename(destination)
+
+
+def ask(*args):
+    result = subprocess.run(["zenity", "--title=sysVoid Save Protection", "--no-markup", *args],
+                            text=True, capture_output=True)
+    if result.returncode:
+        raise SystemExit(0)
+    return result.stdout.rstrip("\n")
+
+
+def main():
+    mode = ask("--list", "--column=Action", "--text=Protects Saved Games, My Games, LocalLow and standard WoW settings. "
+               "External libraries and linked folders need separate backups.", "Back up now", "Recover a copy", "Browse versions")
+    if mode == "Back up now":
+        root = DATA / "windows"
+        names = [p.name for p in root.glob("*") if ID.fullmatch(p.name) and (p / "ready").is_file()]
+        if not names:
+            raise ValueError("No initialized Windows profiles.")
+        profile = ask("--list", "--column=Profile", "--text=Close the game first.", *names)
+        if profile not in names:
+            return
+        version = snapshot(root / profile)
+        ask("--info", "--text=" + ("Protected in " + str(version) if version else "No supported saves found."))
+    elif mode == "Recover a copy":
+        versions = {str(p.parent.relative_to(VAULT)): p.parent for p in VAULT.glob("*/20*/manifest.json")}
+        if not versions:
+            raise ValueError("No saved versions.")
+        key = ask("--list", "--column=Version", *sorted(versions, reverse=True))
+        folder = Path(ask("--file-selection", "--directory"))
+        out = folder / ("Recovered saves " + str(time.time_ns()))
+        recover(versions[key], out)
+        subprocess.Popen(["xdg-open", str(out)])
+    else:
+        VAULT.mkdir(parents=True, exist_ok=True, mode=0o700)
+        subprocess.Popen(["xdg-open", str(VAULT)])
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    try:
+        main()
+    except (ValueError, OSError) as exc:
+        ask("--error", "--text=" + str(exc))

@@ -88,6 +88,34 @@ def game_args(preset, renderer, metrics, mode):
     return preset, metrics or (mode == "Gaming" and renderer == "vulkan")
 
 
+def launch_game(run, path=STATE, call=change):
+    """Lease preferences until the last overlapping launch returns."""
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with path.with_suffix(".lock").open("a") as lock, path.with_suffix(".games").open("a") as lease:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if path.exists():
+            if not json.loads(path.read_text()).get("automatic"):
+                fcntl.flock(lock, fcntl.LOCK_UN)
+                return run()
+        else:
+            apply(path, "Gaming", call)
+            write(path, dict(json.loads(path.read_text()), automatic=True))
+        fcntl.flock(lease, fcntl.LOCK_SH)
+        fcntl.flock(lock, fcntl.LOCK_UN)
+        try:
+            return run()
+        finally:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            fcntl.flock(lease, fcntl.LOCK_UN)
+            try:
+                fcntl.flock(lease, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                pass
+            else:
+                if path.exists() and json.loads(path.read_text()).get("automatic"):
+                    restore(path, call)
+
+
 def current():
     try:
         return json.loads(STATE.read_text())["mode"]

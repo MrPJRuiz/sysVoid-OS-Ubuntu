@@ -280,12 +280,15 @@ def main():
             if item["rain"] and shell.get_boolean("disable-user-extensions"):
                 status.set_text("Theme applied. Turn on GNOME extensions to see motion.")
 
+        if rain.get_user_value("density") is None and not Path("/dev/dri/renderD128").exists():
+            status.set_text("No GPU render node detected. Apply a theme to enable motion.")
         current = dict(DEFAULT, dark=ui.get_string("color-scheme") == "prefer-dark",
                        accent=ui.get_string("accent-color"), icons=ui.get_string("icon-theme"),
                        dock="Left" if bar.get_string("dock-position") == "LEFT" else
                        ("Taskbar" if bar.get_boolean("extend-height") else "Floating"),
                        animations=ui.get_boolean("enable-animations"),
-                       effect=rain.get_string("effect"), rain=rain.get_int("density"), battery=rain.get_boolean("battery"))
+                       effect=rain.get_string("effect"), rain=(0 if rain.get_user_value("density") is None and not Path("/dev/dri/renderD128").exists()
+                             else rain.get_int("density")), battery=rain.get_boolean("battery"))
         current["wall"] = unquote(urlparse(bg.get_string("picture-uri-dark" if current["dark"] else "picture-uri")).path)
         try:
             display(validate(current))

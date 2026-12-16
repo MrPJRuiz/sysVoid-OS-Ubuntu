@@ -11,6 +11,14 @@ import threading
 BIN = Path("/usr/bin")
 DATA = Path.home() / ".local/share/sysvoid"
 TOOLS = [
+    ("Offline Windows trial", "Try a trusted EXE or MSI in a temporary offline Wine session", ["sysvoid-trial"]),
+    ("Game diagnostics", "Inspect a game executable for graphics and storage runtime hints", ["sysvoid-care", "game"]),
+    ("Desktop reset", "Back up appearance settings before restoring desktop defaults", ["sysvoid-care", "desktop"]),
+    ("Sound theme", "Choose a desktop sound pack or add a custom alert", ["sysvoid-care", "sounds"]),
+    ("Browser migration", "Convert Chrome or Edge Bookmarks into an importable HTML file", ["sysvoid-transfer", "bookmarks"]),
+    ("Performance widget", "Live CPU, RAM, graphics memory and temperature", ["sysvoid-widget"]),
+    ("Automatic gaming", "Switch preferences while sysVoid Games runs", ["sysvoid-care", "automatic"]),
+    ("Save protection", "Back up or recover game data without overwriting existing files", ["sysvoid-saves"]),
     ("Measure idle resources", "Leave the desktop idle for 30 seconds to measure CPU and memory", ["sysvoid-benchmark", "--window"]),
     ("Shader caches", "Review generated Vulkan data per profile", ["sysvoid-care", "shaders"]),
     ("Launcher compatibility", "Local recommendations for game installers", ["sysvoid-care", "compatibility"]),
@@ -64,9 +72,36 @@ def matches(items, query):
     return [row for row in items if all(w in (row[0] + " " + row[1]).casefold() for w in words)]
 
 
+def local_files(home, limit=3000):
+    """Bound traversal to visible personal folders. Reveal matches instead of executing files."""
+    remaining = limit
+    for name in ("Documents", "Downloads", "Pictures", "Music", "Videos", "Desktop"):
+        directory = home / name
+        if directory.is_symlink():
+            continue
+        for here, dirs, files in os.walk(directory):
+            dirs[:] = sorted(d for d in dirs if not d.startswith("."))
+            for filename in sorted(files):
+                if filename.startswith("."):
+                    continue
+                path = Path(here) / filename
+                if path.is_symlink() or not path.is_file():
+                    continue
+                yield (filename, "File  ·  " + str(path.parent.relative_to(home)),
+                       [("Show in Files", ["nautilus", "--select", str(path)])])
+                remaining -= 1
+                if remaining <= 0:
+                    return
+
+
 def collect(page, Gio):
     rows = []
     console = page == "Console"
+    if page == "Search":
+        rows = collect("Library", Gio) + collect("Tools", Gio)
+        rows.extend(local_files(Path.home()))
+        for panel in ("network", "keyboard", "display", "mouse", "power", "sound", "printers", "bluetooth"):
+            rows.append((panel.title(), "System settings", [("Open", ["gnome-control-center", panel])]))
     if page in ("Library", "Console"):
         for app in Gio.AppInfo.get_all():
             if not app.should_show() or (app.get_id() or "").startswith("sysvoid-link-"):
@@ -208,6 +243,10 @@ def main():
                 status.set_text(str(e))
 
         def draw(*_):
+            if page == "Search" and not query.get_text().strip():
+                scroll.set_child(None)
+                status.set_text("Search apps, settings and up to 3,000 personal files. Hidden files are excluded.")
+                return
             rows = matches(items, query.get_text())
             content = box(True)
             scroll.set_child(content)
@@ -248,6 +287,8 @@ def main():
                 (b.add_css_class if key == name else b.remove_css_class)("on")
             items.clear()
             query.set_text("")
+            if name == "Search":
+                query.grab_focus()
             scroll.set_child(None)
             status.set_text("Reading library…")
 
@@ -266,7 +307,7 @@ def main():
                     GLib.idle_add(finish, [], str(exc))
             threading.Thread(target=worker, daemon=True).start()
 
-        for name in ("Library", "Drives", "Profiles", "Tools", "Console"):
+        for name in ("Library", "Search", "Drives", "Profiles", "Tools", "Console"):
             pages[name] = button(name, lambda name=name: select(name))
             tabs.append(pages[name])
         tabs.append(button("Refresh", lambda: select(page)))
@@ -321,7 +362,7 @@ def main():
         poll = None
         win.connect("close-request", stop)
         win.present()
-        select("Console" if "--console" in sys.argv else "Library")
+        select("Console" if "--console" in sys.argv else "Search" if "--search" in sys.argv else "Library")
     app.connect("activate", start)
     return app.run([sys.argv[0]])
 

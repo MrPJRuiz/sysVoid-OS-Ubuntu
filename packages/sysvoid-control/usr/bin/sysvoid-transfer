@@ -66,7 +66,48 @@ def ask(*args):
     return result.stdout.rstrip("\n")
 
 
+def bookmarks(src, dest):
+    """Export Chromium bookmarks for browser import, without reading credentials."""
+    from html import escape
+    from urllib.parse import urlsplit
+    if not src.is_file() or src.stat().st_size > 32 * 1024**2:
+        raise ValueError("Choose a Chrome or Edge Bookmarks JSON file up to 32 MiB.")
+    tree = json.loads(src.read_text(encoding="utf-8-sig"))
+    rows = ['<!DOCTYPE NETSCAPE-Bookmark-file-1>', '<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">',
+            '<TITLE>Imported bookmarks</TITLE>', '<H1>Imported bookmarks</H1>', '<DL><p>']
+    count = 0
+    def visit(node, level):
+        nonlocal count
+        if level > 64 or not isinstance(node, dict):
+            raise ValueError("Invalid bookmark tree.")
+        name = escape(str(node.get("name", "")))
+        if node.get("type") == "folder":
+            rows.append(f"<DT><H3>{name}</H3><DL><p>")
+            for child in node.get("children", []):
+                visit(child, level + 1)
+            rows.append("</DL><p>")
+        elif node.get("type") == "url":
+            url = str(node.get("url", ""))
+            parsed = urlsplit(url)
+            if parsed.scheme in ("http", "https") and parsed.hostname and parsed.username is None:
+                rows.append(f'<DT><A HREF="{escape(url)}">{name}</A>')
+                count += 1
+    if not isinstance(tree, dict) or not isinstance(tree.get("roots"), dict):
+        raise ValueError("No bookmark roots found.")
+    for root in tree["roots"].values():
+        visit(root, 0)
+    if not count:
+        raise ValueError("No web bookmarks found.")
+    with dest.open("x", encoding="utf-8") as file:
+        file.write("\n".join(rows + ["</DL><p>"]))
+    return count
+
+
 def main(action):
+    if action == "bookmarks":
+        src = Path(ask("--file-selection", "--title=Choose a Chrome or Edge profile Bookmarks file"))
+        dest = Path(ask("--file-selection", "--save", "--filename=Bookmarks.html"))
+        return f"Saved {bookmarks(src, dest)} web bookmarks. Import the HTML file in your browser."
     if action == "migrate":
         source = Path(ask("--file-selection", "--directory", "--title=Choose a mounted Windows user folder"))
         choices = [v for f in FOLDERS if (source / f).is_dir() and not (source / f).is_symlink()

@@ -357,8 +357,10 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
                 if line == b"#\n":
                     shutil.copyfileobj(stream, output, 1024 * 1024)
                     break
+        base.unlink()
         base = filtered
     changes[BASE] = add_layer(base, original, files, work)
+    base.unlink()
     if installer:
         live = work / Path(LIVE).stem
         rows = set(records(live, full=True))
@@ -385,6 +387,7 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
         folder = work / "installer"
         folder.mkdir()
         changes[LIVE] = add_layer(live, rows, additions, folder)
+        live.unlink()
         key = "casper/minimal.standard.live.size"
         changes[key] = folder / "size"
         changes[key].write_text(str(int((tree / key).read_text()) + layer_size(additions)) + "\n")
@@ -411,9 +414,13 @@ def add_layer(base, original, files, work):
     run("mksquashfs", empty, rebuilt, "-noappend", "-no-progress", "-exit-on-error",
         "-comp", "xz", "-root-time", root[2], "-root-mode", root[3],
         "-root-uid", root[4], "-root-gid", root[5], "-pf", base, "-pf", additions)
+    # Discard only temporary copies after the compressor has exited.
+    for i in range(len(files)):
+        (work / f"payload{i}").unlink()
     check = work / "check"
     run("unsquashfs", "-no-progress", "-pf", check, rebuilt)
     updated = set(records(check, full=True))
+    check.unlink()
     expected = {f"{name} R {root[2]} {file_mode(name)} 0 0 {path.stat().st_size} 0 {digest(path)}"
                 for name, path in files.items()}
     expected.update(directory_rows)

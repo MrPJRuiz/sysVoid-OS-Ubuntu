@@ -43,7 +43,110 @@ def updates():
             yield str(error)
 
 
+DESKTOP = {
+    "org.gnome.desktop.interface": ("accent-color", "gtk-theme", "icon-theme", "color-scheme", "enable-animations"),
+    "org.gnome.desktop.background": ("picture-uri", "picture-uri-dark", "picture-options"),
+    "org.gnome.shell.extensions.dash-to-dock": ("dock-position", "extend-height", "dock-fixed", "dash-max-icon-size"),
+    "org.gnome.desktop.sound": ("theme-name", "event-sounds"),
+    "org.sysvoid.rain": ("density", "effect", "battery"),
+}
+
+
+def desktop():
+    import json
+    def call(schema, command, key, *args):
+        opts = ["gsettings"]
+        if schema == "org.sysvoid.rain":
+            opts += ["--schemadir", "/usr/share/gnome-shell/extensions/rain@sysvoid.local/schemas"]
+        return subprocess.check_output([*opts, command, schema, key, *args], text=True).strip()
+    root = Path.home() / ".local/state/sysvoid"
+    root.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if (root / "session").exists():
+        raise ValueError("Restore the active performance profile before changing desktop settings.")
+    path = root / "desktop-backup.json"
+    if path.exists():
+        ask("--question", "--default-cancel", "--text=Restore your previous appearance and sound settings?")
+        values = json.loads(path.read_text())
+        for schema, keys in DESKTOP.items():
+            for key in keys:
+                call(schema, "set", key, values[schema][key])
+        path.unlink()
+    else:
+        ask("--question", "--default-cancel", "--text=Save current appearance and sound settings, then reset them? "
+            "Run Desktop reset again to undo. Personal files and applications stay in place.")
+        values = {s: {k: call(s, "get", k) for k in keys} for s, keys in DESKTOP.items()}
+        with path.open("x") as fp:
+            json.dump(values, fp)
+        for schema, keys in DESKTOP.items():
+            for key in keys:
+                call(schema, "reset", key)
+
+
+def sounds():
+    root = Path.home() / ".local/share/sounds"
+    choices = {p.parent.name for base in (root, Path("/usr/share/sounds")) for p in base.glob("*/index.theme")
+               if p.parent.name[0].isalnum()}
+    result = ask("--list", "--column=Sound theme", "Custom alert…", *sorted(choices))
+    if result == "Custom alert…":
+        path = Path(ask("--file-selection", "--title=Choose a local WAV alert"))
+        with path.open("rb") as src:
+            magic = src.read(12)
+            if magic[:4] != b"RIFF" or magic[8:] != b"WAVE" or path.stat().st_size > 5 * 1024**2:
+                raise ValueError("Choose a WAV file smaller than 5 MiB.")
+            root.mkdir(mode=0o700, parents=True, exist_ok=True)
+            folder = Path(tempfile.mkdtemp(prefix="sysVoid-", dir=root))
+            (folder / "stereo").mkdir()
+            src.seek(0)
+            with (folder / "stereo/bell.wav").open("xb") as dst:
+                shutil.copyfileobj(src, dst)
+        result = folder.name
+        (folder / "index.theme").write_text("[Sound Theme]\nName=" + result +
+            "\nInherits=freedesktop\nDirectories=stereo\n\n[stereo]\nOutputProfile=stereo\n")
+    elif result not in choices:
+        return
+    subprocess.run(["gsettings", "set", "org.gnome.desktop.sound", "theme-name", result], check=True)
+
+
+def game_report(exe):
+    if exe.suffix.lower() != ".exe" or not exe.is_file():
+        raise ValueError("Choose a game EXE file.")
+    with exe.open("rb") as src:
+        data = src.read(16 * 1024**2).lower()
+    libs = {p.name.lower() for p in exe.parent.iterdir() if p.is_file()}
+    lines = [exe.name, "Static hints only. A runtime test is still required."]
+    for name, title in (("d3d12.dll", "Direct3D 12"), ("d3d11.dll", "Direct3D 11"),
+                        ("dstorage.dll", "DirectStorage"), ("dstoragecore.dll", "DirectStorage core"),
+                        ("vcruntime140.dll", "Visual C++ v14"), ("mscoree.dll", ".NET Framework")):
+        if name.encode() in data or name in libs:
+            lines.append(title + ("   ·   local DLL" if name in libs else "   ·   reference in EXE"))
+    if len(lines) == 2:
+        lines.append("No familiar imports detected. Launchers can load components dynamically.")
+    disk = subprocess.run(["findmnt", "-nro", "SOURCE,FSTYPE", "-T", str(exe)], capture_output=True, text=True)
+    lines.append("Installation volume   " + (disk.stdout.strip() or "Unavailable"))
+    lines.append("Check GPU translation in Control Center → Gaming → Test DX12.")
+    return "\n\n".join(lines)
+
+
 def main(action):
+    if action == "sounds":
+        return sounds()
+    if action == "desktop":
+        return desktop()
+    if action == "game":
+        exe = Path(ask("--file-selection", "--title=Select a game EXE"))
+        return ask("--info", "--width=490", "--text=" + game_report(exe))
+    if action == "automatic":
+        path = Path.home() / ".config/sysvoid/auto-gaming"
+        enabled = path.exists()
+        ask("--question", "--default-cancel", "--text=" + ("Disable automatic Gaming mode?" if enabled else
+            "Apply Gaming to new sysVoid Games launches and restore your previous settings when they exit? "
+            "Explicit profiles and Quiet take priority."))
+        if enabled:
+            path.unlink()
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch(exist_ok=False)
+        return
     if action == "audio":
         path = Path.home() / ".config/sysvoid/low-latency"
         enabled = path.is_file()
@@ -90,5 +193,5 @@ if __name__ == "__main__":
     os.umask(0o077)
     try:
         main(sys.argv[1])
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, KeyError, subprocess.CalledProcessError) as error:
         ask("--error", "--text=" + str(error))

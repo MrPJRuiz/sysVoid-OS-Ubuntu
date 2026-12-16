@@ -1,0 +1,56 @@
+#!/usr/bin/python3 -I
+"""Small live monitor. Stops sampling when closed."""
+from pathlib import Path
+import runpy
+import gi
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gtk, GLib
+
+
+def activate(app):
+    if app.get_active_window():
+        app.get_active_window().present()
+        return
+    tools = runpy.run_path("/usr/bin/sysvoid-benchmark")
+    window = Gtk.ApplicationWindow(application=app, title="sysVoid   /   Activity", default_width=330)
+    label = Gtk.Label(xalign=0)
+    for edge in ("top", "bottom", "start", "end"):
+        getattr(label, "set_margin_" + edge)(18)
+    window.set_child(label)
+    last = tools["sample"]()
+
+    def tick():
+        nonlocal last
+        latest = tools["sample"]()
+        data = tools["summarize"]([last, latest])
+        last = latest
+        lines = [f"CPU     {data['cpu_percent']:.1f}%", f"RAM     {latest[2] / 1024**2:.2f} GiB"]
+        for device in Path("/sys/class/drm").glob("card[0-9]*/device"):
+            if "-" in device.parent.name:
+                continue
+            for name, title, scale, suffix in (("gpu_busy_percent", "GPU", 1, "%"),
+                                                ("mem_info_vram_used", "VRAM", 1024**3, " GiB")):
+                try:
+                    lines.append(f"{title}     {int((device / name).read_text()) / scale:.1f}{suffix}")
+                except (OSError, ValueError):
+                    pass
+        for path in sorted(Path("/sys/class/hwmon").glob("*/temp1_input"))[:6]:
+            try:
+                lines.append(f"{(path.parent / 'name').read_text().strip()}     {int(path.read_text()) / 1000:.1f} °C")
+            except (OSError, ValueError):
+                pass
+        label.set_text("\n\n".join(lines))
+        return True
+
+    label.set_text("Measuring activity…")
+    timer = GLib.timeout_add_seconds(2, tick)
+    def stop(*_):
+        GLib.source_remove(timer)
+        return False
+    window.connect("close-request", stop)
+    window.present()
+
+
+app = Gtk.Application(application_id="org.sysvoid.Activity")
+app.connect("activate", activate)
+raise SystemExit(app.run())

@@ -124,6 +124,7 @@ def launch(base, key, app):
     match = targets(base).get(key)
     if not match:
         raise ValueError("Shortcut unavailable. Refresh Windows Apps.")
+    protect(base)
     if (base / "umu").is_file():
         return app["proton_run"](base, match[0], [])
     env = app["prepare"](base.name)
@@ -147,6 +148,22 @@ def backup(source, dest):
         raise ValueError("Select a backup folder outside the profile.")
     dest.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     shutil.copytree(source, dest, symlinks=True)
+
+
+def archive_entries(archive):
+    """List both the original App Center format and timestamp/profile copies."""
+    result = []
+    for entry in archive.glob("*"):
+        if entry.is_symlink() or not entry.is_dir():
+            continue
+        if entry.name.isdigit():
+            for profile in profiles(entry):
+                result.append((entry / profile, profile, entry.name))
+        else:
+            match = re.fullmatch(r"(.+)-([0-9]{8}-[0-9]{6})", entry.name)
+            if match and ID.fullmatch(match[1]) and (entry / "ready").is_file():
+                result.append((entry, match[1], match[2]))
+    return sorted(result, key=lambda row: row[0].stat().st_mtime_ns, reverse=True)
 
 
 def msi_products(base):
@@ -209,7 +226,14 @@ def installed(app):
         utility(base, app, "uninstaller")
 
 
+def protect(base):
+    if (base / "ready").is_file():
+        return runpy.run_path(str(Path(__file__).with_name("sysvoid-saves")))["snapshot"](base)
+
+
 def utility(base, app, executable):
+    if executable in ("uninstaller", "regedit", "winecfg"):
+        protect(base)
     if (base / "umu").is_file():
         app["proton_run"](base, base / "prefix/drive_c/windows/system32" / (executable + ".exe"), [])
     else:
@@ -225,6 +249,7 @@ def service_msi(base, app, action, product=None):
     title = products[product]
     verb = "Uninstall" if action == "msi" else "Repair"
     dialog("--question", "--no-markup", "--default-cancel", "--text=" + verb + " " + title + "?")
+    protect(base)
     # Wine rejects /fomus with a product code. Request the same repair
     # through the registered product and Windows Installer properties.
     args = ["/x", product] if action == "msi" else [
@@ -261,11 +286,10 @@ def manage(app):
             subprocess.Popen(["/usr/bin/sysvoid-gaming-center"])
             return
         if action == "restore":
-            saved = [d for d in ARCHIVE.glob("*/*") if d.parent.name.isdigit()
-                     and not d.parent.is_symlink() and ID.fullmatch(d.name) and (d / "ready").is_file()]
-            item = saved[int(choose("Choose a backup", [(str(i), f"{p.name} · {p.parent.name}")
-                                                       for i, p in enumerate(saved)]))]
-            name = dialog("--entry", "--text=Unused profile name", "--entry-text=" + item.name)
+            saved = archive_entries(ARCHIVE)
+            item, original, _ = saved[int(choose("Choose a backup", [
+                (str(i), f"{title} · {stamp}") for i, (_, title, stamp) in enumerate(saved)]))]
+            name = dialog("--entry", "--text=Unused profile name", "--entry-text=" + original)
             base = app["location"](name)
             backup(item, base)
             refresh(base)
@@ -349,7 +373,7 @@ if __name__ == "__main__":
                 raise ValueError("Unknown profile or tool.")
             base = ROOT / name
             if tool == "backup":
-                dest = ARCHIVE / (name + "-" + time.strftime("%Y%m%d-%H%M%S"))
+                dest = ARCHIVE / str(time.time_ns()) / name
                 backup(base, dest)
                 dialog("--info", "--no-markup", "--text=Backup saved to " + str(dest))
             else:

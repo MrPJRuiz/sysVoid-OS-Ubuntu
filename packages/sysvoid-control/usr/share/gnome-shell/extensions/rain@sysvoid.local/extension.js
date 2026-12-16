@@ -36,7 +36,10 @@ export default class Rain extends Extension {
         this.clear();
         this.effect = this.settings.get_string("effect");
         const density = this.settings.get_int('density');
-        if (!density || Main.overview.visible ||
+        // Prefer static art on guests without a DRM render node. A manual density wins.
+        const software = !GLib.file_test('/dev/dri/renderD128', GLib.FileTest.EXISTS);
+        if ((software && !this.settings.get_user_value('density')) ||
+            !density || Main.overview.visible ||
             (this.power.on_battery && !this.settings.get_boolean('battery')))
             return;
         for (const monitor of Main.layoutManager.monitors) {

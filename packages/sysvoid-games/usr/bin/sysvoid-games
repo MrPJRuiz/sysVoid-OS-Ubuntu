@@ -209,9 +209,14 @@ def main():
             return 0
         except ValueError as error:
             parser.error(str(error))
+    automatic = False
     if not (opt.check or opt.directx_setup) and Path("/usr/bin/sysvoid-session").is_file():
         session = runpy.run_path("/usr/bin/sysvoid-session")
-        opt.preset, opt.metrics = session["game_args"](opt.preset, opt.renderer, opt.metrics, session["current"]())
+        mode = session["current"]()
+        automatic = (opt.preset != "quiet" and not mode and
+                     (Path.home() / ".config/sysvoid/auto-gaming").is_file())
+        opt.preset, opt.metrics = session["game_args"](opt.preset, opt.renderer, opt.metrics,
+                                                       "Gaming" if automatic else mode)
     if opt.renderer == "wine" and (opt.gpu is not None or opt.choose_gpu):
         parser.error("GPU selection requires the Vulkan renderer")
     if opt.renderer == "wine" and (opt.metrics or opt.preset == "quiet"):
@@ -288,7 +293,12 @@ def main():
             env.setdefault("PIPEWIRE_LATENCY", "128/48000")
             env.setdefault("PULSE_LATENCY_MSEC", "10")
         args = performance(app["command"](path, opt.args), env, opt.preset, opt.metrics)
-        result = subprocess.run(args, cwd=path.parent, env=env)
+        saves = Path("/usr/bin/sysvoid-saves")
+        if saves.is_file():
+            runpy.run_path(str(saves))["snapshot"](base)
+        def run():
+            return subprocess.run(args, cwd=path.parent, env=env)
+        result = session["launch_game"](run) if automatic else run()
         app["sync_links"](profile)
         if result.returncode and gui:
             raise ValueError(f"{path.name} exited with code {result.returncode}. Check logs in {base}.")
