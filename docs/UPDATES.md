@@ -208,3 +208,14 @@ move the two 65-sysvoid files out of /etc/sysctl.d and /etc/udev/rules.d
 on a disposable machine and reboot. Measure latency, throughput and memory
 pressure on the same workload. Control Center samples CPU, available RAM,
 swap and whole-device sector counters every two seconds on Performance.
+
+## Media regression tests
+
+Run `bash tests/media-smoke.sh` in the installed desktop alongside
+`tests/desktop-smoke.sh` and `tests/workstation-smoke.sh`. The media test
+checks 8-bit and 10-bit HEVC MP4 streams with FFmpeg and GStreamer, and
+compares 8-bit and 16-bit RGBA PNG samples byte for byte. It also exercises
+AV1, H.264, VP8, VP9, MPEG-2, MPEG-4 Part 2, FFV1, MJPEG, ProRes, GIF, BMP
+and TGA. The samples are generated locally. This covers software paths.
+Hardware acceleration, encrypted content and application-specific codec
+support require separate checks.
