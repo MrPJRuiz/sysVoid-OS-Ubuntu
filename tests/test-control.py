@@ -70,12 +70,40 @@ class Control(unittest.TestCase):
             data = fn()
         for check in data["checks"].values():
             check["pass"] = True
+        data["checks"]["Vulkan hardware"]["detail"] = "0  Example | DISCRETE_GPU | Vulkan 1.4 | Test"
         result = {"desktop": data, "dx12_exit": 0, "manual": {}}
+        self.assertIn("Incomplete GPU coverage", gate["missing"](result, True))
+        result["gpu_runs"] = [{"index": 0, "name": "Example", "exit": 0}]
+        self.assertEqual(gate["missing"](result, True), [])
         self.assertIn("wow-gameplay", gate["missing"](result))
         result["manual"] = {key: {"pass": True, "evidence": "fixture"} for key in gate["MANUAL"]}
         self.assertEqual(gate["missing"](result), [])
         result["dx12_exit"] = 1
         self.assertIn("DX12 and Windows runtimes", gate["missing"](result))
+
+    @patch("subprocess.run")
+    def test_hybrid_gpu_collection(self, run):
+        gate = runpy.run_path(str(ROOT / "scripts/release-check.py"))
+        listing = ("0  NVIDIA | DISCRETE_GPU | Vulkan 1.4 | nvidia\n"
+                   "1  llvmpipe | CPU software rendering | Vulkan 1.4 | Mesa\n"
+                   "2  Intel | INTEGRATED_GPU | Vulkan 1.4 | Intel")
+        data = {"checks": {"Vulkan hardware": {"detail": listing}}}
+        run.side_effect = [subprocess.TimeoutExpired("test", 600),
+                           subprocess.CompletedProcess([], 0, "draw passed", "")]
+        rows = gate["collect_dx"](data, "demo")
+        self.assertEqual([r["exit"] for r in rows], [124, 0])
+        self.assertEqual([c.args[0][-2:] for c in run.call_args_list],
+                         [["--gpu", "0"], ["--gpu", "2"]])
+
+    @patch("subprocess.run")
+    def test_software_probe(self, run):
+        gate = runpy.run_path(str(ROOT / "scripts/release-check.py"))
+        data = {"checks": {"Vulkan hardware": {"detail": "No device"}}}
+        run.return_value = subprocess.CompletedProcess([], 1, "", "driver error")
+        row, = gate["collect_dx"](data, "demo")
+        self.assertIsNone(row["index"])
+        self.assertIn("driver error", row["output"])
+        self.assertNotIn("--gpu", run.call_args.args[0])
 
     def test_vm_not_qualified(self):
         fn = report["report"]

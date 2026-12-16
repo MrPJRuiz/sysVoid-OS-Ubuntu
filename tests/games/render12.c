@@ -85,7 +85,24 @@ void start(void) {
     // Use the D3D12 API even when the adapter only exposes an 11.x feature level.
     D3D_FEATURE_LEVEL levels[] = {D3D_FEATURE_LEVEL_12_2, D3D_FEATURE_LEVEL_12_1,
         D3D_FEATURE_LEVEL_12_0, D3D_FEATURE_LEVEL_11_1, D3D_FEATURE_LEVEL_11_0};
-    CHECK(11, D3D12CreateDevice(NULL,D3D_FEATURE_LEVEL_11_0,&IID_ID3D12Device,(void **)&device));
+    // Optional host baseline. The Wine checks normally let VKD3D select the device.
+    IDXGIAdapter1 *selected = NULL;
+    char index[4];
+    DWORD length = GetEnvironmentVariableA("SYSVOID_PROBE_DXGI_INDEX", index, sizeof(index));
+    if (length) {
+        if (length >= sizeof(index)) ExitProcess(34);
+        UINT number = 0;
+        for (DWORD i=0; i<length; ++i) {
+            if (index[i]<'0' || index[i]>'9') ExitProcess(34);
+            number = number*10 + (index[i]-'0');
+        }
+        IDXGIFactory1 *adapters;
+        CHECK(35, CreateDXGIFactory1(&IID_IDXGIFactory1,(void **)&adapters));
+        CHECK(36, IDXGIFactory1_EnumAdapters1(adapters,number,&selected));
+        IDXGIFactory1_Release(adapters);
+    }
+    CHECK(11, D3D12CreateDevice((IUnknown *)selected,D3D_FEATURE_LEVEL_11_0,&IID_ID3D12Device,(void **)&device));
+    if (selected) IDXGIAdapter1_Release(selected);
     D3D12_FEATURE_DATA_FEATURE_LEVELS caps = {5,levels,0};
     CHECK(33, ID3D12Device_CheckFeatureSupport(device,D3D12_FEATURE_FEATURE_LEVELS,&caps,sizeof(caps)));
     CHECK(12, ID3D12Device_CreateCommandQueue(device,&q,&IID_ID3D12CommandQueue,(void **)&queue));

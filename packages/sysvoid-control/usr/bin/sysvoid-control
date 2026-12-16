@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 import threading
+import time
 
 HELPER = "/usr/lib/sysvoid/maintenance"
 CATALOG = {"vlc": "VLC media player", "obs-studio": "OBS Studio", "libreoffice": "LibreOffice",
@@ -183,8 +184,11 @@ def main():
                 tool("Games, Steam, Windows shortcuts, controllers and GPU drivers.", "Gaming Center", "sysvoid-gaming-center")
                 row("Inspect Vulkan devices and loaded drivers.", "GPU report",
                     lambda: task("Vulkan devices", ["sysvoid-games", "--list-gpus"]))
-                row("Run both architectures in a separate diagnostic Wine profile. This may take several minutes.",
-                    "Test DX12", lambda: task("Direct3D 12", ["sysvoid-games", "--profile", "diagnostics", "--check"]))
+                def test_gpu():
+                    path = LOGS / f"gpu-{time.time_ns()}.json"
+                    task("Direct3D 12", ["sysvoid-release-check", "--diagnostics", "--collect", "diagnostics", str(path)])
+                row("Test each GPU in a dedicated Wine profile. Open Logs for the JSON report.",
+                    "Test DX12", test_gpu)
                 tool("Resolution, refresh rate and supported display features.", "Displays", "gnome-control-center", "display")
                 tool("Performance and battery settings.", "Power", "gnome-control-center", "power")
             elif section == "Windows":

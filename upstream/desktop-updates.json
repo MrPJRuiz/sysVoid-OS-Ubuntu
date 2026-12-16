@@ -1,6 +1,6 @@
 {
   "release": "stonking",
-  "snapshot": "2026-12-15",
+  "snapshot": "2026-12-16",
   "additions": [
     "cpp-16",
     "cpp-16-x86-64-linux-gnu",
@@ -1220,6 +1220,11 @@
       "Filename": "pool/main/u/ubuntu-release-upgrader/ubuntu-release-upgrader-gtk_26.10.16_all.deb",
       "SHA512": "1273c67bd7c88e9b7803f742d4e0569f3e28f19421c832cfcdc402d7b6f0fba791990931162ae9dfc31afdbb96597e5ef0e9923419c80f61b8dcf67032b7db5b",
       "Version": "1:26.10.16"
+    },
+    "wget": {
+      "Filename": "pool/main/w/wget/wget_1.25.0-3ubuntu1.1_amd64.deb",
+      "SHA512": "b9327ae012703279ef5a1155c6c26ce391ae080c79a8612363977da869a501614d1ddc72aea8b0fe6204e43268ffa85c5b48dcc3be880fda4eb12466464f1d70",
+      "Version": "1.25.0-3ubuntu1.1"
     },
     "xapp-symbolic-icons": {
       "Filename": "pool/universe/x/xapp-symbolic-icons/xapp-symbolic-icons_1.1.0-1_all.deb",

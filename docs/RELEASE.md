@@ -65,3 +65,25 @@ only with test evidence, including the hardware and image hash. Keep
 failures in the record. Repeat the checks after every candidate change.
 A passing record is a review input. Distribution permission and package
 licenses need separate review before public distribution.
+
+## Multi-GPU qualification
+
+With sysvoid-control 0.2 or later, Control Center → Gaming → Test DX12
+runs both Windows architectures on every integrated and discrete Vulkan
+adapter in the diagnostics profile. Logs opens the report directory.
+A new profile uses Wine replacements until the Microsoft components are
+installed. To check an existing Vulkan game profile, run as its owner:
+
+```sh
+sysvoid-release-check --collect demo --diagnostics demo-gpu.json
+sysvoid-release-check demo-gpu.json
+```
+
+The first command evaluates GPU and runtime results. The second includes
+the manual release checklist. Each command exits nonzero on outstanding
+checks. Use a new filename per run. Older records without individual
+adapter results need recollection. If the guest only exposes a CPU device,
+the automatic probe still exercises rendering and leaves qualification open.
+The optional SYSVOID_PROBE_DXGI_INDEX variable selects a numeric DXGI
+adapter for standalone render12 tests. The collector ignores this variable
+because Vulkan and DXGI can enumerate adapters in different orders.
