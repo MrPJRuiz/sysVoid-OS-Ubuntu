@@ -105,6 +105,17 @@ function mugSteam(actor, pos, sample = null) {
     const {x, y, dx, dy} = pos;
     let time = 0;
 
+    // Sample the fixed part of each wave once. Rotate it by the time phase at
+    // paint time and reuse the two edges of each plume without allocating.
+    const samples = Array.from({length: 49}, (_, k) => {
+        const h = k / 48;
+        return {h, sin: Math.sin(15 * h), cos: Math.cos(15 * h)};
+    });
+    const stops = Array.from({length: 13}, (_, k) => {
+        const h = k / 12;
+        return {h, sin: Math.sin(14 * h), cos: Math.cos(14 * h), alpha: 0.32 * Math.sin(Math.PI * h)};
+    });
+    const right = new Float64Array(samples.length);
     const steam = sprite(actor, Math.ceil(164 * dx), Math.ceil(184 * dy), cr => {
         sample?.();
         cr.scale(dx, dy);
@@ -112,21 +123,24 @@ function mugSteam(actor, pos, sample = null) {
         // Traveling bands of vapor follow the painted plume and disperse aloft.
         for (let j = 0; j < 2; j++) {
             const fade = new Cairo.LinearGradient(0, 0, 0, -180);
-            for (let k = 0; k <= 12; k++) {
-                const h = k / 12;
-                const pulse = 0.62 + 0.38 * Math.sin(14 * h - time * 2.3 + j);
-                fade.addColorStopRGBA(h, 0.98, 0.91, 1, 0.32 * pulse * Math.sin(Math.PI * h));
+            const pulseSin = Math.sin(j - time * 2.3);
+            const pulseCos = Math.cos(j - time * 2.3);
+            for (const stop of stops) {
+                const pulse = 0.62 + 0.38 * (stop.sin * pulseCos + stop.cos * pulseSin);
+                fade.addColorStopRGBA(stop.h, 0.98, 0.91, 1, stop.alpha * pulse);
             }
             cr.setSource(fade);
-            for (let side = 0; side < 2; side++) {
-                for (let k = 0; k <= 48; k++) {
-                    const h = (side ? 48 - k : k) / 48;
-                    const phase = h * 15 - time * 1.8 + j * 2;
-                    const drift = h * (60 + 19 * Math.sin(phase)) + 8 * j;
-                    const width = (3 + h * 9) * (1 + 0.35 * Math.cos(phase));
-                    cr.lineTo(drift + (side ? width : -width), -180 * h);
-                }
+            const sin = Math.sin(j * 2 - time * 1.8);
+            const cos = Math.cos(j * 2 - time * 1.8);
+            for (let k = 0; k < samples.length; k++) {
+                const p = samples[k];
+                const drift = p.h * (60 + 19 * (p.sin * cos + p.cos * sin)) + 8 * j;
+                const width = (3 + p.h * 9) * (1 + 0.35 * (p.cos * cos - p.sin * sin));
+                cr.lineTo(drift - width, -180 * p.h);
+                right[k] = drift + width;
             }
+            for (let k = samples.length - 1; k >= 0; k--)
+                cr.lineTo(right[k], -180 * samples[k].h);
             cr.fill();
         }
     });

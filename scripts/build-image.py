@@ -188,7 +188,7 @@ def stage_updates(files, pool, python_deb, work):
         listing = work / (key + ".list")
         listing.write_text("".join(name + "\n" for name in snapshot[key]))
         files["curtin/" + key] = listing
-    for item in ("nvidia-match.py", "address-policy"):
+    for item in ("nvidia-match.py", "address-policy", "trim-target.py"):
         files["curtin/" + item] = THEME / item
     additions = work / "additions.list"
     additions.write_text("".join(name + "\n" for name in snapshot["additions"]))

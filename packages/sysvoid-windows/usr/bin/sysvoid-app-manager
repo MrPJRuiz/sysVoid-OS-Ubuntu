@@ -340,8 +340,9 @@ if __name__ == "__main__":
     args = parser.parse_args()
     if os.geteuid() == 0:
         parser.error("Use a regular desktop account")
-    app = runpy.run_path(str(LAUNCH))
-    dialog = app["dialog"]
+    if not args.login:
+        app = runpy.run_path(str(LAUNCH))
+        dialog = app["dialog"]
     try:
         if args.login:
             # Prefer explicit user associations. Initialize defaults once.
@@ -368,8 +369,11 @@ if __name__ == "__main__":
                 link.parent.mkdir(parents=True, exist_ok=True)
                 if not link.exists() and not link.is_symlink():
                     link.symlink_to(ge)
+            names = profiles(ROOT)
+            if not names:
+                sys.exit(0)
             desktop = desktop_dir()
-            for name in profiles(ROOT):
+            for name in names:
                 try:
                     sync(ROOT / name, Path.home() / ".local/share/applications", desktop)
                 except (OSError, ValueError) as error:

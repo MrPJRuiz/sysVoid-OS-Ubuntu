@@ -54,7 +54,14 @@ for (const suffix of ['', ...Object.keys(palettes).map(n => '/' + n)]) {
     let area;
     let paints = 0;
     const tick = mugSteam({add_child:a=>{area=a;}}, pos, () => paints++);
+    let trig = 0;
+    const sin = Math.sin, cos = Math.cos;
+    Math.sin = x => {trig++; return sin(x);};
+    Math.cos = x => {trig++; return cos(x);};
     for (let i=0;i<60;i++) tick(1/60);
+    Math.sin = sin;
+    Math.cos = cos;
+    check(trig <= 60 * 8);
     check(paints === 60);
     if (!suffix) {
         tick(0.1);

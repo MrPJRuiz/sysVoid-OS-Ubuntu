@@ -16,6 +16,24 @@ spec.loader.exec_module(image)
 
 
 class ImageTests(unittest.TestCase):
+    def test_cleanup_preserves_boot_and_desktop(self):
+        trim = runpy.run_path(str(image.THEME / "trim-target.py"))
+        installed = set(trim["LEGACY"] + trim["OLD"]) | {
+            "ubuntu-desktop-minimal", "printer-driver-pnm2ppa", "cups", "linux-image-7.3.0-9-generic",
+            "linux-modules-7.3.0-9-generic", "linux-image-7.3.0-15-generic", "linux-headers-7.3.0-15-generic"}
+        self.assertEqual(trim["candidates"](installed, False), list(trim["LEGACY"]))
+        installed.add("linux-modules-7.3.0-15-generic")
+        self.assertEqual(trim["candidates"](installed, True), list(trim["LEGACY"]))
+        self.assertEqual(trim["candidates"](installed, False), list(trim["LEGACY"] + trim["OLD"]))
+
+    def test_cleanup_rejects_cascading_changes(self):
+        safe = runpy.run_path(str(image.THEME / "trim-target.py"))["safe_plan"]
+        planned = "Purg cups-browsed [2.1]\n"
+        self.assertTrue(safe(planned, ["cups-browsed"]))
+        for line in ("Remv cups", "Purg ubuntu-desktop-minimal", "Inst other", "Conf other"):
+            self.assertFalse(safe(planned + line, ["cups-browsed"]))
+        self.assertFalse(safe("", ["cups-browsed"]))
+
     def test_steam_and_desktop_versions(self):
         desktop = json.loads((image.ROOT / "upstream/desktop-updates.json").read_text())["packages"]
         steam = json.loads((image.ROOT / "upstream/steam-runtime.json").read_text())

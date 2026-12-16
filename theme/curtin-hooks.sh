@@ -51,5 +51,9 @@ if [ -f "$target/curtin/browser/install.sh" ]; then
     rm -- "$target/curtin/browser/"*
     rmdir "$target/curtin/browser"
 fi
+if [ -f "$target/curtin/trim-target.py" ]; then
+    curtin in-target --target="$target" -- /usr/bin/python3 -I /curtin/trim-target.py
+    rm -- "$target/curtin/trim-target.py"
+fi
 rm -- "$target/curtin/sysvoid-branding.deb" "$target/curtin/curtin-hooks"
 rmdir --ignore-fail-on-non-empty "$target/curtin"
