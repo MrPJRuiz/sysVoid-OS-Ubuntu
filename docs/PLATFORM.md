@@ -53,9 +53,10 @@ Manual profiles and Quiet have priority. Detached processes, Steam and independe
 launchers may outlive this window. Use Profiles → Restore after a forced termination.
 Power settings depend on driver support.
 
-Systems without /dev/dri/renderD128 default to a still image until density is
-selected in Theme Studio. This is a device-presence heuristic. Accelerated systems
-keep the live wallpaper by default. Older explicitly saved preferences still apply.
+New accounts use the animated Day cycle without a city. A local clock
+selects dawn at 06:00, cloudy day at 08:00, sunshine at 11:00, cloudy day
+at 16:00, sunset at 18:00 and night at 20:00. Software rendering limits
+motion to 10 frames per second. Density Off pauses motion. Older explicitly saved preferences still apply.
 
 Control Center → Recovery can request the previous kernel for one boot on a
 recognized GRUB configuration. It checks for matching kernel and initramfs files,

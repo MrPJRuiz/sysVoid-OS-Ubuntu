@@ -15,7 +15,7 @@ UUID = "rain@sysvoid.local"
 LIBRARY = Path.home() / ".config/sysvoid/themes.json"
 ACCENTS = {"purple": "#bf77ff", "green": "#39c684", "blue": "#6caaff", "teal": "#37c8be",
            "pink": "#f47caa", "orange": "#ff9735", "red": "#ff635c", "yellow": "#edc33b", "slate": "#92a7bb"}
-DEFAULT = dict(wall=WALL, accent="purple", dark=True, dock="Floating", effect="Rain", rain=1, battery=False,
+DEFAULT = dict(wall=WALL, accent="purple", dark=True, dock="Floating", effect="Day cycle", rain=1, battery=False,
                icons="sysVoid", animations=False)
 DOCK = "org.gnome.shell.extensions.dash-to-dock"
 
@@ -27,7 +27,7 @@ def validate(item):
         raise ValueError("Incomplete theme")
     if any(type(item[k]) is not type(v) for k, v in DEFAULT.items()):
         raise ValueError("Invalid theme value")
-    if (item["effect"] not in ("Rain", "Snow", "Fireflies") or item["accent"] not in ACCENTS or item["dock"] not in ("Floating", "Taskbar", "Left")
+    if (item["effect"] not in ("Day cycle", "Rain", "Snow", "Fireflies") or item["accent"] not in ACCENTS or item["dock"] not in ("Floating", "Taskbar", "Left")
             or item["icons"] not in ("sysVoid", "Yaru", "Adwaita") or item["rain"] not in range(4)
             or not Path(item["wall"]).is_absolute()):
         raise ValueError("Unsupported theme setting")
@@ -192,10 +192,10 @@ def main():
         option("dock", "Dock", {k: k for k in ("Floating", "Taskbar", "Left")})
         option("animations", "Desktop animations")
         both.append(label("LIVE WALLPAPER", "eyebrow"))
-        option("effect", "Effect", {k: k for k in ("Rain", "Snow", "Fireflies")})
+        option("effect", "Effect", {k: k for k in ("Day cycle", "Rain", "Snow", "Fireflies")})
         option("rain", "Density", dict(zip("0123", ("Off", "Light", "Steady", "Heavy"))))
         option("battery", "Animate on battery")
-        both.append(label("Motion pauses during full-screen games."))
+        both.append(label("Day cycle follows your clock without location access. Motion pauses during full-screen games."))
         left.append(label("LOCAL WEATHER", "eyebrow"))
         auto = Gtk.CheckButton(label="Match daylight, rain and snow to a city")
         left.append(auto)
@@ -374,12 +374,12 @@ def main():
                 status.set_text("Search for a city and select a result first.")
                 return
             uri = Path(wall).as_uri()
-            if not city and Path(wall).parent == Path(WALL).with_suffix(""):
+            if not city and item["effect"] != "Day cycle" and Path(wall).parent == Path(WALL).with_suffix(""):
                 uri = Path(WALL).as_uri()
             enabled = shell.get_strv("enabled-extensions")
-            if (city or item["rain"]) and UUID not in enabled:
+            if (city or item["rain"] or item["effect"] == "Day cycle") and UUID not in enabled:
                 shell.set_strv("enabled-extensions", [*enabled, UUID])
-            if (city or item["rain"]) and UUID in shell.get_strv("disabled-extensions"):
+            if (city or item["rain"] or item["effect"] == "Day cycle") and UUID in shell.get_strv("disabled-extensions"):
                 shell.set_strv("disabled-extensions", [x for x in shell.get_strv("disabled-extensions") if x != UUID])
             variant = {"green": "olive", "teal": "prussiangreen", "pink": "magenta", "slate": "wartybrown"}.get(item["accent"], item["accent"])
             theme = "Yaru" + ("" if variant == "orange" else "-" + variant)
@@ -403,18 +403,15 @@ def main():
             if city:
                 message = "Weather enabled for " + locations.get_active_text() + "."
             status.set_text(message if all(results) else "Some settings are managed by the system.")
-            if (city or item["rain"]) and shell.get_boolean("disable-user-extensions"):
+            if (city or item["rain"] or item["effect"] == "Day cycle") and shell.get_boolean("disable-user-extensions"):
                 status.set_text("Theme applied. Turn on GNOME extensions to see motion.")
 
-        if rain.get_user_value("density") is None and not Path("/dev/dri/renderD128").exists():
-            status.set_text("No GPU render node detected. Apply a theme to enable motion.")
         current = dict(DEFAULT, dark=ui.get_string("color-scheme") == "prefer-dark",
                        accent=ui.get_string("accent-color"), icons=ui.get_string("icon-theme"),
                        dock="Left" if bar.get_string("dock-position") == "LEFT" else
                        ("Taskbar" if bar.get_boolean("extend-height") else "Floating"),
                        animations=ui.get_boolean("enable-animations"),
-                       effect=rain.get_string("effect"), rain=(0 if rain.get_user_value("density") is None and not Path("/dev/dri/renderD128").exists()
-                             else rain.get_int("density")), battery=rain.get_boolean("battery"))
+                       effect=rain.get_string("effect"), rain=rain.get_int("density"), battery=rain.get_boolean("battery"))
         manual = rain.get_strv("manual-colors")
         if len(manual) == 3:
             current.update(dark=manual[0] == "prefer-dark", accent=manual[1])

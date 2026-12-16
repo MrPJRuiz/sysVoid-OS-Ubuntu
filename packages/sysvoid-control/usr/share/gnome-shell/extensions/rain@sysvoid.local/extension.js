@@ -17,6 +17,8 @@ function scene(now, weather) {
     const hour = new Date(now * 1000).getHours();
     if (hour < 6 || hour >= 20)
         return 'night';
+    if (hour >= 11 && hour < 16)
+        return 'sun';
     return hour < 8 ? 'dawn' : hour < 18 ? 'day' : 'sunset';
 }
 
@@ -181,7 +183,7 @@ function skyMotion(actor, m, name, wet, fog = false) {
         star.hide();
     }
     const flock = [];
-    let delay = 12 + Math.random() * 24;
+    let delay = 3 + Math.random() * 3;
     if (!wet && (bat || name === 'sun')) {
         for (let i = 0; i < 3; i++) {
             const animal = sprite(actor, 40, 32, cr => {
@@ -254,6 +256,26 @@ function skyMotion(actor, m, name, wet, fog = false) {
 export default class Rain extends Extension {
     enable() {
         this.settings = this.getSettings();
+        // Only a separately provisioned personal image has a city file.
+        // Seed once, before connecting signals. A later opt-out always wins.
+        if (!this.settings.get_boolean('personal-applied') &&
+            new Gio.Credentials().get_unix_user() === 1000) {
+            const file = Gio.File.new_for_path('/usr/share/sysvoid/personal-city.json');
+            if (file.query_exists(null)) {
+                try {
+                    const [, bytes] = file.load_contents(null);
+                    const city = JSON.parse(new TextDecoder().decode(bytes));
+                    if (Array.isArray(city) && city.length === 3 && typeof city[0] === 'string' &&
+                        Number.isFinite(city[1]) && Math.abs(city[1]) <= 90 &&
+                        Number.isFinite(city[2]) && Math.abs(city[2]) <= 180 &&
+                        !this.settings.get_user_value('city') &&
+                        this.settings.set_boolean('personal-applied', true))
+                        this.settings.set_string('city', JSON.stringify(city));
+                } catch {
+                    // Invalid local provisioning must never prevent the desktop loading.
+                }
+            }
+        }
         this.power = UPower.Client.new();
         this.layers = [];
         this.signals = [];
@@ -281,6 +303,12 @@ export default class Rain extends Extension {
         watch(global.display, 'in-fullscreen-changed');
         watch(Main.overview, 'showing');
         watch(Main.overview, 'hidden');
+        this.clock = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, 60, () => {
+            if (!this.city && this.settings.get_string('effect') === 'Day cycle' &&
+                scene(GLib.get_real_time() / 1e6, null) !== this.lastScene)
+                this.reset();
+            return GLib.SOURCE_CONTINUE;
+        });
         this.reset();
     }
 
@@ -345,20 +373,20 @@ export default class Rain extends Extension {
         const now = GLib.get_real_time() / 1e6;
         const age = now - this.conditions?.time;
         const current = age >= -900 && age < 3600 ? this.conditions : null;
-        this.effect = city ? current?.effect ?? 'Still' : this.settings.get_string('effect');
-        if (city || this.lastScene) {
-            this.lastScene = city ? scene(now, current) : null;
+        const manual = this.settings.get_string('effect');
+        const cycle = Boolean(city) || manual === 'Day cycle';
+        this.effect = cycle ? current?.effect ?? 'Still' : manual;
+        if (cycle || this.lastScene) {
+            this.lastScene = cycle ? scene(now, current) : null;
             setScene(this.lastScene);
         }
-        matchColors(this.settings, this.settings.get_boolean('match-colors') ? this.lastScene : null);
+        matchColors(this.settings, city && this.settings.get_boolean('match-colors') ? this.lastScene : null);
         const density = this.settings.get_int('density');
-        // Prefer static art on guests without a DRM render node. A manual density wins.
-        const software = !GLib.file_test('/dev/dri/renderD128', GLib.FileTest.EXISTS);
+        this.software = !GLib.file_test('/dev/dri/renderD128', GLib.FileTest.EXISTS);
         const dark = this.ui.get_string('color-scheme') === 'prefer-dark';
         const uri = this.background.get_string(dark ? 'picture-uri-dark' : 'picture-uri');
         const mode = this.background.get_string('picture-options');
         const motion = density &&
-            !(software && !this.settings.get_user_value('density')) &&
             (!this.power.on_battery || this.settings.get_boolean('battery'));
         if ((!motion && !current?.cloudy) || Main.overview.visible)
             return;
@@ -382,7 +410,8 @@ export default class Rain extends Extension {
                 continue;
             }
             const steam = mugSteam(actor, mugPosition(monitor, uri, mode));
-            const sky = current ? skyMotion(actor, monitor, this.lastScene, current.cloudy, current.fog) : null;
+            const sky = cycle && steam ? skyMotion(actor, monitor, this.lastScene,
+                current?.cloudy ?? false, current?.fog ?? false) : null;
             const count = this.effect === 'Still' ? 0 : Math.min(180, Math.round(monitor.width * monitor.height / 27000) * density);
             for (let i = 0; i < count; i++) {
                 const rain = this.effect === 'Rain';
@@ -458,8 +487,9 @@ export default class Rain extends Extension {
                 d.streak.set_position(Math.round(d.x), Math.round(d.y));
             }
         }
-        const interval = !active ? 800 : flying || this.effect !== 'Still' ? 50 :
+        const cadence = !active ? 800 : flying || this.effect !== 'Still' ? 50 :
             steaming ? 100 : ['sun', 'night'].includes(this.lastScene) ? 750 : 125;
+        const interval = this.software ? Math.max(100, cadence) : cadence;
         this.timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, interval, () => {
             this.timer = 0;
             this.schedule();
@@ -468,6 +498,9 @@ export default class Rain extends Extension {
     }
 
     disable() {
+        if (this.clock)
+            GLib.Source.remove(this.clock);
+        this.clock = 0;
         if (this.pending)
             GLib.Source.remove(this.pending);
         this.pending = 0;

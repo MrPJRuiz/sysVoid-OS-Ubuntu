@@ -7,6 +7,8 @@ trap 'rm -f "$js" "$js.a.png" "$js.b.png"' EXIT
 sed -n '1p; /^function scene/,/^export default/{ /^export default/!p; }' packages/sysvoid-control/usr/share/gnome-shell/extensions/rain*/extension.js > "$js"
 cat >> "$js" <<'JS'
 function check(value) { if (!value) throw Error('Sky test failed'); }
+for (const [hour, expected] of [[5,'night'],[6,'dawn'],[8,'day'],[11,'sun'],[16,'day'],[18,'sunset'],[20,'night']])
+    check(scene(new Date(2026, 5, 1, hour).getTime() / 1000, null) === expected);
 const ui = {'accent-color':'green', 'gtk-theme':'Yaru', 'color-scheme':'default'};
 const Gio = {Settings: class {
     get_string(k) {return ui[k];}

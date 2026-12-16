@@ -6,6 +6,9 @@ cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 cp -R packages/sysvoid-control "$tmp/control"
+if [[ -n ${SYSVOID_PERSONAL_CITY_FILE:-} ]]; then
+    install -Dm644 "$SYSVOID_PERSONAL_CITY_FILE" "$tmp/control/usr/share/sysvoid/personal-city.json"
+fi
 install -m755 scripts/release-check.py "$tmp/control/usr/bin/sysvoid-release-check"
 cd "$tmp/control"
 glib-compile-schemas --strict usr/share/gnome-shell/extensions/rain@sysvoid.local/schemas

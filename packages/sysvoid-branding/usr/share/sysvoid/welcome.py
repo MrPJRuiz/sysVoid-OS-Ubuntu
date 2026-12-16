@@ -16,6 +16,12 @@ def location(window):
     if not helper.exists() or not (directory / "gschemas.compiled").exists():
         window.close()
         return
+    source = Gio.SettingsSchemaSource.new_from_directory(
+        str(directory), Gio.SettingsSchemaSource.get_default(), False)
+    settings = Gio.Settings.new_full(source.lookup("org.sysvoid.rain", False), None, None)
+    if settings.get_string("city"):
+        window.close()
+        return
     page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
     for side in ("top", "bottom", "start", "end"):
         getattr(page, "set_margin_" + side)(32)
@@ -25,7 +31,7 @@ def location(window):
     for line in ("The wallpaper, light or dark mode and accents follow the sky. See moving clouds, rain and snow.",
                  "Search sends your city name to Open-Meteo. If you enable weather, your desktop "
                  "sends the city's approximate coordinates every 15 minutes. No GPS needed.",
-                 "Skip to keep your wallpaper. You can change this later in Theme Studio."):
+                 "Skip to use the local day cycle without weather. You can change this later in Theme Studio."):
         label = Gtk.Label(label=line, xalign=0, wrap=True, max_width_chars=72)
         label.add_css_class("detail")
         page.append(label)
@@ -80,9 +86,6 @@ def location(window):
         city = choices.get_active_id()
         if not city:
             return
-        source = Gio.SettingsSchemaSource.new_from_directory(
-            str(directory), Gio.SettingsSchemaSource.get_default(), False)
-        settings = Gio.Settings.new_full(source.lookup("org.sysvoid.rain", False), None, None)
         if settings.set_string("city", city):
             Gio.Settings.sync()
             window.close()

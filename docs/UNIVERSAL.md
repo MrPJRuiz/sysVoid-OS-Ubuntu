@@ -36,7 +36,7 @@ Different launch methods for a title can appear separately.
   credentials and installed Windows applications stay on the source drive.
 - Control Center → Desktop offers Theme Studio, Export and Import. JSON shares only
   settings. Recipients get the system wallpaper and can select their own picture.
-  Choose Rain, Snow or Fireflies. The clipboard tool starts off and forgets its list
+  Choose Day cycle, Rain, Snow or Fireflies. The clipboard tool starts off and forgets its list
   when paused or closed. Avoid enabling it while copying credentials.
 
 ## Local weather in Theme Studio
@@ -56,7 +56,7 @@ using GeoNames data. While enabled, the desktop requests [current conditions](ht
 at the selected city's coordinates rounded to two decimals every 15 minutes.
 No GPS permission is needed. The city stays outside theme files. Disable the
 checkbox and apply to clear the selection and stop requests. Without recent
-data the desktop uses the computer clock with no particles. Dawn starts at 06:00, day at 08:00, sunset at 18:00 and night at 20:00.
+data the desktop uses the computer clock with no particles. Dawn starts at 06:00, day at 08:00, sun from 11:00 to 16:00, sunset at 18:00 and night at 20:00.
 Review [provider terms](https://open-meteo.com/en/terms) before commercial distribution.
 
 ## Performance and maintenance
