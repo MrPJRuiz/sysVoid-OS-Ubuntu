@@ -51,7 +51,7 @@ def perform(action, packages):
     if action in ("install", "remove"):
         if not packages or not set(packages) <= APPS:
             raise ValueError("Invalid catalog selection")
-    elif packages or action not in {"snapshot", "update", "driver", "check", "previous", "snap", "cleanup"}:
+    elif packages or action not in {"repair", "snapshot", "update", "driver", "check", "previous", "snap", "cleanup"}:
         raise ValueError("Invalid maintenance operation")
     def run(*args):
         print("Running", *args, flush=True)
@@ -89,6 +89,9 @@ def perform(action, packages):
         run("apt-get", "--no-remove", "-y", "install", *packages)
         return
     run(*snapshot_args("before " + action if action != "snapshot" else "manual"))
+    if action == "repair":
+        run("apt-get", "--no-remove", "--fix-broken", "-y", "-o", "Dpkg::Options::=--force-confold", "install")
+        run("apt-get", "check")
     if action == "driver":
         run("ubuntu-drivers", "install", "--no-oem", "nvidia")
     if action == "update":

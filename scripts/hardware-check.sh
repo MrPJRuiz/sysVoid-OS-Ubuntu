@@ -34,6 +34,40 @@ printf 'check\texit_code\n' >"$report/status.tsv"
     done
     true
 } >"$report/session.txt"
+# Sample before launching the benchmark or querying the GPU.
+capture baseline python3 -c '
+from pathlib import Path
+import time
+def counters():
+    values = list(map(int, Path("/proc/stat").read_text().splitlines()[0].split()[1:9]))
+    return sum(values), values[3], values[4]
+start = counters()
+time.sleep(10)
+total, idle, wait = [v - u for v, u in zip(counters(), start)]
+memory = {line.split(":")[0]: int(line.split()[1]) for line in Path("/proc/meminfo").read_text().splitlines()}
+print("10-second CPU busy percent", round(100*(total-idle-wait)/total, 2))
+print("CPU IO wait percent", round(100*wait/total, 2))
+print("Used GiB (total minus available)", round((memory["MemTotal"]-memory["MemAvailable"])/1048576, 2))
+'
+capture boot systemd-analyze time
+capture trim systemctl show fstrim.timer -p UnitFileState -p ActiveState -p LastTriggerUSec
+capture schedulers bash -c 'for f in /sys/block/*/queue/scheduler /sys/devices/system/cpu/cpufreq/policy*/{scaling_driver,scaling_governor,energy_performance_preference}; do
+    [[ -r "$f" && "$f" != /sys/block/loop* ]] || continue
+    printf "%s %s\n" "$f" "$(<"$f")"
+done'
+capture topology lscpu -e=CPU,CORE,SOCKET,MAXMHZ,ONLINE
+capture display bash -c 'for f in /sys/class/drm/card*-*/modes; do
+    [[ -r "$f" ]] || continue
+    echo "$f"
+    sort -u "$f"
+done'
+capture drivers-loaded lsmod
+capture nvidia nvidia-smi --query-gpu=name,driver_version,temperature.gpu,power.draw --format=csv
+capture vulkan vulkaninfo --summary
+capture libraries dpkg-query -W 'libvulkan1*' 'mesa-vulkan-drivers*' 'libnvidia-gl-*' 'sysvoid-*' 'gamemode*' 'mangohud*'
+capture gamemode gamemoded -s
+capture defaults xdg-settings get default-web-browser
+capture desktop-units systemctl --user --failed --no-legend --no-pager
 capture secure-boot mokutil --sb-state
 capture processor lscpu
 capture memory free -h

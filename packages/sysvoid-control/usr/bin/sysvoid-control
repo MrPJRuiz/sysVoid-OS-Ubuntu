@@ -219,6 +219,8 @@ def main():
                 page.append(label("Gaming target   •   16 GB+ RAM, NVMe storage, recent CPU and Vulkan GPU"))
                 row(f"{free} GiB free on the system disk. Check installed software, Secure Boot and Vulkan.",
                     "Run checks", lambda: task("System report", ["sysvoid-report"]))
+                row("Save a private report of boot time, CPU use, memory, storage and graphics in your home folder. Leave the PC idle during the sample.",
+                    "Save report", lambda: task("Hardware report", ["sysvoid-hardware-check"]))
             elif section == "Security":
                 page.append(label("Network protection", "brand"))
                 if shutil.which("gufw"):
@@ -238,6 +240,9 @@ def main():
                 row("Create a system restore point. The first snapshot can take several gigabytes.",
                     "Snapshot", lambda: maintenance("Snapshot", "snapshot",
                     "Use the Timeshift destination or the ext4 system disk if unconfigured? Personal files need a separate backup."))
+                row("Repair broken APT dependencies after an interrupted update. Package removal is disabled.",
+                    "Repair packages", lambda: maintenance("Package repair", "repair",
+                    "Create a Timeshift snapshot, then install or configure missing dependencies? Back up personal files separately."))
                 tool("Schedule encrypted backups of your home folder to another drive.", "Backups", "deja-dup")
                 page.append(label("If startup fails, choose Advanced options in GRUB and try the previous kernel or recovery mode."))
             elif section == "Updates":

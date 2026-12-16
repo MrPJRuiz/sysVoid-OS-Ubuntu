@@ -30,6 +30,7 @@ with dest.open("x") as f:
     json.dump(city, f)
 PYTHON
 fi
+install -m755 scripts/hardware-check.sh "$tmp/control/usr/bin/sysvoid-hardware-check"
 install -m755 scripts/release-check.py "$tmp/control/usr/bin/sysvoid-release-check"
 cd "$tmp/control"
 glib-compile-schemas --strict usr/share/gnome-shell/extensions/rain@sysvoid.local/schemas

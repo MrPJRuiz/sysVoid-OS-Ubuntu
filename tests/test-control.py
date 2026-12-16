@@ -71,6 +71,20 @@ class Control(unittest.TestCase):
             self.assertEqual(run.call_args.args[0][0], "timeshift")
 
     @patch("subprocess.run")
+    def test_repair_requires_snapshot(self, run):
+        fn = admin["perform"]
+        with patch.dict(fn.__globals__, snapshot_args=lambda _: ["timeshift", "--create"]):
+            fn("repair", [])
+            self.assertEqual([c.args[0][0] for c in run.call_args_list], ["timeshift", "apt-get", "apt-get"])
+            self.assertIn("--no-remove", run.call_args_list[1].args[0])
+            self.assertIn("--fix-broken", run.call_args_list[1].args[0])
+            run.reset_mock()
+            run.side_effect = subprocess.CalledProcessError(1, "timeshift")
+            with self.assertRaises(subprocess.CalledProcessError):
+                fn("repair", [])
+            run.assert_called_once()
+
+    @patch("subprocess.run")
     def test_snapshot_before_upgrade(self, run):
         fn = admin["perform"]
         with patch.dict(fn.__globals__, snapshot_args=lambda _: ["timeshift", "--create"]):
