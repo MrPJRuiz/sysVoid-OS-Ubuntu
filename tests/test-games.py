@@ -85,6 +85,15 @@ GPU1:
             with self.assertRaises(ValueError):
                 games["select_device"](devices, index)
 
+    def test_cap_without_overlay(self):
+        env = {}
+        games["performance"](["game"], env, "standard", False, 120)
+        self.assertIn("fps_limit=120", env["MANGOHUD_CONFIG"])
+        self.assertIn("no_display", env["MANGOHUD_CONFIG"])
+        games["performance"](["game"], env, "quiet", True, 120)
+        self.assertIn("fps_limit=40", env["MANGOHUD_CONFIG"])
+        self.assertNotIn("fps_limit=120", env["MANGOHUD_CONFIG"])
+
     def test_game_performance(self):
         env = {}
         args = ["wine", "game.exe"]

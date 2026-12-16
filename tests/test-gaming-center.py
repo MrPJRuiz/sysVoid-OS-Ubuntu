@@ -16,6 +16,27 @@ class Center(unittest.TestCase):
         self.game = self.root / "Arcade & Friends.EXE"
         self.game.touch()
 
+    def test_upgrade_and_tuning(self):
+        db = sqlite3.connect(self.root / "games.sqlite")
+        db.execute("CREATE TABLE games(id INTEGER PRIMARY KEY,title,path,profile,mode,hud,preset)")
+        values = ("Arcade", str(self.game), "demo", 0, 2)
+        db.execute("INSERT INTO games VALUES(7,?,?,?,?,?,?)", (*values, "boost"))
+        db.commit()
+        db.close()
+        db = center["library"](self.root)
+        self.assertEqual(tuple(db.execute("SELECT * FROM games").fetchone()), (7, *values, "boost", 0, 0))
+        center["save"](db, 7, values, "boost", 144, 2)
+        db.close()
+        db = center["library"](self.root)
+        self.addCleanup(db.close)
+        row = db.execute("SELECT * FROM games").fetchone()
+        self.assertEqual(tuple(row), (7, *values, "boost", 144, 2))
+        args = center["command"](*values[1:], "boost", row["fps_limit"])
+        self.assertEqual(args[args.index("--fps-limit") + 1], "144")
+        for mode, preset in ((2, "standard"), (0, "quiet")):
+            with self.assertRaises(ValueError):
+                center["command"](self.game, "demo", mode, 0, preset, 60)
+
     def test_persistent_edit(self):
         db = center["library"](self.root)
         values = ("Arcade", str(self.game), "demo", 0, False)
@@ -27,7 +48,7 @@ class Center(unittest.TestCase):
         db = center["library"](self.root)
         rows = db.execute("SELECT * FROM games").fetchall()
         self.assertEqual(len(rows), 1)
-        self.assertEqual(tuple(rows[0]), (key, *values[:3], 1, 1, "standard"))
+        self.assertEqual(tuple(rows[0]), (key, *values[:3], 1, 1, "standard", 0, 0))
         db.close()
 
     def test_per_game_graphics(self):

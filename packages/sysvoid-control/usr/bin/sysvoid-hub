@@ -133,7 +133,8 @@ def collect(page, Gio):
             try:
                 for r in db.execute("SELECT * FROM games"):
                     try:
-                        cmd = api["command"](r["path"], r["profile"], r["mode"], r["hud"], r["preset"])
+                        cmd = api["command"](r["path"], r["profile"], r["mode"], r["hud"], r["preset"],
+                                             *([r["fps_limit"]] if "fps_limit" in r.keys() else []))
                     except (ValueError, OSError):
                         cmd = None
                     rows.append((r["title"], "Gaming Center  ·  " + r["profile"],

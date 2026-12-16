@@ -308,3 +308,22 @@ for patches. Use Control Center → Windows → Manage for installed programs.
 Profiles separate settings but programs can still access your files.
 Windows kernel drivers, some anti-cheat systems and some DRM remain compatibility
 limits. Verify each game and its launcher before claiming support.
+
+## Build 33 per-game settings
+
+In Gaming Center, edit a saved Windows game and select **FPS cap**. Default
+keeps existing behavior. Select a target from 30 to 360 FPS for Vulkan with
+Standard or Boost. Quiet uses 40 FPS. Efficiency can turn Standard into Quiet,
+so choose Boost for an explicit cap during Efficiency. Choose Default for Wine.
+MangoHud applies the limit even with its metrics hidden. The setting requests
+a ceiling and does not guarantee a particular frame rate. Installers skip it.
+
+Choose **My compatibility rating** after playing. The rating stays in the
+local library and does not affect launching or publish a score. Existing entries
+start at Untested and Default. Gaming Center and App Center both pass the
+saved limit when launching the same library entry. Independent Steam entries
+and Windows shortcuts have their own launch paths.
+
+For hardware testing, compare the same scene with Default and 60 FPS using
+the Performance overlay, then restart from App Center and repeat. Check frame
+times and input latency before choosing a permanent setting.

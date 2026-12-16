@@ -13,6 +13,8 @@ LAUNCHER = "/usr/bin/sysvoid-games"
 DATA = Path.home() / ".local/share/sysvoid"
 PRESETS = ("standard", "boost", "quiet")
 PRESET_NAMES = ("Standard", "Boost · GameMode", "Quiet · 40 FPS")
+LIMITS = (0, 30, 40, 45, 60, 72, 75, 90, 120, 144, 165, 180, 240, 360)
+RATINGS = ("Untested", "Works well", "Minor issues", "Major issues", "Won’t launch")
 OVERLAYS = ("Off", "FPS", "Performance")
 MODES = ("Vulkan", "Vulkan · choose GPU", "Wine")
 
@@ -29,23 +31,30 @@ def library(directory):
         db.execute("BEGIN IMMEDIATE")
         if "preset" not in {col[1] for col in db.execute("PRAGMA table_info(games)")}:
             db.execute("ALTER TABLE games ADD COLUMN preset TEXT NOT NULL DEFAULT 'standard'")
+        columns = {col[1] for col in db.execute("PRAGMA table_info(games)")}
+        if "fps_limit" not in columns:
+            db.execute("ALTER TABLE games ADD COLUMN fps_limit INTEGER NOT NULL DEFAULT 0")
+        if "rating" not in columns:
+            db.execute("ALTER TABLE games ADD COLUMN rating INTEGER NOT NULL DEFAULT 0")
     return db
 
 
-def save(db, key, values, preset="standard"):
+def save(db, key, values, preset="standard", limit=0, rating=0):
     if preset not in PRESETS:
         raise ValueError("Unknown performance preset.")
-    values = (*values, preset)
+    if limit not in LIMITS or rating not in range(len(RATINGS)):
+        raise ValueError("Invalid frame limit or compatibility rating.")
+    values = (*values, preset, limit, rating)
     with db:
         if key is None:
-            return db.execute("INSERT INTO games(title,path,profile,mode,hud,preset) VALUES(?,?,?,?,?,?)",
+            return db.execute("INSERT INTO games(title,path,profile,mode,hud,preset,fps_limit,rating) VALUES(?,?,?,?,?,?,?,?)",
                               values).lastrowid
-        db.execute("UPDATE games SET title=?,path=?,profile=?,mode=?,hud=?,preset=? WHERE id=?",
+        db.execute("UPDATE games SET title=?,path=?,profile=?,mode=?,hud=?,preset=?,fps_limit=?,rating=? WHERE id=?",
                    (*values, key))
         return key
 
 
-def command(path, profile, mode, hud, preset="standard"):
+def command(path, profile, mode, hud, preset="standard", limit=0):
     if not re.fullmatch("[a-z0-9][a-z0-9_-]{0,35}", profile):
         raise ValueError("Use 1–36 lowercase letters, digits, hyphens or underscores. Start with a letter or digit.")
     file = Path(path).expanduser().resolve(strict=True)
@@ -56,6 +65,10 @@ def command(path, profile, mode, hud, preset="standard"):
     args = [LAUNCHER, "--profile", profile]
     if preset not in PRESETS or (preset == "quiet" and mode == 2):
         raise ValueError("Choose Standard or Boost for Wine graphics.")
+    if limit not in LIMITS or (limit and (mode == 2 or preset == "quiet")):
+        raise ValueError("Custom limits require Vulkan and Standard or Boost. Choose Default for Quiet or Wine.")
+    if limit:
+        args.extend(["--fps-limit", str(limit)])
     if preset != "standard":
         args.extend(["--preset", preset])
     if mode == 2:
@@ -271,7 +284,7 @@ def main():
 
         def play(row):
             try:
-                launch(command(row["path"], row["profile"], row["mode"], row["hud"], row["preset"]))
+                launch(command(row["path"], row["profile"], row["mode"], row["hud"], row["preset"], row["fps_limit"]))
             except (OSError, ValueError) as error:
                 status.set_text(str(error) + "  Use Edit to update the game.")
 
@@ -369,6 +382,11 @@ def main():
                 name = label(row["title"], "game", ellipsize=3, max_width_chars=36)
                 name.set_tooltip_text(row["path"])
                 info.append(name)
+                if row["rating"] or row["fps_limit"]:
+                    detail = RATINGS[row["rating"]]
+                    if row["fps_limit"]:
+                        detail += f"  ·  {row['fps_limit']} FPS cap"
+                    info.append(label(detail, "muted"))
                 info.append(label(f"{MODES[row['mode']]}   ·   {row['profile']}" +
                                   ("   ·   " + OVERLAYS[row["hud"]] if row["hud"] else "") +
                                   ("   ·   " + row["preset"].title() if row["preset"] != "standard" else ""), "muted", wrap=True))
@@ -391,6 +409,8 @@ def main():
             profile = Gtk.Entry(placeholder_text="Profile name", hexpand=True)
             mode = Gtk.DropDown.new_from_strings(MODES)
             hud = Gtk.DropDown.new_from_strings(OVERLAYS)
+            limit = Gtk.DropDown.new_from_strings(["Default"] + [str(n) for n in LIMITS[1:]])
+            rating = Gtk.DropDown.new_from_strings(RATINGS)
             preset = Gtk.DropDown.new_from_strings(PRESET_NAMES)
             def suggest(file):
                 path.set_text(str(file))
@@ -403,6 +423,8 @@ def main():
                 profile.set_text(row["profile"])
                 mode.set_selected(row["mode"])
                 hud.set_selected(row["hud"])
+                limit.set_selected(LIMITS.index(row["fps_limit"]))
+                rating.set_selected(row["rating"])
                 preset.set_selected(PRESETS.index(row["preset"]))
                 suggest(row["path"])
             elif file:
@@ -436,9 +458,10 @@ def main():
                     name = profile.get_text().strip()
                     index = mode.get_selected()
                     fps = hud.get_selected() if index != 2 else 0
+                    cap = LIMITS[limit.get_selected()]
                     tuning = PRESETS[preset.get_selected()]
                     args = command(path.get_text(), name, index, fps if action != "install" else 0,
-                                   tuning if action != "install" else "standard")
+                                   tuning if action != "install" else "standard", cap if action != "install" else 0)
                     if action == "install":
                         renderer = "wine" if index == 2 else "vulkan"
                         folder = DATA / "windows" / f"game-{renderer}-{name}/prefix/drive_c"
@@ -453,7 +476,7 @@ def main():
                         return
                     if Path(args[-1]).suffix.lower() != ".exe":
                         raise ValueError("Use Run installer for MSI files, then select the game's EXE.")
-                    save(db, row["id"] if row else None, (text, args[-1], name, index, fps), tuning)
+                    save(db, row["id"] if row else None, (text, args[-1], name, index, fps), tuning, cap, rating.get_selected())
                     show()
                     if action == "play":
                         launch(args)
@@ -586,6 +609,12 @@ def main():
             tuning.append(label("Overlay", "muted"))
             tuning.append(hud)
             page.append(tuning)
+            feedback = box()
+            feedback.append(label("FPS cap", "muted"))
+            feedback.append(limit)
+            feedback.append(label("My compatibility rating", "muted"))
+            feedback.append(rating)
+            page.append(feedback)
             page.append(label("Keep the same profile and renderer after installation. Switching to Wine uses a different Windows folder.", "muted", wrap=True))
             actions = box(False, 7)
             actions.append(button("Cancel", show))

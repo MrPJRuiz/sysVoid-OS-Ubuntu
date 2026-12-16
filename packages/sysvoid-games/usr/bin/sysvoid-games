@@ -92,14 +92,16 @@ def shader_cache(env, base):
         env.setdefault(key, str(folder))
 
 
-def performance(args, env, preset, metrics):
+def performance(args, env, preset, metrics, limit=0):
     if preset == "boost":
         args = ["/usr/games/gamemoderun", *args]
-    if metrics or preset == "quiet":
+    if metrics or preset == "quiet" or limit:
         settings = ["fps", "frametime", "cpu_stats", "gpu_stats", "cpu_temp", "gpu_temp", "vram", "ram", "frame_timing",
                     "position=top-left", "fps_color=BBFF36", "frametime_color=BBFF36"]
         if preset == "quiet":
             settings.append("fps_limit=40")
+        elif limit:
+            settings.append(f"fps_limit={limit}")
         if not metrics:
             settings.append("no_display")
         env.update(MANGOHUD="1", MANGOHUD_CONFIG=",".join(settings))
@@ -192,6 +194,7 @@ def main():
     graphics.add_argument("--list-gpus", action="store_true", help="show Vulkan devices and drivers")
     graphics.add_argument("--gpu", type=int, help="device number from --list-gpus for this launch")
     graphics.add_argument("--choose-gpu", action="store_true", help="show a graphics device chooser")
+    parser.add_argument("--fps-limit", type=int, default=0, help="Vulkan frame cap, 20–500 FPS")
     parser.add_argument("--preset", choices=("standard", "boost", "quiet"), default="standard")
     parser.add_argument("--metrics", action="store_true", help="show MangoHud Vulkan performance metrics")
     parser.add_argument("--hud", action="store_true", help="show DXVK device and frame rate")
@@ -209,6 +212,8 @@ def main():
             return 0
         except ValueError as error:
             parser.error(str(error))
+    if opt.fps_limit and (not 20 <= opt.fps_limit <= 500 or opt.renderer != "vulkan" or opt.preset == "quiet"):
+        parser.error("Use a 20–500 FPS limit with Standard or Boost and Vulkan")
     automatic = False
     if not (opt.check or opt.directx_setup) and Path("/usr/bin/sysvoid-session").is_file():
         session = runpy.run_path("/usr/bin/sysvoid-session")
@@ -292,7 +297,7 @@ def main():
         if (Path.home() / ".config/sysvoid/low-latency").is_file():
             env.setdefault("PIPEWIRE_LATENCY", "128/48000")
             env.setdefault("PULSE_LATENCY_MSEC", "10")
-        args = performance(app["command"](path, opt.args), env, opt.preset, opt.metrics)
+        args = performance(app["command"](path, opt.args), env, opt.preset, opt.metrics, opt.fps_limit)
         saves = Path("/usr/bin/sysvoid-saves")
         if saves.is_file():
             runpy.run_path(str(saves))["snapshot"](base)
