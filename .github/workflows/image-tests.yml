@@ -1,7 +1,7 @@
 name: Image profile tests
 on:
   push:
-    paths: ['packages/sysvoid-control/**', 'tests/test-control.py', 'tests/test-universal.py', 'tests/test-platform.py', 'tests/test-recovery.py', 'scripts/build-control.sh', 'scripts/release-check.py', 'packages/sysvoid-games/**', 'tests/games/**', 'tests/test-games.py', 'tests/test-gaming-center.py', 'tests/test-discovery.py', 'tests/test-game-support.py', 'scripts/build-games.py', 'scripts/build-extras.sh', 'upstream/tools.json', 'tests/test-app-manager.py', 'scripts/steam-runtime.py', 'upstream/steam-runtime.json', 'upstream/games.json', 'scripts/fetch-windows-runtime.py', 'scripts/build-windows.sh', 'packages/sysvoid-windows/**', 'upstream/windows-runtime.json', 'tests/test-windows.py', 'tests/windows/**', 'scripts/build-image.py', 'scripts/build-python.sh', 'scripts/desktop-updates.py', 'upstream/desktop-updates.json', 'scripts/build-installer.sh', 'scripts/foundation-vm.py', 'scripts/checkpoint.py', 'scripts/build-branding.sh', 'tests/test-image.py', 'tests/test-foundation.py', 'tests/test-branding.py', 'packages/sysvoid-branding/**', 'profiles/**', 'theme/**', '.github/workflows/image-tests.yml']
+    paths: ['packages/sysvoid-control/**', 'tests/test-control.py', 'tests/test-universal.py', 'tests/test-platform.py', 'tests/test-recovery.py', 'scripts/build-control.sh', 'scripts/release-check.py', 'packages/sysvoid-games/**', 'tests/games/**', 'tests/test-games.py', 'tests/test-gaming-center.py', 'tests/test-discovery.py', 'tests/test-game-support.py', 'scripts/build-games.py', 'scripts/build-extras.sh', 'upstream/tools.json', 'tests/test-subsystem.py', 'scripts/hardware-check.sh', 'tests/test-app-manager.py', 'scripts/steam-runtime.py', 'upstream/steam-runtime.json', 'upstream/games.json', 'scripts/fetch-windows-runtime.py', 'scripts/build-windows.sh', 'packages/sysvoid-windows/**', 'upstream/windows-runtime.json', 'tests/test-windows.py', 'tests/windows/**', 'scripts/build-image.py', 'scripts/build-python.sh', 'scripts/desktop-updates.py', 'upstream/desktop-updates.json', 'scripts/build-installer.sh', 'scripts/foundation-vm.py', 'scripts/checkpoint.py', 'scripts/build-branding.sh', 'tests/test-image.py', 'tests/test-foundation.py', 'tests/test-branding.py', 'packages/sysvoid-branding/**', 'profiles/**', 'theme/**', '.github/workflows/image-tests.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -23,6 +23,8 @@ jobs:
       - run: python3 tests/test-branding.py
       - run: python3 tests/test-windows.py
       - run: python3 tests/test-app-manager.py
+      - run: python3 tests/test-subsystem.py
+      - run: bash -n scripts/hardware-check.sh
       - run: python3 tests/test-games.py
       - run: python3 tests/test-gaming-center.py
       - run: python3 tests/test-discovery.py

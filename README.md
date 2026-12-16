@@ -59,4 +59,4 @@ for scope and checkpoint instructions.
 
 See [Universal desktop development](docs/UNIVERSAL.md) for App Center, performance profiles, migration, testing and roadmap coverage.
 
-See [Build 32 platform changes](docs/PLATFORM.md) for the current local development features and validation procedure.
+See the [Build 37 hardware test guide](docs/HARDWARE-37.md) for USB preparation, diagnostics and recovery. The [platform guide](docs/PLATFORM.md) covers Build 32 features.
