@@ -43,6 +43,15 @@ class Start(unittest.TestCase):
             rows = hub["managed"]()
             self.assertEqual([r[0] for r in rows], ["VLC media player"])
 
+    def test_navigation_title(self):
+        import types
+        control = runpy.run_path(str(BIN / "sysvoid-control"))
+        def nested(code, name):
+            return next(obj for obj in code.co_consts if isinstance(obj, types.CodeType) and obj.co_name == name)
+        activate = nested(control["main"].__code__, "activate")
+        select = nested(activate, "select")
+        self.assertIn("title", select.co_freevars, "Section renderer must use the existing title widget")
+
     def test_defaults(self):
         data = (ROOT / "theme/defaults/00-sysvoid").read_text()
         for shortcut in ("<Super>e", "<Super>v", "<Alt>space", "<Control><Shift>Escape"):

@@ -337,10 +337,10 @@ def main():
                 tool("Pair headphones, mice and controllers.", "Bluetooth", "gnome-control-center", "bluetooth")
                 tool("Browse shared drives and NAS devices.", "Servers", "nautilus", "network:///")
             elif section == "Storage":
-                for title, folder in (("Home", Path.home()), ("Windows profiles", Path.home() / ".local/share/sysvoid/windows"),
+                for folder_label, folder in (("Home", Path.home()), ("Windows profiles", Path.home() / ".local/share/sysvoid/windows"),
                                       ("Game backups", Path.home() / ".local/share/sysvoid/saved-games")):
                     if folder.is_dir():
-                        tool(str(folder), title, "nautilus", str(folder))
+                        tool(str(folder), folder_label, "nautilus", str(folder))
                 tool("Add or remove preview, terminal and Windows actions under Files → Scripts.", "File actions", "sysvoid-files")
                 tool("Inspect usage before removing large files.", "Disk usage", "baobab")
                 tool("Review NVMe volumes, partitions and device health.", "Disks", "gnome-disks")
