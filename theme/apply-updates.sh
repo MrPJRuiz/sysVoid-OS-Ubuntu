@@ -9,10 +9,21 @@ trap 'rm -f "$state/automatic" "$state/offline.list" "$state/restore"; rmdir "$s
 mkdir "$state/empty"
 touch "$state/offline.list" "$state/restore"
 apt-mark showauto > "$state/automatic"
+if ! grep -Eq '^[[:space:]]*precedence[[:space:]]' /etc/gai.conf; then
+    cat address-policy >> /etc/gai.conf
+fi
+gpu=no
+if python3 nvidia-match.py; then gpu=yes; fi
+echo "sysVoid NVIDIA open driver selection: $gpu"
 set --
 for file in "$PWD"/updates/*.deb; do
     name=${file##*/}
     name=${name%.deb}
+    if [ "$gpu" = no ] && grep -Fxq "$name" nvidia; then continue; fi
+    if grep -Fxq "$name" manual; then
+        set -- "$@" "$file"
+        continue
+    fi
     if [ "$(dpkg-query -W -f='${db:Status-Status}' "$name" 2>/dev/null || true)" = installed ]; then
         if grep -Fxq "$name" "$state/automatic"; then
             echo "$name" >> "$state/restore"

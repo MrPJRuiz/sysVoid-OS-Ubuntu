@@ -173,6 +173,12 @@ def stage_updates(files, pool, python_deb, work):
         raise ValueError("Unexpected Python build")
     files["curtin/updates/sysvoid-python.deb"] = python_deb
     files["curtin/apply-updates.sh"] = THEME / "apply-updates.sh"
+    for key in ("manual", "nvidia"):
+        listing = work / (key + ".list")
+        listing.write_text("".join(name + "\n" for name in snapshot[key]))
+        files["curtin/" + key] = listing
+    for item in ("nvidia-match.py", "address-policy"):
+        files["curtin/" + item] = THEME / item
     additions = work / "additions.list"
     additions.write_text("".join(name + "\n" for name in snapshot["additions"]))
     files["curtin/additions"] = additions
@@ -201,6 +207,13 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
     base = work / "minimal"
     original = set(records(base, full=True))
     files = profile_files(profile, original)
+    # Flutter reads SVGs from memory without a relative file resolver.
+    slide = "usr/share/desktop-provision/images/install.svg"
+    if slide in files:
+        data = base64.b64encode(files[slide.replace("install.svg", "sysvoid.png")].read_bytes())
+        layout = work / "install.svg"
+        layout.write_bytes(files[slide].read_bytes().replace(b'sysvoid.png', b'data:image/png;base64,' + data))
+        files[slide] = layout
     if bool(updates) != bool(python_deb) or (updates and ART not in files):
         raise ValueError("Offline upgrades require the sysVoid profile, --updates and --python-deb")
     if chrome and ART not in files:

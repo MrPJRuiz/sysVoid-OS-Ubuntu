@@ -1,0 +1,6 @@
+# sysVoid OS prefers usable IPv6 destinations and retains IPv4 fallback.
+precedence ::1/128 50
+precedence ::/0 40
+precedence 2002::/16 30
+precedence ::/96 20
+precedence ::ffff:0:0/96 10

@@ -1,4 +1,5 @@
 {
+  "background_mode": {"enabled": false},
   "extensions": {"theme": {"id": "user_color_theme_id"}},
   "browser": {"show_home_button": true, "theme": {"user_color2": -8182083, "color_variant2": 1}},
   "homepage": "file:///usr/share/sysvoid/start.html",

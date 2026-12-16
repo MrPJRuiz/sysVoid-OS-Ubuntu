@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="372" height="300" viewBox="0 0 372 300">
+  <title>sysVoid OS</title>
+  <defs>
+    <clipPath id="mascot"><rect x="78" y="0" width="202" height="214"/></clipPath>
+    <clipPath id="name"><rect x="0" y="211" width="372" height="89"/></clipPath>
+  </defs>
+  <g clip-path="url(#mascot)">
+    <image x="78" y="0" width="642" height="214" xlink:href="sysvoid.png"/>
+  </g>
+  <g clip-path="url(#name)">
+    <image x="-174" y="163" width="546" height="182" xlink:href="sysvoid.png"/>
+  </g>
+</svg>

@@ -53,6 +53,14 @@ test with a DX12 game before claiming hardware support.
 
 ## Steam for private gaming images
 
+For development image 26 and later the Wine and Steam package sets
+must agree on the FFmpeg codec library. Start with the amd64
+libavcodec-extra62 build and its dependencies in windows-runtime.json.
+Use a status file with that library installed when resolving the i386
+Steam dependencies. Mixing libavcodec62 and libavcodec-extra62 across
+architectures can cause APT to remove a runtime. Keep --no-remove.
+Use a fresh installation for this transition.
+
 Build on the updated gaming baseline. Use an isolated APT configuration
 with its own lists, sources and cache, a copy of /var/lib/dpkg/status from
 the updated target before Steam installation, and the following setting.
@@ -126,3 +134,33 @@ Pass `--umu "$work/umu.tar"` to the image builder, or pass that archive as
 the second argument of scripts/build-windows.sh for package testing.
 The login session uses Ubuntu's python3 to invoke UMU. Steam account
 credentials are unnecessary for this separate launcher path.
+
+## Desktop choices for development image 26
+
+The offline package plan includes the OpenJDK 27 JDK and graphical JRE,
+FFmpeg extra codecs, filters and formats, GStreamer base, good, bad,
+ugly, extra and libav plugins, plus DVD navigation and reading libraries.
+It excludes encrypted disc decryption, subscription DRM and vendor
+applications. Check distribution rights before publishing an image.
+
+On the target the installer matches NVIDIA display PCI aliases to the
+Modaliases field of the pinned driver. It selects the 620 open kernel
+driver with precompiled Ubuntu modules only when every NVIDIA display
+device matches. NVIDIA userspace and firmware are vendor binaries.
+Keep the driver and signed kernel module packages in sync when refreshing
+the plan. A new branch requires reviewing the NVIDIA tuple, package
+metadata and selection tests. Other systems keep the Ubuntu graphics
+stack, including amdgpu, AMD firmware, Mesa Vulkan and VA-API.
+Test physical devices separately.
+
+For a fresh target without custom precedence entries, the installer
+writes the IPv6-first glibc address selection table to /etc/gai.conf.
+Both IP families remain active. Route availability and application
+connection racing can still favor IPv4. Test on dual-stack and IPv4-only
+networks before release.
+
+GNOME animations default to off. Files limits local thumbnails to 10 MB.
+Chrome starts with background mode disabled in new profiles. These are
+user preferences. Re-enable animations under Accessibility if desired.
+Measure idle memory and launch times on identical hardware before
+claiming a speedup.

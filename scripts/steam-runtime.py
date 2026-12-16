@@ -12,7 +12,7 @@ import urllib.request
 
 LOCK = Path(__file__).resolve().parents[1] / "upstream/steam-runtime.json"
 ROOTS = ("steam-launcher", "steam-libs-amd64", "steam-libs-i386:i386",
-         "mesa-vulkan-drivers:i386", "libvulkan1:i386", "libasound2-plugins:i386")
+         "mesa-vulkan-drivers:i386", "libvulkan1:i386", "libasound2-plugins:i386", "libavcodec-extra62:i386")
 VALVE = "https://repo.steampowered.com/steam/"
 UBUNTU = "https://archive.ubuntu.com/ubuntu/"
 

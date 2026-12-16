@@ -9,6 +9,7 @@ secondary-color='#0b0712'
 picture-uri='file:///usr/share/backgrounds/sysvoid.png'
 
 [org/gnome/desktop/interface]
+enable-animations=false
 color-scheme='prefer-dark'
 gtk-theme='Yaru-purple-dark'
 icon-theme='sysVoid'
@@ -33,3 +34,7 @@ transparency-mode='FIXED'
 
 [org/gnome/nautilus/icon-view]
 default-zoom-level='medium'
+
+[org/gnome/nautilus/preferences]
+show-image-thumbnails='local-only'
+thumbnail-limit=uint64 10

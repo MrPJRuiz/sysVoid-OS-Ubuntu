@@ -1,4 +1,5 @@
 import json
+import runpy
 from unittest.mock import patch
 import importlib.util
 from pathlib import Path
@@ -64,8 +65,8 @@ class ImageTests(unittest.TestCase):
         updates = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(updates)
         with patch.object(updates.subprocess, "check_output",
-                          return_value="Package: libavcodec62\nVersion: newer\n"):
-            with self.assertRaisesRegex(ValueError, "libavcodec62"):
+                          return_value="Package: libavcodec-extra62\nVersion: newer\n"):
+            with self.assertRaisesRegex(ValueError, "libavcodec-extra62"):
                 updates.audit_runtime([])
 
     def test_steam_lock(self):
@@ -100,6 +101,33 @@ class ImageTests(unittest.TestCase):
             self.assertNotIn("..", Path(rec["Filename"]).parts)
         subprocess.run(["sh", "-n", image.THEME / "apply-updates.sh"], check=True)
         subprocess.run(["bash", "-n", image.ROOT / "scripts/build-python.sh"], check=True)
+
+    def test_graphics_selection(self):
+        supported = runpy.run_path(str(image.THEME / "nvidia-match.py"))["supported"]
+        pattern = "nvidia(pci:v000010DEd00001E02sv*sd*bc03sc*i*)"
+        gpu = "pci:v000010DEd00001E02sv00000000sd00000000bc03sc00i00"
+        older = gpu.replace("1E02", "0A65")
+        amd = gpu.replace("10DE", "1002")
+        self.assertTrue(supported(pattern, [gpu, amd]))
+        for devices in ([], [older], [amd], [gpu, older], [gpu.replace("bc03", "bc04")]):
+            self.assertFalse(supported(pattern, devices))
+        self.assertFalse(supported("", [gpu]))
+
+    def test_desktop_components(self):
+        lock = json.loads((image.ROOT / "upstream/desktop-updates.json").read_text())
+        self.assertTrue(set(lock["nvidia"]) <= set(lock["additions"]))
+        self.assertIn("nvidia-driver-620-open", lock["nvidia"])
+        self.assertIn("linux-modules-nvidia-620-open-generic", lock["nvidia"])
+        for package in ("openjdk-27-jdk", "ffmpeg", "libavcodec-extra62",
+                        "gstreamer1.0-plugins-bad", "gstreamer1.0-plugins-ugly",
+                        "linux-firmware-amd-graphics", "mesa-va-drivers"):
+            self.assertIn(package, lock["packages"])
+            self.assertNotIn(package, lock["nvidia"])
+        self.assertNotIn("ea", lock["packages"]["openjdk-27-jdk"]["Version"])
+        priorities = dict((line.split()[1], int(line.split()[2])) for line in
+                          (image.THEME / "address-policy").read_text().splitlines()
+                          if line.startswith("precedence "))
+        self.assertGreater(priorities["::/0"], priorities["::ffff:0:0/96"])
 
     def test_reject_corrupt_update(self):
         lock = json.loads((image.ROOT / "upstream/desktop-updates.json").read_text())

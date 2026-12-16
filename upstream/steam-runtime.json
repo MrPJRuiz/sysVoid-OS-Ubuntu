@@ -19,6 +19,11 @@
     "Filename": "pool/main/a/apparmor/libapparmor1_6.0.0~alpha1-0ubuntu4.1_i386.deb",
     "SHA512": "f2064ee5cf21556df35e840ab5c10594e2e39d37e05feb37d857b7e38ca2f14318a755fa32141a26d0c6789164adcb30c7cd43e7ccc1746463f1bff242d1d1be"
   },
+  "libaribb24-0t64_i386": {
+    "Version": "1.0.3-3",
+    "Filename": "pool/universe/a/aribb24/libaribb24-0t64_1.0.3-3_i386.deb",
+    "SHA512": "fe759544c16c8dfc2b00646c6c3c12d66095e1eba0645144b42ecd4326c92ba12f4d32967fb6c96766e7dca20c26f7006d325173c8038c43aab4de56ea8419fb"
+  },
   "libasound2-plugins_i386": {
     "Version": "1.2.12-2build1",
     "Filename": "pool/universe/a/alsa-plugins/libasound2-plugins_1.2.12-2build1_i386.deb",
@@ -39,10 +44,10 @@
     "Filename": "pool/main/g/gcc-16/libatomic1_16.2.0-3ubuntu1_i386.deb",
     "SHA512": "2aa445d0a9e6280f6b1d7e8b52faaa66312dffcdb96e50edf141553ea216e734429d6daeb1b6fd60448f0c27a946ce904fe9d86b33589e87444db35fdf76affe"
   },
-  "libavcodec62_i386": {
+  "libavcodec-extra62_i386": {
     "Version": "7:8.1.2-2ubuntu2",
-    "Filename": "pool/universe/f/ffmpeg/libavcodec62_8.1.2-2ubuntu2_i386.deb",
-    "SHA512": "06336a14eea31dbf4145062337ac7714b0f052b2330601d8bfcc54819711524dc7e1a3a186b33ed83519d5f6545fa47aa85785c8394f1441bb6759742489a18e"
+    "Filename": "pool/universe/f/ffmpeg/libavcodec-extra62_8.1.2-2ubuntu2_i386.deb",
+    "SHA512": "8aa1799e49d66ddb31a0718a23eba71b3889b01452062a8416410b5703c3a8e4a7df1088ed73465597bfb2ec7ab2bdb55ee9ecd26a0cf9f75c698a504d70e21d"
   },
   "libavutil60_i386": {
     "Version": "7:8.1.2-2ubuntu2",
@@ -349,6 +354,16 @@
     "Filename": "pool/main/libo/libogg/libogg0_1.3.6-2_i386.deb",
     "SHA512": "348e1cc2f671700a66e33bf78bf97e0abb6248f09a52960ebe055324d36435ce47f432ad17cce86e03e138a7df635b235896b7427c74144754a38ffbf228c19b"
   },
+  "libopencore-amrnb0_i386": {
+    "Version": "0.1.6-1build2",
+    "Filename": "pool/universe/o/opencore-amr/libopencore-amrnb0_0.1.6-1build2_i386.deb",
+    "SHA512": "90cb4149066c9f0b1d032eb35b4b65682c101fa22bb9efe4a62fa7d39884c1d04bc607723c35d4a5a2e3cfefe432cdedf3fb048cbc547390a52924f365ff7643"
+  },
+  "libopencore-amrwb0_i386": {
+    "Version": "0.1.6-1build2",
+    "Filename": "pool/universe/o/opencore-amr/libopencore-amrwb0_0.1.6-1build2_i386.deb",
+    "SHA512": "001e336e1810b56da0bfa606ad573941e0cd22dec3782f9883b8e8e6a9b1c56ba5b4739bc2d5748f225a254e7a542cbe507eca3ce12d1df001c3dbfa3ac6b8ff"
+  },
   "libopenjp2-7_i386": {
     "Version": "2.5.4-1.1",
     "Filename": "pool/main/o/openjpeg2/libopenjp2-7_2.5.4-1.1_i386.deb",
@@ -568,6 +583,11 @@
     "Version": "1.5-4",
     "Filename": "pool/main/libv/libvdpau/libvdpau1_1.5-4_i386.deb",
     "SHA512": "b0a8ba5e72996e760d089dbfa46064b916d04b70227cd3540bca24020ce65714a63805d884af37a90047d5d849655fd37d7f014258026528d3bd04e68da9ac04"
+  },
+  "libvo-amrwbenc0_i386": {
+    "Version": "0.1.3-2build2",
+    "Filename": "pool/universe/v/vo-amrwbenc/libvo-amrwbenc0_0.1.3-2build2_i386.deb",
+    "SHA512": "36d5b99134ad7e680486bb433e57b47043f0e1e0835d834a22d0e576d35e5e9a5da88776df6a885c4ab20f47d90183b2f0356f092637ddb57ff7159df27ebc76"
   },
   "libvorbis0a_i386": {
     "Version": "1.3.7-3build2",

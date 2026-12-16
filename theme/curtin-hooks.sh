@@ -21,6 +21,7 @@ if [ -f "$target/curtin/apply-updates.sh" ]; then
     rm -- "$target/curtin/updates/"*.deb
     rmdir "$target/curtin/updates"
     rm -- "$target/curtin/additions" "$target/curtin/apply-updates.sh"
+    rm -- "$target/curtin/manual" "$target/curtin/nvidia" "$target/curtin/nvidia-match.py" "$target/curtin/address-policy"
 fi
 if [ -f "$target/curtin/sysvoid-extras.deb" ]; then
     curtin in-target --target="$target" -- dpkg --install /curtin/sysvoid-extras.deb

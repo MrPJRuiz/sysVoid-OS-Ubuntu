@@ -1,39 +1,239 @@
 {
   "release": "stonking",
   "snapshot": "2026-12-16",
+  "nvidia": [
+    "libnvidia-cfg1-620",
+    "libnvidia-common-620",
+    "libnvidia-compute-620",
+    "libnvidia-decode-620",
+    "libnvidia-egl-wayland1",
+    "libnvidia-encode-620",
+    "libnvidia-extra-620",
+    "libnvidia-fbc1-620",
+    "libnvidia-gl-620",
+    "libssl3t64",
+    "linux-modules-nvidia-620-open-7.3.0-15-generic",
+    "linux-modules-nvidia-620-open-generic",
+    "nvidia-compute-utils-620",
+    "nvidia-driver-620-open",
+    "nvidia-firmware-620-620.73.04",
+    "nvidia-kernel-common-620",
+    "nvidia-kernel-source-620-open",
+    "nvidia-utils-620",
+    "xserver-xorg-core",
+    "xserver-xorg-video-nvidia-620"
+  ],
+  "manual": [
+    "ffmpeg",
+    "gstreamer1.0-libav",
+    "gstreamer1.0-plugins-bad",
+    "gstreamer1.0-plugins-base",
+    "gstreamer1.0-plugins-extra",
+    "gstreamer1.0-plugins-good",
+    "gstreamer1.0-plugins-ugly",
+    "gstreamer1.0-tools",
+    "libavcodec-extra",
+    "libavfilter-extra",
+    "libavformat-extra",
+    "libdvdnav4",
+    "libdvdread8t64",
+    "libgl1-mesa-dri",
+    "linux-firmware-amd-graphics",
+    "linux-firmware-hwe-amd-graphics",
+    "linux-modules-nvidia-620-open-generic",
+    "mesa-va-drivers",
+    "mesa-vulkan-drivers",
+    "nvidia-driver-620-open",
+    "openjdk-27-jdk"
+  ],
   "additions": [
+    "ca-certificates-java",
     "cpp-16",
     "cpp-16-x86-64-linux-gnu",
     "deja-dup",
+    "ffmpeg",
     "g++-16",
     "g++-16-x86-64-linux-gnu",
     "gcc-16",
     "gcc-16-x86-64-linux-gnu",
+    "gstreamer1.0-libav",
+    "gstreamer1.0-plugins-bad",
+    "gstreamer1.0-plugins-extra",
+    "gstreamer1.0-plugins-ugly",
+    "java-common",
+    "liba52-0.7.4",
+    "libaribb24-0t64",
     "libasan8",
+    "libass9",
+    "libavc1394-0",
+    "libavcodec-extra",
+    "libavcodec-extra62",
+    "libavdevice62",
+    "libavfilter-extra",
+    "libavfilter-extra11",
+    "libavformat-extra",
+    "libavformat-extra62",
+    "libavtp0",
+    "libavutil60",
+    "libbluray4",
+    "libbs2b0",
     "libcc1-0",
+    "libchromaprint1",
+    "libcjson1",
+    "libcodec2-1.2",
+    "libcpuinfo0",
+    "libdav1d7",
+    "libdc1394-25",
+    "libdca0",
+    "libde265-0",
+    "libdnnl3.6",
+    "libdvdnav4",
+    "libdvdread8t64",
+    "libfaad2",
+    "libfarmhash0",
+    "libfftw3-double3",
+    "libflite1",
+    "libfluidsynth3",
     "libgcc-16-dev",
+    "libgme0",
+    "libgsm1",
+    "libgstreamer-plugins-bad1.0-0",
+    "libgupnp-igd-1.6-0",
     "libhwasan0",
+    "libiec61883-0",
+    "libimath-3-1-29t64",
     "libitm1",
+    "libjack-jackd2-0",
+    "libleptonica6",
+    "liblilv-0-0",
+    "liblrdf0",
     "liblsan0",
+    "libltc11",
+    "libmjpegutils-2.2-0",
+    "libmodplug1",
+    "libmpcdec6",
     "libmpdec4",
+    "libmpeg2-4",
+    "libmpeg2encpp-2.2-0",
+    "libmplex2-2.2-0",
+    "libmysofa1",
+    "libneon27t64",
+    "libnice10",
+    "libnorm1t64",
+    "libntlm0",
+    "libnvidia-cfg1-620",
+    "libnvidia-common-620",
+    "libnvidia-compute-620",
+    "libnvidia-decode-620",
+    "libnvidia-egl-wayland1",
+    "libnvidia-encode-620",
+    "libnvidia-extra-620",
+    "libnvidia-fbc1-620",
+    "libnvidia-gl-620",
+    "libonnx1l",
+    "libonnxruntime-providers",
+    "libonnxruntime1.23",
+    "libopenal-data",
+    "libopenal1",
+    "libopencore-amrnb0",
+    "libopencore-amrwb0",
+    "libopenexr-3-4-33",
+    "libopenh264-8",
+    "libopenjph0.28",
+    "libopenmpt0t64",
+    "libopenni2-0",
+    "libpgm-5.3-0t64",
+    "libplacebo360",
+    "libprotobuf-lite32t64",
+    "libpthreadpool0",
+    "libqrencode4",
     "libquadmath0",
+    "librabbitmq4",
+    "libraptor2-0",
+    "librav1e0.8",
+    "libraw1394-11",
+    "libre2-11",
+    "librist4",
+    "librtmp1",
+    "librubberband3",
+    "libsdl2-2.0-0",
+    "libsdl3-0",
+    "libserd-0-0",
+    "libshine3",
+    "libsidplay1v5",
+    "libsodium26",
+    "libsord-0-0",
+    "libsoundtouch1",
+    "libsoxr0",
+    "libspandsp2t64",
+    "libsratom-0-0",
+    "libsrt1.5-gnutls",
+    "libsrtp2-1",
+    "libssh-4",
+    "libssl3t64",
     "libstdc++-16-dev",
+    "libsvtav1enc4",
+    "libswresample6",
+    "libswscale9",
+    "libtensorflow-lite2.14.1",
+    "libtesseract5",
     "libtk8.6",
     "libtsan2",
     "libubsan1",
+    "libudfread3",
+    "libunibreak7",
+    "libva-x11-2",
+    "libvdpau1",
+    "libvidstab1.2",
+    "libvo-aacenc0",
+    "libvo-amrwbenc0",
+    "libvpl2",
+    "libwildmidi2",
+    "libx264-165",
+    "libx265-216",
     "libxapp1",
+    "libxcb-xkb1",
+    "libxkbcommon-x11-0",
+    "libxnnpack0.20241108",
     "libxss1",
+    "libxvidcore4",
+    "libyajl2",
+    "libzbar0t64",
+    "libzimg2",
+    "libzix-0-0",
+    "libzmq5",
+    "libzvbi-common",
+    "libzvbi0t64",
+    "libzxing4",
+    "linux-firmware-hwe-amd-graphics",
     "linux-headers-7.3.0-15",
     "linux-headers-7.3.0-15-generic",
     "linux-image-7.3.0-15-generic",
     "linux-main-modules-v4l2loopback-7.3.0-15-generic",
     "linux-main-modules-zfs-7.3.0-15-generic",
     "linux-modules-7.3.0-15-generic",
+    "linux-modules-nvidia-620-open-7.3.0-15-generic",
+    "linux-modules-nvidia-620-open-generic",
     "make",
+    "mesa-va-drivers",
+    "nvidia-compute-utils-620",
+    "nvidia-driver-620-open",
+    "nvidia-firmware-620-620.73.04",
+    "nvidia-kernel-common-620",
+    "nvidia-kernel-source-620-open",
+    "nvidia-utils-620",
+    "ocl-icd-libopencl1",
+    "openjdk-27-jdk",
+    "openjdk-27-jdk-headless",
+    "openjdk-27-jre",
+    "openjdk-27-jre-headless",
     "restic",
     "timeshift",
+    "timgm6mb-soundfont",
     "xapp-symbolic-icons",
-    "xapps-common"
+    "xapps-common",
+    "xserver-xorg-core",
+    "xserver-xorg-video-nvidia-620"
   ],
   "packages": {
     "apparmor": {
@@ -90,6 +290,11 @@
       "Filename": "pool/main/c/ca-certificates/ca-certificates_20261130ubuntu0.26.10.1_all.deb",
       "SHA512": "71396c5f6185290a5c9c8f4341b00e18f39f266269f2d73dec44750be55b093a75e07f3603d29e60ba66fd955f55cdd5525ed5d151d07f0cef1a2dd8c892d68b",
       "Version": "20261130ubuntu0.26.10.1"
+    },
+    "ca-certificates-java": {
+      "Filename": "pool/main/c/ca-certificates-java/ca-certificates-java_20260311ubuntu0.26.10.2_all.deb",
+      "SHA512": "75203f535c6a6e24288d8a025699604b66027cc03446d31e7941eec02caedb378cb354a004299874695609f9b893a463c98a97d7f3ff6852ba5878d3fe45eaf7",
+      "Version": "20260311ubuntu0.26.10.2"
     },
     "cloud-init": {
       "Filename": "pool/main/c/cloud-init/cloud-init_26.2-0ubuntu3~26.10.2_all.deb",
@@ -196,6 +401,11 @@
       "SHA512": "00b60cc3b57509bf9f3c63d77bf32b0216daed4bde005a56850702bbdadcf1f2e66fb71819bfc674912dffc9c1a3cd501791a66186818b0e0f6b1a8b288cb055",
       "Version": "1.23.7ubuntu2.1"
     },
+    "ffmpeg": {
+      "Filename": "pool/universe/f/ffmpeg/ffmpeg_8.1.2-2ubuntu2_amd64.deb",
+      "SHA512": "aa34be3bb8a314f6f39bb7d6c1e3d8afe2c7c57b91ad3dcffba2358ee9fa26d624e217ee2e25f073e06b81e025de55458201bd9b6bffbc3c57ba450b8d1c209c",
+      "Version": "7:8.1.2-2ubuntu2"
+    },
     "fwupd": {
       "Filename": "pool/main/f/fwupd/fwupd_2.1.6-3ubuntu4_amd64.deb",
       "SHA512": "1a4c73567a1d22a3042f767b37492afbb8ed807962899675e0acb2cad3dca112ada322c3bd183c5970b2051a75680239480c1d7cea5d7a9a9cfa017570c95616",
@@ -281,10 +491,20 @@
       "SHA512": "a34d3ad626a66ebe6be10b8ff415e2a1bec50e87272f4247a70ce1a599c4c6fa3e74437d914e9302fd8bbbb476cba2f1f4ac2dada2de4df23c839da54bae0b4a",
       "Version": "1.28.7-1ubuntu0.3"
     },
+    "gstreamer1.0-libav": {
+      "Filename": "pool/universe/g/gst-libav1.0/gstreamer1.0-libav_1.28.7-1_amd64.deb",
+      "SHA512": "4efd0473ec1b038240efeebbd6e08d51522d3367a722e504e7290b661e93c4697b06cdc919b9e2e0171ab054d6a0928e24a3f87fa5b88c43aee6f074d97a7da1",
+      "Version": "1.28.7-1"
+    },
     "gstreamer1.0-pipewire": {
       "Filename": "pool/main/p/pipewire/gstreamer1.0-pipewire_1.6.8-1ubuntu4.26.10.1_amd64.deb",
       "SHA512": "f2376df14e1f82745937c9c8385db88f6900b43076519d33df4f38cbe67e2213ba1f64f7c146cb8769c6a2c18255a5d4d6a3279552103e05d2658b8382134811",
       "Version": "1.6.8-1ubuntu4.26.10.1"
+    },
+    "gstreamer1.0-plugins-bad": {
+      "Filename": "pool/universe/g/gst-plugins-bad1.0/gstreamer1.0-plugins-bad_1.28.6-1ubuntu1_amd64.deb",
+      "SHA512": "8ec11ad7dafbede42f6a0b1144351d0cccf16e74d0215ee74ae6dccf19859057d5091a549a14fd4292b619edbd3fa36c9ce1644e7af3ca1e5d0d8de605ee88f6",
+      "Version": "1.28.6-1ubuntu1"
     },
     "gstreamer1.0-plugins-base": {
       "Filename": "pool/main/g/gst-plugins-base1.0/gstreamer1.0-plugins-base_1.28.7-1ubuntu0.3_amd64.deb",
@@ -296,10 +516,20 @@
       "SHA512": "0aca665e53b62875dd0b197dfb16498df24421d45a19d2982c683af1a4bcacd9859fab99b82adfbd8f5ca406a7516ee50b2da74d0cc7b6a80ce6f4271f75ef1f",
       "Version": "1.28.7-1ubuntu0.3"
     },
+    "gstreamer1.0-plugins-extra": {
+      "Filename": "pool/main/g/gst-plugins-bad1.0/gstreamer1.0-plugins-extra_1.28.6-1ubuntu1_amd64.deb",
+      "SHA512": "7f7475def9ab82454822bcec7c84bfb072f4ab8ddf337b1f89cc0383566813e0d59e73f650286efe61086a3ec44461e3ff00c708b0fe9f57d1a5c85a15024439",
+      "Version": "1.28.6-1ubuntu1"
+    },
     "gstreamer1.0-plugins-good": {
       "Filename": "pool/main/g/gst-plugins-good1.0/gstreamer1.0-plugins-good_1.28.7-1ubuntu0.2_amd64.deb",
       "SHA512": "240fb694637021f667f32ea0018743b1ac7089e54f50ba88ec3d1da6cecd7e3d6635621053f08d5cc3e552167c2282e969d9f6420e085f48ebac979082e073d5",
       "Version": "1.28.7-1ubuntu0.2"
+    },
+    "gstreamer1.0-plugins-ugly": {
+      "Filename": "pool/universe/g/gst-plugins-ugly1.0/gstreamer1.0-plugins-ugly_1.28.7-1_amd64.deb",
+      "SHA512": "7349d3b14ab0666ebb8707f0432a386a98ec6f4adc619f7c4315eb95b5098440b4c7326e5a1a181f4953ba7d8263b7702c9b8ebb33008e463e6764b5fe5586f2",
+      "Version": "1.28.7-1"
     },
     "gstreamer1.0-x": {
       "Filename": "pool/main/g/gst-plugins-base1.0/gstreamer1.0-x_1.28.7-1ubuntu0.3_amd64.deb",
@@ -341,6 +571,11 @@
       "SHA512": "26f42de2322e10017c5c490a8f75bf571aee8b0086f684dcd65b866e28109382e910a8bd7949a9234d838cef700f151b46c9f13864485f2f2e26249b1c36e9aa",
       "Version": "1.5.34-1ubuntu3.1"
     },
+    "java-common": {
+      "Filename": "pool/main/j/java-common/java-common_0.77_all.deb",
+      "SHA512": "6cd35abba78b1247dafd254aa14e6dfcd865295205462f2ce032e18997f1543ab64373075bd88b501c52a04ed5b0d8e40a398eb72a33cc9d8d1685ab533b7be6",
+      "Version": "0.77"
+    },
     "krb5-locales": {
       "Filename": "pool/main/k/krb5/krb5-locales_1.22.1-3ubuntu2.1_all.deb",
       "SHA512": "07a1595140bac05e75232859163c4fecc1090cc5eea22f146a4d7c47a87d4eff9a9442c682d3582bfdcdcead2569b3752086749a46bfab4a55adac01453713d0",
@@ -356,6 +591,11 @@
       "SHA512": "e9960bec2ddc0645ae5dd72ee069d9149b50963f16fa090ec0b5d60dc524d0ab229a32737b722a028f3ca07e6f57a9157b2f449c91dc5a4cd8d2b4b76980e3d2",
       "Version": "0.231ubuntu"
     },
+    "liba52-0.7.4": {
+      "Filename": "pool/universe/a/a52dec/liba52-0.7.4_0.7.4-22_amd64.deb",
+      "SHA512": "6d0637fec8de50c8c925427705fa3a55f8828c4444bf5220addb5c9007dacaed62cde6851c6a05ab95533aabb82625d7d2b21dac6cd17779345b6701db262544",
+      "Version": "0.7.4-22"
+    },
     "libapparmor1": {
       "Filename": "pool/main/a/apparmor/libapparmor1_6.0.0~alpha1-0ubuntu4.1_amd64.deb",
       "SHA512": "09869c7800f4b8be4be1be18277180c4d512f572ca4fbdbd5bf4e813721f0d353dc673154456cdf421d46e1bf17b7669d2e786745d4901c52f30c401cf8d6708",
@@ -365,6 +605,11 @@
       "Filename": "pool/main/a/apt/libapt-pkg7.0_3.3.3ubuntu0.2_amd64.deb",
       "SHA512": "6d0ad4f569b1f4dc6b08257931df8b4b5af6031eca3687ddef8389c29692ac324e0a48fd088b3eb64b55f45ab00703ac02ef27cf9b6825e011c968ac39de8e8d",
       "Version": "3.3.3ubuntu0.2"
+    },
+    "libaribb24-0t64": {
+      "Filename": "pool/universe/a/aribb24/libaribb24-0t64_1.0.3-3_amd64.deb",
+      "SHA512": "34f2422b97cef6dc4c0847ab0f02e3fa603c5f44c56de1d614db93e2f75e44993fc8a869cf76230e3521a77b270daa4bc0c44fc608bb91b5ae225fb970ceb9f0",
+      "Version": "1.0.3-3"
     },
     "libasan8": {
       "Filename": "pool/main/g/gcc-16/libasan8_16.2.0-3ubuntu1_amd64.deb",
@@ -381,20 +626,85 @@
       "SHA512": "900f31a12bac95992c6a0cc71c01f95aea406edbf2f55b14e7aefdae3ea870c1de356cae44340f47f9e3d844d2c63ab9bae7d4defba9f368c87719c2e1bebf36",
       "Version": "1.2.16.1-1ubuntu0.1"
     },
+    "libass9": {
+      "Filename": "pool/universe/liba/libass/libass9_0.17.5-1_amd64.deb",
+      "SHA512": "3e4d0d3f02b55b450413b207ab28c4820085add9d7a102de3bbfa710731b5b2c393d6e6787c3c22f13cf4d03b1086b24b87f6c81d8cc05cadfa4cffd18856db5",
+      "Version": "1:0.17.5-1"
+    },
     "libatopology2t64": {
       "Filename": "pool/main/a/alsa-lib/libatopology2t64_1.2.16.1-1ubuntu0.1_amd64.deb",
       "SHA512": "4dd83cc4d4feba42f684e0b94861b6b55ede36c0a0f8e0deb0b1bcb868a647ff5779781cac4a49b7505f1672d65b5f5178a17ddc170b37aa46e15cd60376755f",
       "Version": "1.2.16.1-1ubuntu0.1"
+    },
+    "libavc1394-0": {
+      "Filename": "pool/universe/liba/libavc1394/libavc1394-0_0.5.4-6_amd64.deb",
+      "SHA512": "950d6e412fab2e71ba73e869cdf7bd25962a889298a52bf5d6ffc3d791114b7d7f7220497feecf27bdc546a99e6ffd704475a32cae4e2848d8afbbc5b95bafbb",
+      "Version": "0.5.4-6"
+    },
+    "libavcodec-extra": {
+      "Filename": "pool/universe/f/ffmpeg/libavcodec-extra_8.1.2-2ubuntu2_amd64.deb",
+      "SHA512": "685f62a053c6ecae9eb887f03bca352373e3dd890db8d422e188c13e747ea508d870e0302a82b688f2c0cc604ee0610ed2282bbb253dcdfd650beff92b7f8cb5",
+      "Version": "7:8.1.2-2ubuntu2"
+    },
+    "libavcodec-extra62": {
+      "Filename": "pool/universe/f/ffmpeg/libavcodec-extra62_8.1.2-2ubuntu2_amd64.deb",
+      "SHA512": "20b5c714ecc2781728b27e11e213ca2170596f8eb194975413d48a8e7954f60332e8eeeb6c9d8f16e2f95d6c97d694d3f7dba21140957c79cdfe0242ba6e628e",
+      "Version": "7:8.1.2-2ubuntu2"
+    },
+    "libavdevice62": {
+      "Filename": "pool/universe/f/ffmpeg/libavdevice62_8.1.2-2ubuntu2_amd64.deb",
+      "SHA512": "dd69033208a314e73e3c3a1282b983885aad54f4b30044ffa5ba46d5e661886cda019c294b77b8612ac6ef7e9cb9651c35d0dea4b7ef7595c78427d48dfb0b51",
+      "Version": "7:8.1.2-2ubuntu2"
+    },
+    "libavfilter-extra": {
+      "Filename": "pool/universe/f/ffmpeg/libavfilter-extra_8.1.2-2ubuntu2_amd64.deb",
+      "SHA512": "2f719c9427d3b5362b6f2a4f24342fda5b43394093b74374b0ace8fb659dfbc46d3b4cabd8b8b22c3e109c775d9f98c506d55f8f18d2703536c02dd820fc767a",
+      "Version": "7:8.1.2-2ubuntu2"
+    },
+    "libavfilter-extra11": {
+      "Filename": "pool/universe/f/ffmpeg/libavfilter-extra11_8.1.2-2ubuntu2_amd64.deb",
+      "SHA512": "7ba07aa87ec09a6aec97b12258ba6568fbc513e208e791e8910f737202a9fc67bfff562f8e56cda834f2bbebc435536def50cf6b253e1131c6cd2853e980af81",
+      "Version": "7:8.1.2-2ubuntu2"
+    },
+    "libavformat-extra": {
+      "Filename": "pool/universe/f/ffmpeg/libavformat-extra_8.1.2-2ubuntu2_amd64.deb",
+      "SHA512": "bc204aa80cb2947540fd8a89dcd89a4f023c576102155a117567e3cb424695c893f4b99940a5958062d7796899fb75851e3b1febf6a7d3f35cabb610b38c4f1a",
+      "Version": "7:8.1.2-2ubuntu2"
+    },
+    "libavformat-extra62": {
+      "Filename": "pool/universe/f/ffmpeg/libavformat-extra62_8.1.2-2ubuntu2_amd64.deb",
+      "SHA512": "667a6969383fdd22f64dd57fbc3d6cbba86e5bf9c77d95ca9cc204f712d11f18c0c32d8ad84c23f1b42362e53ce0f1da15261be78cd13721d1b1426a6d172569",
+      "Version": "7:8.1.2-2ubuntu2"
+    },
+    "libavtp0": {
+      "Filename": "pool/universe/liba/libavtp/libavtp0_0.2.0-2build1_amd64.deb",
+      "SHA512": "ef935598d8386c500548085fdbb6f94edc3cee17da768cf5cb9ffe30431dc5cafc1732915036a93434a1c74b700104bebeb8f7b59d2118942d90da1b38577f08",
+      "Version": "0.2.0-2build1"
+    },
+    "libavutil60": {
+      "Filename": "pool/universe/f/ffmpeg/libavutil60_8.1.2-2ubuntu2_amd64.deb",
+      "SHA512": "eaf48a6917a5f49f2bb8ea4056ae41ea981830abca1edd74662bd2cb5a34d9b91fa6cb218aa5d01872872b11d697024f9d61d945bd34c3445b8a55e9d2353894",
+      "Version": "7:8.1.2-2ubuntu2"
     },
     "libbluetooth3": {
       "Filename": "pool/main/b/bluez/libbluetooth3_5.87-4ubuntu0.1_amd64.deb",
       "SHA512": "074a4b1904b70fb828a2a3ca5680c825de0567feb61646f4aaf66570cf3e27dfa2bd5e154c7128370120f875fa9c76e7dd54aeb2700401c8e46fb32cf277077a",
       "Version": "5.87-4ubuntu0.1"
     },
+    "libbluray4": {
+      "Filename": "pool/universe/libb/libbluray/libbluray4_1.5.0-3_amd64.deb",
+      "SHA512": "be1cdaf518dcfb77a36fd709a9b5f58908cf7f8480f6d28b1cd2a4c1d414c37bf4489bacbb5e327519361abbc4c25271d560ae2cc8cd7b443493410458d0e78b",
+      "Version": "1:1.5.0-3"
+    },
     "libbrotli1": {
       "Filename": "pool/main/b/brotli/libbrotli1_1.2.0-4ubuntu0.1_amd64.deb",
       "SHA512": "f4a75458643a207d11ab78aac1e05277c4249a763932195e23ab4db2d981355ee6f75e233bbf5a651c1b81235d0d0a6743445ea5677bb126a463fb2bc810c441",
       "Version": "1.2.0-4ubuntu0.1"
+    },
+    "libbs2b0": {
+      "Filename": "pool/universe/libb/libbs2b/libbs2b0_3.1.0+dfsg-8build1_amd64.deb",
+      "SHA512": "7c7df7aaaf3e96af62d052813d8f9274c12d8441497508e5705a7dae490ff4a95a33c993680c9e55d2ec20f842ee0b866f1d08f55cb0bb040a7596a5ad4400a2",
+      "Version": "3.1.0+dfsg-8build1"
     },
     "libbz2-1.0": {
       "Filename": "pool/main/b/bzip2/libbz2-1.0_1.0.8-6ubuntu0.26.10.1_amd64.deb",
@@ -436,6 +746,26 @@
       "SHA512": "7fe720b412f9184e493f8055a8b5477ba53d4f8cf6bcf2eb4d32291f11f74b2d15c7adb2221680b099657c2c30b71ada3435fbbcdc167534d6edf87fee372fce",
       "Version": "16.2.0-3ubuntu1"
     },
+    "libchromaprint1": {
+      "Filename": "pool/universe/c/chromaprint/libchromaprint1_1.6.1-1_amd64.deb",
+      "SHA512": "0c1d5f84bc265e8717edafae6d94336880b86b9be0f7c8ad64ed7b7e8598037e5ce4a5c88959c086be5fdaeba3eeb710e4a7ad958527f8d6731bbced79369d57",
+      "Version": "1.6.1-1"
+    },
+    "libcjson1": {
+      "Filename": "pool/universe/c/cjson/libcjson1_1.7.19-2_amd64.deb",
+      "SHA512": "1f6656d1a70bf35f0c7dbba46f99a18a78f02994f69e05555c5263052a354f5a84bfe2fefe14e76977079f39402e243ae5ef8bfaa6cd080f4742937445eb2506",
+      "Version": "1.7.19-2"
+    },
+    "libcodec2-1.2": {
+      "Filename": "pool/universe/c/codec2/libcodec2-1.2_1.2.0-5_amd64.deb",
+      "SHA512": "447316d0f6acc855ced18e6c906aead5d6e0d1a8fb61c2d66d4b8be1d82bb9d7fad06a8c4388f9d4aa1ac9f77da5a44e588953f225950abc3feb3ebe0c15a346",
+      "Version": "1.2.0-5"
+    },
+    "libcpuinfo0": {
+      "Filename": "pool/universe/c/cpuinfo/libcpuinfo0_0.0~git20250905.877328f-1_amd64.deb",
+      "SHA512": "8b405f92299ba530370282ab6f1ec864df3fb6b965664d3a7cb6f1a101afba0a01564806db76a0a869d336ef3e73d382e901961b493cb69d2da7eaba81a88820",
+      "Version": "0.0~git20250905.877328f-1"
+    },
     "libcups2t64": {
       "Filename": "pool/main/c/cups/libcups2t64_2.4.16-1ubuntu3.3_amd64.deb",
       "SHA512": "ea755a2de79f63b789d9e662897672c89c6c7fdae53a3be7a40d209b0dcc3fafbb8205d1f87328c99d3154cc7d85310fb4052203edc34acc5a5b7b11e14a25da",
@@ -456,10 +786,30 @@
       "SHA512": "2226174818232988d5d69b77937971587f0732ddf22580fd629ad1005bc6ddf23a88fdeb1e8ca9591922b87f6add58ef15d02f8943533ea671c688fa8f8c288f",
       "Version": "8.20.0-2ubuntu11.1"
     },
+    "libdav1d7": {
+      "Filename": "pool/universe/d/dav1d/libdav1d7_1.5.4-1_amd64.deb",
+      "SHA512": "2aa10c5b308886f7ee3dacf70179beb4d79ca8989a33793f64f588f758dec29eaeddd4290c58d99e98f881a8910cbdf003c8a33a8ebef11bd458d9beff243e03",
+      "Version": "1.5.4-1"
+    },
     "libdbus-1-3": {
       "Filename": "pool/main/d/dbus/libdbus-1-3_1.16.2-5ubuntu2.1_amd64.deb",
       "SHA512": "4517b8026fa111ebe3add78feedd988b4c82da5533d091a19867dfae8f3dec9117abd2c1db22caa21f903a61a91c5582db1ef9682305e639b23e3a37cdc3b28b",
       "Version": "1.16.2-5ubuntu2.1"
+    },
+    "libdc1394-25": {
+      "Filename": "pool/universe/libd/libdc1394/libdc1394-25_2.2.6-6_amd64.deb",
+      "SHA512": "5262d35fdfaecb94675fe943a7c0a24e6e19bcaa9871804cc1c964cb4d74bfe0c0153e050c32d0e9275ab88c804d96278b12505feed7c481ea59c79598c7d368",
+      "Version": "2.2.6-6"
+    },
+    "libdca0": {
+      "Filename": "pool/universe/libd/libdca/libdca0_0.0.7-3_amd64.deb",
+      "SHA512": "abcf1062ad1b482f0fe55b5852ae9939d512f49cbaddb458da8c5ee534692bf6dcc5864d09dc99a4dfb1a0d5adb7b878e62543fd184ceb26ba70487067a13bc3",
+      "Version": "0.0.7-3"
+    },
+    "libde265-0": {
+      "Filename": "pool/universe/libd/libde265/libde265-0_1.1.3-1_amd64.deb",
+      "SHA512": "74a5a4fd29a7fa3d267a6cf6c5f79148dd49650eb5ebcce4deb1c867d3ea6ea91354c3943841a05f5038cd1442cdbcaeb9d4d52200cb5a049f63f37fa14c21d0",
+      "Version": "1.1.3-1"
     },
     "libdjvulibre-text": {
       "Filename": "pool/main/d/djvulibre/libdjvulibre-text_3.5.30-1ubuntu0.1_all.deb",
@@ -470,6 +820,46 @@
       "Filename": "pool/main/d/djvulibre/libdjvulibre21_3.5.30-1ubuntu0.1_amd64.deb",
       "SHA512": "e85c03ef89612597b3d0b2a449cee271d5f51f27b7344caf36ea4c2fc95506993a705a9455676ef82133db7321869a9322cb5eb92e5e33445f596ed3e4e7c710",
       "Version": "3.5.30-1ubuntu0.1"
+    },
+    "libdnnl3.6": {
+      "Filename": "pool/universe/o/onednn/libdnnl3.6_3.12.1+ds-3_amd64.deb",
+      "SHA512": "627128dbf93a02665caabd1d488194a6e109b8db83501eaf1bf0d7b421e05e45fe85d7949cb6713edf4a8199429367c6922a7c1d6378252a99425a0c67a09de2",
+      "Version": "3.12.1+ds-3"
+    },
+    "libdvdnav4": {
+      "Filename": "pool/universe/libd/libdvdnav/libdvdnav4_7.0.0-2_amd64.deb",
+      "SHA512": "348e4663fa18697c6ae45210c411d0123cd58d7043205fd2b4e222f9437b1b94cdfb186f6e03b44841162103d6ba30c12dd7633efa51cc9704f4256345031e42",
+      "Version": "7.0.0-2"
+    },
+    "libdvdread8t64": {
+      "Filename": "pool/universe/libd/libdvdread/libdvdread8t64_7.1.1-1_amd64.deb",
+      "SHA512": "d15de707da1f7f04ee75bb1cd55de359bfcf68f4b9dbfcb0c4d371ccd02dc4cb30e37dc06a0d4f54410c394639e65e912dc2bf665484277e425b1d4e403fc9b2",
+      "Version": "7.1.1-1"
+    },
+    "libfaad2": {
+      "Filename": "pool/universe/f/faad2/libfaad2_2.11.2-1build1_amd64.deb",
+      "SHA512": "89daa93b3159efca85da5d5a5c167cebc8079c33c27ff3340414e794c2702623fb44424578b55d5d0d1e17b54b8bfb5dda8e54af6bd8a5986541b5c55e0cdd65",
+      "Version": "2.11.2-1build1"
+    },
+    "libfarmhash0": {
+      "Filename": "pool/universe/f/farmhash/libfarmhash0_0~git20190513.0d859a8-4_amd64.deb",
+      "SHA512": "53f93f76ce92c6c4fe8180cd1fa58766dc900d450a2750f1a93d739103d8d3d12f7d85f25da2545c321f79eb4cfef663c15ed70918be8a38ed8c1fc9c8d75cfb",
+      "Version": "0~git20190513.0d859a8-4"
+    },
+    "libfftw3-double3": {
+      "Filename": "pool/main/f/fftw3/libfftw3-double3_3.3.11-1_amd64.deb",
+      "SHA512": "8d9ebdb7ca2b4c5722462d3be6296b3a5fc899f6a18091a82534a7129ed53087ce0697cc56216c9218d37c891c610479f9270933800ef8dbad2ed7951b7d1776",
+      "Version": "3.3.11-1"
+    },
+    "libflite1": {
+      "Filename": "pool/universe/f/flite/libflite1_2.2-7build1_amd64.deb",
+      "SHA512": "cbf6e679e44046c888aea7d47cdd7ba8930b4ccc2d3c7b2da29bb5529663bd21e40309368d29a3d86b2cdf101326561e247abbcfbb28d831015f10a46b226d6a",
+      "Version": "2.2-7build1"
+    },
+    "libfluidsynth3": {
+      "Filename": "pool/universe/f/fluidsynth/libfluidsynth3_2.6.0+dfsg-1_amd64.deb",
+      "SHA512": "3c06ce8852810c0f0ffa95be7291209bfa2c9ce1dceb999cd53bd5feac92fe71cc54fd7faee73ac4790dbafa447846e1713c2383162a246fd7ea94d9cd062b22",
+      "Version": "2.6.0+dfsg-1"
     },
     "libfreerdp-server3-3": {
       "Filename": "pool/main/f/freerdp3/libfreerdp-server3-3_3.33.1+dfsg-0ubuntu0.26.10.1_amd64.deb",
@@ -495,6 +885,11 @@
       "Filename": "pool/main/g/gdm3/libgdm1_51.0-0ubuntu1.3_amd64.deb",
       "SHA512": "1288417789ee24fa101b84280079f93562a464d66b443f8c7935b28739b8e767e8eeaa4817456eda916dd3bf9f9e3cba613a552102a2b868df7f53f122b5c9fb",
       "Version": "51.0-0ubuntu1.3"
+    },
+    "libgme0": {
+      "Filename": "pool/universe/g/game-music-emu/libgme0_0.6.4-1ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "7f680b5692fa0869776aeb14e52eeeaf837e3962935ea55f3759d93eddcc74f0fe59d531bbb26a6ab264fe7fe0b4c1b96552fd623f2ba53122f89b99a14438f3",
+      "Version": "0.6.4-1ubuntu0.26.10.1"
     },
     "libgpgme45": {
       "Filename": "pool/main/g/gpgme1.0/libgpgme45_2.1.2-1ubuntu0.1_amd64.deb",
@@ -531,6 +926,11 @@
       "SHA512": "70d09deb6fff42528d66b8a645f4d1ecc0d1415af3b34ff400cb89f5086ab013d91d0797715121bd19b4126b086e6859ee17d30ef9714f852975f5434762f9df",
       "Version": "10.07.1~dfsg-1ubuntu2.1"
     },
+    "libgsm1": {
+      "Filename": "pool/universe/libg/libgsm/libgsm1_1.0.24-1_amd64.deb",
+      "SHA512": "4a1aff4fafdcac4c1e0a027d403b333305b2eb55b7f40ad5ad99e31da153a166c100acc284a8078e4388e2090d134cdca40e1d0dc59e8a9d4a4e2aeff4155340",
+      "Version": "1.0.24-1"
+    },
     "libgssapi-krb5-2": {
       "Filename": "pool/main/k/krb5/libgssapi-krb5-2_1.22.1-3ubuntu2.1_amd64.deb",
       "SHA512": "9ab6b22db447abcb5059add516ac4a0c0eab03567bf22ff1b1193ea1791b9a53929c302107867d8d16eb49096818aa6becf8732880442a82a810dc7075a71cb4",
@@ -541,10 +941,20 @@
       "SHA512": "326d802919b288c7a7adf108e7008a981919734a8c81511c2bc9b4cad9aec16824a9eff49180c27e4ae043cd2355e6d44c071749a37f5907ad0f65b6bd9b29da",
       "Version": "1.28.7-1ubuntu0.3"
     },
+    "libgstreamer-plugins-bad1.0-0": {
+      "Filename": "pool/universe/g/gst-plugins-bad1.0/libgstreamer-plugins-bad1.0-0_1.28.6-1ubuntu1_amd64.deb",
+      "SHA512": "96ad7f79d5275073537224a12be4b14893c4e3626ee6f654591cc0d4a38132122d80e36da9d02f334c3bae52925df7966b0e002dba93a8941b9b19c908c5827d",
+      "Version": "1.28.6-1ubuntu1"
+    },
     "libgstreamer-plugins-base1.0-0": {
       "Filename": "pool/main/g/gst-plugins-base1.0/libgstreamer-plugins-base1.0-0_1.28.7-1ubuntu0.3_amd64.deb",
       "SHA512": "2a5aa662033bc4fd6acda1138b24a8702a509c873b4b8efee1148b44f834aaf4209320179cf1783c8b0b12b09067b914f341a2f72c3a44d0d3aa5dda6302cb55",
       "Version": "1.28.7-1ubuntu0.3"
+    },
+    "libgupnp-igd-1.6-0": {
+      "Filename": "pool/universe/g/gupnp-igd/libgupnp-igd-1.6-0_1.6.0-5_amd64.deb",
+      "SHA512": "2ed97c1a0854d588cc0b0378b6136be0adec0e955281eab7cc3f5faeab0675ebaa9d86b1f36e07990f635f0e2b411aafe832fde11d5a010cf0da54da8938be76",
+      "Version": "1.6.0-5"
     },
     "libhpmud0": {
       "Filename": "pool/main/h/hplip/libhpmud0_3.24.4+dfsg0-0ubuntu10.3_amd64.deb",
@@ -566,6 +976,16 @@
       "SHA512": "d8845dc3e5ca51df39f492c71574a780a4c8c0eb56d580a053cc6291248e0994a776f8b36273d32bc941da4cd4656c9658b2fe3aef27e665d70b59d1517f0b9c",
       "Version": "78.3-2ubuntu1.1"
     },
+    "libiec61883-0": {
+      "Filename": "pool/universe/libi/libiec61883/libiec61883-0_1.2.0-8_amd64.deb",
+      "SHA512": "2d27768a77d3796b70c291a879899eea73b6d2516f6d79af010a63d0e8cccaf94dfa9e8051dcdc13abb6f101cc13f81c4181dec41eced8196739c77064565fda",
+      "Version": "1.2.0-8"
+    },
+    "libimath-3-1-29t64": {
+      "Filename": "pool/universe/i/imath/libimath-3-1-29t64_3.1.12-1ubuntu5_amd64.deb",
+      "SHA512": "47e0f2808d1dca378d31be1efba54044ee2e71a31885745856fb1a03a4609001b7d9b920a4f8804d66d5fc6c481f785fd092346164f8f2fbde8e3e26544f8a46",
+      "Version": "3.1.12-1ubuntu5"
+    },
     "libipa-hbac0t64": {
       "Filename": "pool/main/s/sssd/libipa-hbac0t64_2.12.0-4ubuntu4.1_amd64.deb",
       "SHA512": "a8f58f5899e736ca31078aee569f76a6e7ba5fd81baef1eef8e10eed074d7f2cd0a5554733936f5d0c1ebb045cc0c6bcc59f0a64cb81d1f41de57c7bb3d01abb",
@@ -575,6 +995,11 @@
       "Filename": "pool/main/g/gcc-16/libitm1_16.2.0-3ubuntu1_amd64.deb",
       "SHA512": "fa7fbe533cf4e5067b5ef64060e4732dd7b67d4cbf1fc6554d5306a945ac9850433cbf7c797659d225e641454e9a07a7ab62d0fc3f447e632b520f6ea6834040",
       "Version": "16.2.0-3ubuntu1"
+    },
+    "libjack-jackd2-0": {
+      "Filename": "pool/main/j/jackd2/libjack-jackd2-0_1.9.22~dfsg-6_amd64.deb",
+      "SHA512": "84d9dcf47da63040af54b203962b6ffdb03045a1d2692587338108d1b418877044d136059759804b6514787965fd4f75c9e81d52cedd7b9d53fa5907b7b7c431",
+      "Version": "1.9.22~dfsg-6"
     },
     "libjavascriptcoregtk-4.1-0": {
       "Filename": "pool/main/w/webkit2gtk/libjavascriptcoregtk-4.1-0_2.52.6-1ubuntu1.1_amd64.deb",
@@ -601,30 +1026,100 @@
       "SHA512": "d1772ab9a5422caa1b82d439e7f78bb4edd52cd08cfeed5fde4a3d21c3ff02795ab7ac4bbb2ec9814dd9dfdeb455841b432ae49711ebe9658f3b3724f9ed780f",
       "Version": "1.22.1-3ubuntu2.1"
     },
+    "libleptonica6": {
+      "Filename": "pool/universe/l/leptonlib/libleptonica6_1.86.0-1ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "ecc196d61f0e11190426c272b6a59dd09418e9bac8280e71ea737d2ad774fb0fa6d4c24f05c6799e3085ec02fc07ee52c3d00f9aa8e9b9895792739a91dbcdc6",
+      "Version": "1.86.0-1ubuntu0.26.10.1"
+    },
+    "liblilv-0-0": {
+      "Filename": "pool/universe/l/lilv/liblilv-0-0_0.28.0-2_amd64.deb",
+      "SHA512": "4955cdf281c0f59542d0a6aa84fe86ed0f0e6f1e2acfc6b631d6bde67f12a4adc75e41e030935dd651ddbc95627637face9af9fc7a544cd263f22e9f06ade59e",
+      "Version": "0.28.0-2"
+    },
+    "liblrdf0": {
+      "Filename": "pool/universe/libl/liblrdf/liblrdf0_0.6.1-5_amd64.deb",
+      "SHA512": "8621088d3e1bcba512ce537fc7a41e35d17527f0f328120cffadb4e37931b766a6a44c4b1fa2eeb42755ebb62c58c0226d0c269c5abde7b295582a3c101b72fe",
+      "Version": "0.6.1-5"
+    },
     "liblsan0": {
       "Filename": "pool/main/g/gcc-16/liblsan0_16.2.0-3ubuntu1_amd64.deb",
       "SHA512": "a26e5fd1ec183ee94ce9d554996321ce55a0e166f95c4a265541667968b7686dafa05d4bef3c95437bd8c7e56f4a163048f34526368949eec08508f5148861af",
       "Version": "16.2.0-3ubuntu1"
+    },
+    "libltc11": {
+      "Filename": "pool/universe/libl/libltc/libltc11_1.3.2-1build2_amd64.deb",
+      "SHA512": "4b4dc03bd27b006fe0ba233ab3c32eaf531032570b54361cc2a49cb9d62f8e50180a47ef5efdf871cf7a16f20ab12ae638bd09846c016784fa92105cc9b0d2ed",
+      "Version": "1.3.2-1build2"
     },
     "liblzma5": {
       "Filename": "pool/main/x/xz-utils/liblzma5_5.8.3-1ubuntu1_amd64.deb",
       "SHA512": "575efbc899dd185dec75a541d2623fed80fb1009fdfeb15c44845947c0cc15a671cd8273bbbac1e8ed7c1333e1dba09e4caea1ed648e27cfbc2f743fc3f54d05",
       "Version": "5.8.3-1ubuntu1"
     },
+    "libmjpegutils-2.2-0": {
+      "Filename": "pool/universe/m/mjpegtools/libmjpegutils-2.2-0_2.2.1-3_amd64.deb",
+      "SHA512": "2212066568ea46cb5fabb205dd3c434b897236fbc1c51600be2eb6ffbf7984d942983823367a26262bdf05b6683f25f1f4393a951e8c3b0e5601535996682d18",
+      "Version": "1:2.2.1-3"
+    },
+    "libmodplug1": {
+      "Filename": "pool/universe/libm/libmodplug/libmodplug1_0.8.9.0-3build2_amd64.deb",
+      "SHA512": "f4a4cc3b5750d8d6451c048398179792e9fcdb9a4f0f75db7b1fef4f0538b904c0f832456739db5cf49616cc667ab89fa4f910c0914f41ac364946e28b898878",
+      "Version": "1:0.8.9.0-3build2"
+    },
+    "libmpcdec6": {
+      "Filename": "pool/universe/libm/libmpc/libmpcdec6_0.1~r495-3build1_amd64.deb",
+      "SHA512": "4abecfb7d0687ca5f44d203b552cf01a164b765129d293767c3dc2f6e132772d6cdd2f7fd3be8ae8b7faf66093f8ce711dcfc7512f4259882543c51c7fcd745a",
+      "Version": "2:0.1~r495-3build1"
+    },
     "libmpdec4": {
       "Filename": "pool/universe/m/mpdecimal/libmpdec4_4.0.1-6_amd64.deb",
       "SHA512": "7253efe080d9cf1e0f80e20898a8b7813bc7cd31f694d2f5ed290ccce4c4927691c11f12c8c5d64d57650728ca35983957e68aa3534ef32d46be53f21b7c98dd",
       "Version": "4.0.1-6"
+    },
+    "libmpeg2-4": {
+      "Filename": "pool/universe/m/mpeg2dec/libmpeg2-4_0.5.1-11_amd64.deb",
+      "SHA512": "f1dac91ebd344fe691cb5bf639b2c56b80c1a73ccf82210ce82324389e53715bbcfa9f60b749a3d7e07a96d8ea4fb14d4a36abd6ca7bf1053f78e9434b47edcc",
+      "Version": "0.5.1-11"
+    },
+    "libmpeg2encpp-2.2-0": {
+      "Filename": "pool/universe/m/mjpegtools/libmpeg2encpp-2.2-0_2.2.1-3_amd64.deb",
+      "SHA512": "57596b5eaebd821476f883f2b22d9c4c679218f9dca9287e2711ec3eefdf281885ef9bd4dd8a651e479b35623ca5961775daf3d39f08443743f35ed1b01472be",
+      "Version": "1:2.2.1-3"
+    },
+    "libmplex2-2.2-0": {
+      "Filename": "pool/universe/m/mjpegtools/libmplex2-2.2-0_2.2.1-3_amd64.deb",
+      "SHA512": "4cef9e9a65b585d571de40a5437363c92576aefd85c63e05d02154b25975c7d95979a0f19fc2b4132619c43ab204c47b667c1f0d8f94fcd1197a8b263beab60d",
+      "Version": "1:2.2.1-3"
+    },
+    "libmysofa1": {
+      "Filename": "pool/universe/libm/libmysofa/libmysofa1_1.3.5+dfsg-1ubuntu1_amd64.deb",
+      "SHA512": "25a5e431bdcdf880b905f96a693fcf600ab827abb6bf4749058120ebc67fb9d60a80d56e19db7d8e9dfaf48092d703f25d8bdc318f62fa0b43fda12f8216a76a",
+      "Version": "1.3.5+dfsg-1ubuntu1"
+    },
+    "libneon27t64": {
+      "Filename": "pool/universe/n/neon27/libneon27t64_0.37.1-1build1_amd64.deb",
+      "SHA512": "c2014c0ebc65b48dcd33180fd3c54843cec6d613ced5aaf330fe8a021046efc47a06c317c9fc738930fe3ece64c78dc8f4564b4f19248d11eb808ed9d5735bea",
+      "Version": "0.37.1-1build1"
     },
     "libnfs14": {
       "Filename": "pool/main/libn/libnfs/libnfs14_5.0.2-1ubuntu3.1_amd64.deb",
       "SHA512": "d32be5abce55a62839baac445da88d5f58f56b3aef2dd227bda2703024821d63e6b58cd2707509fcbaf5bebd0c41131107617cd0686ad286984e45b596c51cb7",
       "Version": "5.0.2-1ubuntu3.1"
     },
+    "libnice10": {
+      "Filename": "pool/universe/libn/libnice/libnice10_0.1.23-2_amd64.deb",
+      "SHA512": "c5dc6d478e35f462db16b5396c623dfb20965fd1d885761e8005ffc1dd994cd408fcf9855f22bc1b8f8d95f07b7127d1475caaf7eb51277d5552cc5460fb39f6",
+      "Version": "0.1.23-2"
+    },
     "libnm0": {
       "Filename": "pool/main/n/network-manager/libnm0_1.58.1-1ubuntu3.1_amd64.deb",
       "SHA512": "d31016a31163bcffb0b65c6072107679b7e3226fc9c1d50c2ea66e7c4b3dabf8c299b6fbcb3b3f9298ce764891fb2201fbcbd893f589adb73a968ff4805e7e70",
       "Version": "1.58.1-1ubuntu3.1"
+    },
+    "libnorm1t64": {
+      "Filename": "pool/universe/n/norm/libnorm1t64_1.5.9+dfsg-4_amd64.deb",
+      "SHA512": "cc9ebd989432e1b3d7ed0daaf7489e09e197901f873af9b7961e2f727ea1755f3e8b5b3b7e0df3093597e1c5531cb8a6a925906c54e819df4951b0c24460073f",
+      "Version": "1.5.9+dfsg-4"
     },
     "libnss-sss": {
       "Filename": "pool/main/s/sssd/libnss-sss_2.12.0-4ubuntu4.1_amd64.deb",
@@ -635,6 +1130,116 @@
       "Filename": "pool/main/n/nss/libnss3_3.127-1ubuntu0.1_amd64.deb",
       "SHA512": "5e3d85a8a14773cf952e28d18fc54075348a06e0353eb71c69f1712ec7e7bf538a3a9552375582308b01e13d278efe06c506b6e0cdffce6117c95cfa61a438ff",
       "Version": "2:3.127-1ubuntu0.1"
+    },
+    "libntlm0": {
+      "Filename": "pool/main/libn/libntlm/libntlm0_1.8-6_amd64.deb",
+      "SHA512": "fa98b674baf353ce0d80cf8d295265302088089e8e46dd5626a78a9c54716f6171cdf830d82b63f47bda95cf645a60527ebb0d649cb56b0ccd97f82b97f0d81a",
+      "Version": "1.8-6"
+    },
+    "libnvidia-cfg1-620": {
+      "Filename": "pool/restricted/n/nvidia-graphics-drivers-620/libnvidia-cfg1-620_620.73.04-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "5aa18a1eaa28b97582d247971db5f1c6c29e699763c5002c60ec18b7e1a83b80257eccc5be5c0238899db40029cb1f6320d9f7c14cd50006db9cededea4f225f",
+      "Version": "620.73.04-0ubuntu0.26.10.1"
+    },
+    "libnvidia-common-620": {
+      "Filename": "pool/restricted/n/nvidia-graphics-drivers-620/libnvidia-common-620_620.73.04-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "485a6dd9d8d21e26a4b13f9d9d9ef09499c95da0f705b1132fe6818d81b800619f88a0f0352d75064ea9b21e05a50b02e318e93db648498fb1cacab17dcf76d8",
+      "Version": "620.73.04-0ubuntu0.26.10.1"
+    },
+    "libnvidia-compute-620": {
+      "Filename": "pool/restricted/n/nvidia-graphics-drivers-620/libnvidia-compute-620_620.73.04-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "3b4e66e8bcfc6222b0fa7169fd89c2fa6fbe7b1694abb1170e097ebacd4ccf23c6b78e8738b7d5674a3b630d21c84748932ea04470a07157194643584145294a",
+      "Version": "620.73.04-0ubuntu0.26.10.1"
+    },
+    "libnvidia-decode-620": {
+      "Filename": "pool/restricted/n/nvidia-graphics-drivers-620/libnvidia-decode-620_620.73.04-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "297a5a91441752f9b3be364bcf51e7e0dbcf8aeb57497a4052ad8c356d51621118c6e69bbbb5f880c89e99e664705da0d2cdefbe6a41be18edad35ba3facffab",
+      "Version": "620.73.04-0ubuntu0.26.10.1"
+    },
+    "libnvidia-egl-wayland1": {
+      "Filename": "pool/main/e/egl-wayland/libnvidia-egl-wayland1_1.1.21-1_amd64.deb",
+      "SHA512": "e568493e8c77a3d58e850067262fafd5603a33aefc95a841f100b159507a6eed0354fd70b0aadbb9f252d926883656367b9939ba6fdfde7c47320c1a40cff526",
+      "Version": "1:1.1.21-1"
+    },
+    "libnvidia-encode-620": {
+      "Filename": "pool/restricted/n/nvidia-graphics-drivers-620/libnvidia-encode-620_620.73.04-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "3b49cbe12fe8a3f5d0a0bad13391b0ca13c8b65e36cdd8b3a64837551cd3f325d02470b7214c3158d27a351fd16e513145e672cebbd79ca00197de3eced5a5db",
+      "Version": "620.73.04-0ubuntu0.26.10.1"
+    },
+    "libnvidia-extra-620": {
+      "Filename": "pool/restricted/n/nvidia-graphics-drivers-620/libnvidia-extra-620_620.73.04-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "6b8a1c3d054f65bd29a6d6c87e432cfa4ac76c3e3d9ac187c0222880eaa791965ab5046e01c6dbdb1c67cbde09bbb535f85d7ed02dafedbc6e38d8a7d7412fd7",
+      "Version": "620.73.04-0ubuntu0.26.10.1"
+    },
+    "libnvidia-fbc1-620": {
+      "Filename": "pool/restricted/n/nvidia-graphics-drivers-620/libnvidia-fbc1-620_620.73.04-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "792bb8c900e5eeba7b6f22719a16feef90395f00791865ad2a1868e2f669e2be94818798b3db4bf377ef8eafa3c42dbea5b29b525828c56ddbf6a8ff47d3f94b",
+      "Version": "620.73.04-0ubuntu0.26.10.1"
+    },
+    "libnvidia-gl-620": {
+      "Filename": "pool/restricted/n/nvidia-graphics-drivers-620/libnvidia-gl-620_620.73.04-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "1192ba7841e082df5d0e65574c3eac7f52dabcb6578e94c72d32de51fad2a19e1e5449e1eb23882c88a60ed34ace20feb560cd999db28b59478fd20bfea4bb03",
+      "Version": "620.73.04-0ubuntu0.26.10.1"
+    },
+    "libonnx1l": {
+      "Filename": "pool/universe/o/onnx/libonnx1l_1.20.0-6_amd64.deb",
+      "SHA512": "155187684ce5804a16f856f808cbace9843d4754bb446c6aa1fbca4d4f4d42a6563cd83974e80afeb437d2d720329d103a7f0b01583bbbe220489ecba77feee5",
+      "Version": "1.20.0-6"
+    },
+    "libonnxruntime-providers": {
+      "Filename": "pool/universe/o/onnxruntime/libonnxruntime-providers_1.23.2+dfsg-6.1ubuntu1_amd64.deb",
+      "SHA512": "764e11de9d9af986765a85decab964b3087715f35c34bd33ed20abc16200eb8cb5eb328561351759138641db1d3ba6a5e1949db1c108f084cbee6b2bcb6b4006",
+      "Version": "1.23.2+dfsg-6.1ubuntu1"
+    },
+    "libonnxruntime1.23": {
+      "Filename": "pool/universe/o/onnxruntime/libonnxruntime1.23_1.23.2+dfsg-6.1ubuntu1_amd64.deb",
+      "SHA512": "7e970e4652121e1b81a42fc8ed63d1e469b2475217b3ba1b71a9f87d6da48fb45cfab15345f49b3dd6fd727e6e5248d25e867e5ce9fd567ca2b808429584da90",
+      "Version": "1.23.2+dfsg-6.1ubuntu1"
+    },
+    "libopenal-data": {
+      "Filename": "pool/universe/o/openal-soft/libopenal-data_1.25.2-1_all.deb",
+      "SHA512": "0bc1ada0f46835f85f271831964f72a903d4d764a162e4c0efaee4906b6aa7e7201209663e2fe3ba3a169682eb6a50cc1a6e8d2ee89b39d40f0d3de3642790ae",
+      "Version": "1:1.25.2-1"
+    },
+    "libopenal1": {
+      "Filename": "pool/universe/o/openal-soft/libopenal1_1.25.2-1_amd64.deb",
+      "SHA512": "5039db9f45816dcb4922cfb1e1d76efd07af672111dd85bb68849c38febb317171c66a2b399e155cf1c2cbf583145828c264406a1b3f4eaf2926a40885a91fc7",
+      "Version": "1:1.25.2-1"
+    },
+    "libopencore-amrnb0": {
+      "Filename": "pool/universe/o/opencore-amr/libopencore-amrnb0_0.1.6-1build2_amd64.deb",
+      "SHA512": "b926427d6c0373f4d9097b9ec9916038b2ecd4c8c225fb16ff48eabbfe56f6b5712992d13e828b31abda8f98e2725812797c22621b688144ef2805e363021730",
+      "Version": "0.1.6-1build2"
+    },
+    "libopencore-amrwb0": {
+      "Filename": "pool/universe/o/opencore-amr/libopencore-amrwb0_0.1.6-1build2_amd64.deb",
+      "SHA512": "71e4a1a693b9922ae2aa79d7f50314ef0a8187abd84624b4ff17cdfde24d1eadf5f8d35c7bf8bbfd4f4cccd73dcd79d8f315e4f207fafdf1010399873a415f51",
+      "Version": "0.1.6-1build2"
+    },
+    "libopenexr-3-4-33": {
+      "Filename": "pool/universe/o/openexr/libopenexr-3-4-33_3.4.6+ds-4ubuntu3_amd64.deb",
+      "SHA512": "ee1d3174aa832ef311668bcf08f8be45978fa0c77f6ccf7afebbafd7bd282b799cf4b735695d6edaa46ae4a8164ece88263231183d4a218c7d77fbb23b6c5e1e",
+      "Version": "3.4.6+ds-4ubuntu3"
+    },
+    "libopenh264-8": {
+      "Filename": "pool/universe/o/openh264/libopenh264-8_2.6.0+dfsg-2build1_amd64.deb",
+      "SHA512": "d16688ca7f341ae906d1be13f40ebac7525e5504859c494b6ccde59a5a66b75378ddbc5ca5cfa71a22ca85df6c63f3c5bc497b6252fb607bd5ac5090f69fd87a",
+      "Version": "2.6.0+dfsg-2build1"
+    },
+    "libopenjph0.28": {
+      "Filename": "pool/universe/o/openjph/libopenjph0.28_0.28.1-1_amd64.deb",
+      "SHA512": "2c26ec38ebe55c031634e8812e7a2fed5314a6eb27bf15753b39a8dff4068564e15890b0f4a7dbb5ddf1aee433a0b292b7524bc52202ec06e8df533ed4ae1167",
+      "Version": "0.28.1-1"
+    },
+    "libopenmpt0t64": {
+      "Filename": "pool/universe/libo/libopenmpt/libopenmpt0t64_0.8.7-1_amd64.deb",
+      "SHA512": "afc57fc07c01a04a549da289828208f69ce1cb2d16aa80e8e8ffc848bdedc862b5c8cf9e458372ebf9ce35dcae0c66ce7243e1b4cb6bb9836eb20521fa962600",
+      "Version": "0.8.7-1"
+    },
+    "libopenni2-0": {
+      "Filename": "pool/universe/o/openni2/libopenni2-0_2.2.0.33+dfsg-19_amd64.deb",
+      "SHA512": "3e9b87e634c6baa53e13d320a074ee63ecb2d950cde40eea6a7f01a599c5cdb69c50ae553251b550cafd7dff3449fa45697a8f4f526be0bfe1247089180a429c",
+      "Version": "2.2.0.33+dfsg-19"
     },
     "libpam-sss": {
       "Filename": "pool/main/s/sssd/libpam-sss_2.12.0-4ubuntu4.1_amd64.deb",
@@ -676,6 +1281,11 @@
       "SHA512": "07d574b032b98047aa9ff7765f03b8b3cf18cdb3abc53f9b04375d129090c51a81bc87548938b82c2a15763f1bb43ee6312584bf6463e227355343fc78be2c94",
       "Version": "5.42.3-1ubuntu0.1"
     },
+    "libpgm-5.3-0t64": {
+      "Filename": "pool/universe/libp/libpgm/libpgm-5.3-0t64_5.3.128~dfsg-3_amd64.deb",
+      "SHA512": "98993686b64946bcc0fcedc3a4c587538d4f62e6204e97b776b1cb06d059d4e5c0ea90d38c499a8aba7728eae6ef109062a90a0f7453982cfc3a91e81a529f4c",
+      "Version": "5.3.128~dfsg-3"
+    },
     "libpipewire-0.3-0t64": {
       "Filename": "pool/main/p/pipewire/libpipewire-0.3-0t64_1.6.8-1ubuntu4.26.10.1_amd64.deb",
       "SHA512": "cdf3d96254e953074731c3598c364171b199e4bd2e054ecaeeb34847923715e75c1c9289066a300b992947ddc054606ae48bcf6031ba0ed58a0c0924757b2535",
@@ -690,6 +1300,11 @@
       "Filename": "pool/main/p/pipewire/libpipewire-0.3-modules_1.6.8-1ubuntu4.26.10.1_amd64.deb",
       "SHA512": "3a724bb78c6b924207ec8b6aa18b9f0874e9a65f6f5b8618047a9df39a7ddd28e6d31090ca70f07ed1f020aa7b8db9fdf7673b28a335d41001dd212fb84af1bd",
       "Version": "1.6.8-1ubuntu4.26.10.1"
+    },
+    "libplacebo360": {
+      "Filename": "pool/universe/libp/libplacebo/libplacebo360_7.360.1-1_amd64.deb",
+      "SHA512": "dba4f3ce53462a079b21b0999a3f53f37e43691bc395ec9e154a53b8275b11183b3e4215b65a8465813ab3b165144708c5a2cb895f411e6fad0166e874e7c6e6",
+      "Version": "7.360.1-1"
     },
     "libplymouth5": {
       "Filename": "pool/main/p/plymouth/libplymouth5_24.004.60+git20250831.4a3c171d-0ubuntu10.1_amd64.deb",
@@ -716,15 +1331,70 @@
       "SHA512": "cdc2ee8c21bd3462d8e80e0a9d537654598a28c93fca9aad4c1bac2240b3fe7d3655842062481c7dfaf6d2689845ac2fa6a75d6e2deedb90a44fcde03b4e06c3",
       "Version": "1.19+dfsg-2ubuntu0.26.10.1"
     },
+    "libprotobuf-lite32t64": {
+      "Filename": "pool/main/p/protobuf/libprotobuf-lite32t64_3.21.12-17_amd64.deb",
+      "SHA512": "deb466dedc18d99109983ad26d039b366a6d090ac5c92de10ed6fe792a87fca286f5a2925c635ff7a7bdb17a105dc39d586bd44892c0e1b024e557f1e427dc86",
+      "Version": "3.21.12-17"
+    },
+    "libpthreadpool0": {
+      "Filename": "pool/universe/p/pthreadpool/libpthreadpool0_0.0~git20251020.0e6ca13-1.1_amd64.deb",
+      "SHA512": "0a8794d175c765cd1692263861ec84eea4ef28c69c7a5089c11cdd886c1dba9ee0d94c36d7b4fe18d1a0f6d916f8a434f4d0d216b01fb5cc09823dc040303243",
+      "Version": "0.0~git20251020.0e6ca13-1.1"
+    },
+    "libqrencode4": {
+      "Filename": "pool/universe/q/qrencode/libqrencode4_4.1.1-2build1_amd64.deb",
+      "SHA512": "f9d87d0225a26c1d3b0c61eada1ce783a68922bb8578e664db9466840384de25ace67f61b782fe2a33feba6d39019700f050898c8c9a1171a04e7aae0b6b5eec",
+      "Version": "4.1.1-2build1"
+    },
     "libquadmath0": {
       "Filename": "pool/main/g/gcc-16/libquadmath0_16.2.0-3ubuntu1_amd64.deb",
       "SHA512": "c648481cf60a6fbacdab3c32c24989d03f62186dfc3abb395fc313cf7dc99ebc6f7ed044b0f34ec4a3ab042d4b9c832c50f871086aed772f0d7632c0e93ee04f",
       "Version": "16.2.0-3ubuntu1"
     },
+    "librabbitmq4": {
+      "Filename": "pool/main/libr/librabbitmq/librabbitmq4_0.17.0-1build1_amd64.deb",
+      "SHA512": "ba151aa85b8a91f7f7162c5bc606f9473d2bba2509e8a0752d936ec5e1a86ca1b96b7bbbc431cb9668beedfd169a8d19225fdd702ed7e0077d084cc5e2a99aff",
+      "Version": "0.17.0-1build1"
+    },
+    "libraptor2-0": {
+      "Filename": "pool/main/r/raptor2/libraptor2-0_2.0.16-7_amd64.deb",
+      "SHA512": "d9fc2b3a3af52a74d52cbbeb79aa00a5c366e8f6a334c416e3592ba8fdab2e3c80b445d92d531e47cbb176dfd0b735267c055e0c59d78bd20cdf6b10c2bcd898",
+      "Version": "2.0.16-7"
+    },
+    "librav1e0.8": {
+      "Filename": "pool/universe/r/rust-rav1e/librav1e0.8_0.8.1-11_amd64.deb",
+      "SHA512": "d02ec43f28c307a3357888e8f6f4c8fc2b20c1455486bf5a6deb546915ae597f736759fcdfe84f33f4cfd93e0254e0bba112a922d64d87a61da9ca0293962539",
+      "Version": "0.8.1-11"
+    },
+    "libraw1394-11": {
+      "Filename": "pool/universe/libr/libraw1394/libraw1394-11_2.1.2-2.1_amd64.deb",
+      "SHA512": "71e6b515c348e0a974e196c0d6fce073d87bf33885fcbb3f6e107c616d7578d1ca6c39c94f8026f2d83522af0ecfe02c28f794455d97c3b92077915cabd3cc28",
+      "Version": "2.1.2-2.1"
+    },
+    "libre2-11": {
+      "Filename": "pool/main/r/re2/libre2-11_20251105-1build1_amd64.deb",
+      "SHA512": "524c8472523c516adef068f937c8fcd16f542d65d3554fe09ab7c908812eb2d56eb1b7adbceeda26e1efc49d5616c3c65221db6e6d1890a760d660393e69d6db",
+      "Version": "20251105-1build1"
+    },
     "librest-1.0-0": {
       "Filename": "pool/main/libr/librest/librest-1.0-0_0.10.2-1ubuntu0.26.10.1_amd64.deb",
       "SHA512": "7ddb3e03889ad67294113b5aefab6170ae4f09fb03220e223573a77551208d6950d4168c2a8aabd64365722932824a993f91a9bcf4457812dd018c078ea515a9",
       "Version": "0.10.2-1ubuntu0.26.10.1"
+    },
+    "librist4": {
+      "Filename": "pool/universe/libr/librist/librist4_0.2.20+dfsg-1_amd64.deb",
+      "SHA512": "e706a8c6f7bac577c0253784be9c5a6d3d157420a30bd944cc736d14c3bbbc75cb3d8502584506866ca9a2b9f622e91786f758aa9f075177a50bb3d0d2161948",
+      "Version": "0.2.20+dfsg-1"
+    },
+    "librtmp1": {
+      "Filename": "pool/main/r/rtmpdump/librtmp1_2.6-1_amd64.deb",
+      "SHA512": "98535afe1ab7466403eacbbb9908e7499244678e4023fbecdcf36d40d4de47004b2d7f183ad44cc5460c4c97e94baff6992eb72f609915392a32cc21c899154f",
+      "Version": "2.6-1"
+    },
+    "librubberband3": {
+      "Filename": "pool/universe/r/rubberband/librubberband3_4.0.0+dfsg-2ubuntu1_amd64.deb",
+      "SHA512": "277dfb0400db87c4126d91cbb56494f9c64563a52d916ada9321840c8355bda3416208a9855211df9e4207f41a61b6610269375646840b1cc22aa2d0cb37bcee",
+      "Version": "4.0.0+dfsg-2ubuntu1"
     },
     "libsane-hpaio": {
       "Filename": "pool/main/h/hplip/libsane-hpaio_3.24.4+dfsg0-0ubuntu10.3_amd64.deb",
@@ -751,10 +1421,50 @@
       "SHA512": "3551046500d8c17bdfa4bff7309f8eb49defda3c8876c0497e6e502b1511d3bbc2d9a4348b713df0611392b0252b69ea2a3221039ad68d1fc2bec75b1ef22927",
       "Version": "2.1.28+dfsg1-11ubuntu2.1"
     },
+    "libsdl2-2.0-0": {
+      "Filename": "pool/main/s/sdl2-compat/libsdl2-2.0-0_2.32.70+ds-2_amd64.deb",
+      "SHA512": "ab7030db320d0e0cf46fadb654982e0a5d38f537b82ac7e2b6623fedeaac641f88f02d1f02990740d7fd7f13da0a3937c11eb7a71e451354e4ca8292b405a4e6",
+      "Version": "2.32.70+ds-2"
+    },
+    "libsdl3-0": {
+      "Filename": "pool/main/libs/libsdl3/libsdl3-0_3.4.14+ds-2_amd64.deb",
+      "SHA512": "e75a3f7d74d352169244b5ea6293538ff3606636391268844f8e03172e59bd556ead911973b1fb244ce3630728fb525dd96e731e84cb274c77c0fa8f2e0eba2e",
+      "Version": "3.4.14+ds-2"
+    },
+    "libserd-0-0": {
+      "Filename": "pool/universe/s/serd/libserd-0-0_0.32.10-2_amd64.deb",
+      "SHA512": "ad209a8e02e3c22233f74a911356953fa75b2f8d2a9f6ee2170718a9cbe6c90b23c660ee591839fd34f1d44b5c91eaf720f5c5d2912d857918306324569384f3",
+      "Version": "0.32.10-2"
+    },
+    "libshine3": {
+      "Filename": "pool/universe/s/shine/libshine3_3.1.1-4_amd64.deb",
+      "SHA512": "4815a60995ed48ca085766f52684beb8018b19d7cd4e6cb19edf788a9fffbbf532b62c424dab9a7f032ddc8a5f389c09d96d5ec39897cbac3bf5221e9d9606ea",
+      "Version": "3.1.1-4"
+    },
+    "libsidplay1v5": {
+      "Filename": "pool/universe/libs/libsidplay/libsidplay1v5_1.36.60-3_amd64.deb",
+      "SHA512": "ec65ea7fcb8086e90054cadfe3474dfdea75672b1f46d83544ceff76232e8e51fb5e268fe4aa203632979bf4623bce6d589c00bbb56752d1b2849ac99035b948",
+      "Version": "1.36.60-3"
+    },
     "libsndfile1": {
       "Filename": "pool/main/libs/libsndfile/libsndfile1_1.2.2-4ubuntu0.26.10.2_amd64.deb",
       "SHA512": "adfe6cf68c678a160cb1baa1cfdb2394fb06b80685a31a676e60d71ac5bfdffdea699dfedbe722fd3705bcac6b57d0b61608c27736719419f89e8349e9e17f1c",
       "Version": "1.2.2-4ubuntu0.26.10.2"
+    },
+    "libsodium26": {
+      "Filename": "pool/main/libs/libsodium/libsodium26_1.0.22-2_amd64.deb",
+      "SHA512": "5df98a826df3623e8f42eb07fc2363e8fdb770e3dc5c946fb263bf942c40da1f60610ae3227062ef5248b021830fa491c3688e8d6acd6204227e8200bb5df973",
+      "Version": "1.0.22-2"
+    },
+    "libsord-0-0": {
+      "Filename": "pool/universe/s/sord/libsord-0-0_0.16.22-1_amd64.deb",
+      "SHA512": "9155c23b7e0483f9aae11f67d24d339608af1f1ed662b2f18d6fb1b6184bbc017a3fe12009c36b7643fb188d67fd6655d0fa44f9c6f4f8e2c05f84c7fae2593d",
+      "Version": "0.16.22-1"
+    },
+    "libsoundtouch1": {
+      "Filename": "pool/universe/s/soundtouch/libsoundtouch1_2.4.1+ds-1_amd64.deb",
+      "SHA512": "070cdf69c6b34e65516c582a54cccca8c9cc26aa4c305e01635ba792ac96a3e1e6d53adf9940d43b548b8827587537caf92023e60b8fcb30c5a5e7ba5928a8e8",
+      "Version": "2.4.1+ds-1"
     },
     "libsoup-3.0-0": {
       "Filename": "pool/main/libs/libsoup3/libsoup-3.0-0_3.6.6-1ubuntu3.2_amd64.deb",
@@ -766,6 +1476,11 @@
       "SHA512": "e50b4535c919deab31bb51d7fa4d8d4d8d839ec6326db64b5c15c627d367582279cfa6d433ccba653aae0fee3034207a7fb1c1fddf915d8a96f20a45e3371a0f",
       "Version": "3.6.6-1ubuntu3.2"
     },
+    "libsoxr0": {
+      "Filename": "pool/universe/libs/libsoxr/libsoxr0_0.1.3-4.1_amd64.deb",
+      "SHA512": "50307b297b75cb1f2b7ccf4f725da06ce57ac6554f9d86732fc693a82adf011a523f44ef4c1265b871a1c3fbfbf359d5a0279ffbd443c82228891b141b952101",
+      "Version": "0.1.3-4.1"
+    },
     "libspa-0.2-bluetooth": {
       "Filename": "pool/main/p/pipewire/libspa-0.2-bluetooth_1.6.8-1ubuntu4.26.10.1_amd64.deb",
       "SHA512": "4258fa2119c63663cbaf26cfc27c52b3a5e348e977ccbb35479a3056ff7796a0a1e4a24bcd5254c159227fd561fe6904193305fed9759048e2eac30c043c0132",
@@ -776,10 +1491,40 @@
       "SHA512": "90b9bd03c335b178ed917e04025d1bd6ae0fc823bc2bcaf4a64ae2d2dab81eff3ccd85bc7d0c7b79a15e542064216e75317701a54006a7344ccc337e7c456980",
       "Version": "1.6.8-1ubuntu4.26.10.1"
     },
+    "libspandsp2t64": {
+      "Filename": "pool/universe/s/spandsp/libspandsp2t64_0.0.6+dfsg-2.2build2_amd64.deb",
+      "SHA512": "7110b2c660ee19bf700bb32e1c2bd1066d8e1b7fd709fffff77dfb1af3d617b1439fef2d556fa4530801c0307dc03deb2756309c855f6970f743d7f0f3717184",
+      "Version": "0.0.6+dfsg-2.2build2"
+    },
     "libspeex1": {
       "Filename": "pool/main/s/speex/libspeex1_1.2.1-3ubuntu0.26.10.1_amd64.deb",
       "SHA512": "93876e8ccbb815ead6537aad39feef78149843e7430e345f36aa10fd027c0184615352da60fb3fbcda90deaf34f05c46e6e4c56a3f5548dff40ffb76ea188261",
       "Version": "1.2.1-3ubuntu0.26.10.1"
+    },
+    "libsratom-0-0": {
+      "Filename": "pool/universe/s/sratom/libsratom-0-0_0.6.22-1_amd64.deb",
+      "SHA512": "edbc5fa35aa0440b758e4ae57f863055bfa926c896a4829acd1d19ed2fbb56195a0005c7afe10bfe4b44c61f8c7064721451cd5a09dfceae1ef0636b871f75a5",
+      "Version": "0.6.22-1"
+    },
+    "libsrt1.5-gnutls": {
+      "Filename": "pool/universe/s/srt/libsrt1.5-gnutls_1.5.6-1build1_amd64.deb",
+      "SHA512": "246f385f7a526bed7a29d2cbb6b31f2e262b28ba7618e97feb54f7e770b6d0c2e4efb42a5bf1d3e297498ed7cced8b72e261ebdef68d4d99588356e0563948f1",
+      "Version": "1.5.6-1build1"
+    },
+    "libsrtp2-1": {
+      "Filename": "pool/universe/libs/libsrtp2/libsrtp2-1_2.8.0+ds-1_amd64.deb",
+      "SHA512": "4f1ea1e152fc6afbc5f2fd7b6d016c2948ed90f5b08cdbb63f67f93a0e5047e59eea26a3fb62feb2bb4b5568a2b8d8c00091bf4de1bdf49398ab34cf1833d258",
+      "Version": "2.8.0+ds-1"
+    },
+    "libssh-4": {
+      "Filename": "pool/main/libs/libssh/libssh-4_0.12.2-1_amd64.deb",
+      "SHA512": "3084534a044ff84313357f102b1df042e832d441307f841fd9694dab0c82605803d5b7c2962f93d91c2693d40224b3fe174e74cce8dfac760290bbff4f806491",
+      "Version": "0.12.2-1"
+    },
+    "libssl3t64": {
+      "Filename": "pool/main/o/openssl3/libssl3t64_3.5.5-1ubuntu6_amd64.deb",
+      "SHA512": "51350c23585f9c656c0bf903749e3d6df524cb9125cc6b8776d805b7ebf42c6fd291d5e3b232ec0a4471e44d9d073eaa9a7c18ffc51c5a970baf703f25da9039",
+      "Version": "3.5.5-1ubuntu6"
     },
     "libsss-certmap0": {
       "Filename": "pool/main/s/sssd/libsss-certmap0_2.12.0-4ubuntu4.1_amd64.deb",
@@ -801,6 +1546,31 @@
       "SHA512": "044d30a09f3dc17620eaf791487caa57f916b6c601e00286742a756b6419a4d54307931c6c4877c1e6ee04899227964d546296349abec9a0fb2634d1a57a476b",
       "Version": "16.2.0-3ubuntu1"
     },
+    "libsvtav1enc4": {
+      "Filename": "pool/universe/s/svt-av1/libsvtav1enc4_4.1.0+dfsg-1_amd64.deb",
+      "SHA512": "9cccc168ce7828d466d8cb11ac74b16ee0b52b1242fb9a2a53dc1ff707d351c3a0bd4879508c5317156a45c99ce702a07017a018cf839dabac5b93619e23ad82",
+      "Version": "4.1.0+dfsg-1"
+    },
+    "libswresample6": {
+      "Filename": "pool/universe/f/ffmpeg/libswresample6_8.1.2-2ubuntu2_amd64.deb",
+      "SHA512": "d29f51d5fbd5417f50c67e677b41dfe4a9872fcb76c172a742d0bc354158d729ce1ba6eece7ec1f812789fc984d37701018217167ab97e77b3d2e3549291f6bb",
+      "Version": "7:8.1.2-2ubuntu2"
+    },
+    "libswscale9": {
+      "Filename": "pool/universe/f/ffmpeg/libswscale9_8.1.2-2ubuntu2_amd64.deb",
+      "SHA512": "c42627b6269ee81ecea1389c7452b2e43ec03b52b931801ef496867ab2aa0a3408dc2ca2bfd6583f6f0543ec4648229e4e1ba5f6ca98a96d3f22719aa2536382",
+      "Version": "7:8.1.2-2ubuntu2"
+    },
+    "libtensorflow-lite2.14.1": {
+      "Filename": "pool/universe/t/tensorflow/libtensorflow-lite2.14.1_2.14.1+dfsg-3.1build1_amd64.deb",
+      "SHA512": "0664b29c9612e10bf6e14062b6ecbc96b20adde087617927942b2e4fd247491048aaafbeb44aee579ae44ed42477331b42c82caef08fdefd594c044c68e18d7d",
+      "Version": "2.14.1+dfsg-3.1build1"
+    },
+    "libtesseract5": {
+      "Filename": "pool/universe/t/tesseract/libtesseract5_5.5.0-1.1_amd64.deb",
+      "SHA512": "789f61e9bf8fe916bdd9bc5b6780b6e4c20bdd694b08691cf5650e1fb7268cad3f15082acd42e805f103987c5561725ef808ec13a0b1c684e06a8231005e5fb5",
+      "Version": "5.5.0-1.1"
+    },
     "libtk8.6": {
       "Filename": "pool/main/t/tk8.6/libtk8.6_8.6.18-1_amd64.deb",
       "SHA512": "55d3b66add0e31996cbe71921911c8a74c7e00e6d9dcb69eb45fb27c063c73c4dd0c40ff2fcc15c1f12241978b42ceafdbc275ebbb5aa3a0f2e1db11d00d35d3",
@@ -816,6 +1586,46 @@
       "SHA512": "c996aadae703fc4394d2784e094e05f297036a21a262d739579979c9c9b672a3aeb86f1c8ecfa10588fa640af367918879d5242f1b61a2cc3f3223d6af7d20ad",
       "Version": "16.2.0-3ubuntu1"
     },
+    "libudfread3": {
+      "Filename": "pool/universe/libu/libudfread/libudfread3_1.2.0-3_amd64.deb",
+      "SHA512": "e7fa24f875644febfcc162b8f83e0d85a576d5d99e9da7360d7bcd9ee457f8b166a64f54544294176e02fa7ee1ab40f329a137a7b8fcffbdb656ad2b2e4ec5dc",
+      "Version": "1.2.0-3"
+    },
+    "libunibreak7": {
+      "Filename": "pool/universe/libu/libunibreak/libunibreak7_7.0-2_amd64.deb",
+      "SHA512": "3ea01822baf31633cbe575d1d68227c03898434aeadd072f11c6be0443aae1cd6b5e03ef99189c3db57ef496ece18e26786a4a460219b5309d0e0133bca3ecb3",
+      "Version": "7.0-2"
+    },
+    "libva-x11-2": {
+      "Filename": "pool/universe/libv/libva/libva-x11-2_2.24.1-2_amd64.deb",
+      "SHA512": "bcd247bcdb5b8ca19c46d643a32d7aabf658aa6606ebce01637661be30cef27be370410701fbab904ae68065b47f40995b19edee64cec26ab59297edb66a29bb",
+      "Version": "2.24.1-2"
+    },
+    "libvdpau1": {
+      "Filename": "pool/main/libv/libvdpau/libvdpau1_1.5-4_amd64.deb",
+      "SHA512": "faec2c36b1b052e7f8670de112f52101ea128890fef27747907d7b7da3989f6fb7aa2b5f09b8edc30bc4d1decd581689c2d91f6bb5ed7355ea3f4a6e5009cc23",
+      "Version": "1.5-4"
+    },
+    "libvidstab1.2": {
+      "Filename": "pool/universe/libv/libvidstab/libvidstab1.2_1.1.1-4_amd64.deb",
+      "SHA512": "9368472c2b7b6c10f3f2a375b24e3f5a606e313155ef2dfd4d652639b3cadb16dfa2903d13abfadd275431365a84d61145a986caf90bf12f5a4746ed855923d7",
+      "Version": "1.1.1-4"
+    },
+    "libvo-aacenc0": {
+      "Filename": "pool/universe/v/vo-aacenc/libvo-aacenc0_0.1.3-3build1_amd64.deb",
+      "SHA512": "9249d538fe8e8fa4ce2ff9420330a4d87beecbc5b28856ba363b3890a09b6698f81db3ef3a17e1acb97a56933f7e340edfc07b14da1f8c8bab5ee6ed31aeae66",
+      "Version": "0.1.3-3build1"
+    },
+    "libvo-amrwbenc0": {
+      "Filename": "pool/universe/v/vo-amrwbenc/libvo-amrwbenc0_0.1.3-2build2_amd64.deb",
+      "SHA512": "abab4a07f0d7e697e7a26f916befbebfc4aac0af35b764484ba031a461234795589bda267c464c9d260cf082a38c2688b2042b93c17061faa79a6c3ff941a0f1",
+      "Version": "0.1.3-2build2"
+    },
+    "libvpl2": {
+      "Filename": "pool/universe/libv/libvpl/libvpl2_2.16.0-1_amd64.deb",
+      "SHA512": "56ea4f87eead0a82b71e74d747b9db5f8f471e3a306388239c88aa250ba1cf775548fd7d583823ae4fb6e9a7c05b9c5697649abe9bf9f13cc6041ce74e3c5aa8",
+      "Version": "1:2.16.0-1"
+    },
     "libwebkit2gtk-4.1-0": {
       "Filename": "pool/main/w/webkit2gtk/libwebkit2gtk-4.1-0_2.52.6-1ubuntu1.1_amd64.deb",
       "SHA512": "e20ab58ef90ce3e2a2cae53ecf3e5f7b319b08de27f2f4d41536a2c3664537186706d08f21a8ac5d023eddee9fb967d5efe113a4c4dcf48f372ce010ffad67d8",
@@ -825,6 +1635,11 @@
       "Filename": "pool/main/w/webkit2gtk/libwebkitgtk-6.0-4_2.52.6-1ubuntu1.1_amd64.deb",
       "SHA512": "4568ab9f33195a124b990e087385b41f281338d192229e3edc7fd0741658aabe8880a783a038e4910f3c5eddfb1f3f9888d89f784fe70e745f8fea26d8c4fc94",
       "Version": "2.52.6-1ubuntu1.1"
+    },
+    "libwildmidi2": {
+      "Filename": "pool/universe/w/wildmidi/libwildmidi2_0.4.6-1_amd64.deb",
+      "SHA512": "b76dc016901e37262a61d02ecb69c1ee07803731e9c6c7e9b95fe55d6821c92648f3efbf9ef663a5a6cb8a950e6ea6b2dc3bf9608a95267570cd64c3724e92c2",
+      "Version": "0.4.6-1"
     },
     "libwinpr3-3": {
       "Filename": "pool/main/f/freerdp3/libwinpr3-3_3.33.1+dfsg-0ubuntu0.26.10.1_amd64.deb",
@@ -846,15 +1661,40 @@
       "SHA512": "7fb09af88655bd0cc8051ef9294febb30827f08f45a14b94b038c0fa18d96a991dc446d841ba0ddff192ab6d7c3f33284b7d6cd6aa7a78589001a657c9d6207e",
       "Version": "2:1.8.13-1ubuntu1"
     },
+    "libx264-165": {
+      "Filename": "pool/universe/x/x264/libx264-165_0.165.3223+git20250910.0480cb0-1_amd64.deb",
+      "SHA512": "4f371d5618683735417fe78649a3eba912b4da46d385d0d568480356a5cc322feb528ab67013fc946fe31787e21ffb71ab1615a94a6a43f698b1f10e71dc8071",
+      "Version": "2:0.165.3223+git20250910.0480cb0-1"
+    },
+    "libx265-216": {
+      "Filename": "pool/universe/x/x265/libx265-216_4.2-3_amd64.deb",
+      "SHA512": "04711bd1a794ed2d063f414dc372c221704df2bd5ff7792ae64b3bb2a68a57c5aba3b315a67e4cb0cd22421b3797adec9e00ece0945d37ed910a039286491f7e",
+      "Version": "4.2-3"
+    },
     "libxapp1": {
       "Filename": "pool/universe/x/xapp/libxapp1_3.2.2-2_amd64.deb",
       "SHA512": "64342c5cf88de12d91e4b78fed8839bfa439e47376dbcf7186ccc20be26e36b8931d3e5d2b6b15ca7e1f746c3bd55dfc32a04e71b9cb5c8ce2894a346d212597",
       "Version": "3.2.2-2"
     },
+    "libxcb-xkb1": {
+      "Filename": "pool/main/libx/libxcb/libxcb-xkb1_1.17.0-2ubuntu1_amd64.deb",
+      "SHA512": "836bd65c41cd7634c310a954d4804bfeb5d5306f76fe39e59fd71cc232a242d2aa2cf93e8ea1b2a7405fdf49d34db4634a0ea952e58ef2d9955f8a5fc82f73b7",
+      "Version": "1.17.0-2ubuntu1"
+    },
     "libxi6": {
       "Filename": "pool/main/libx/libxi/libxi6_1.8.2-2ubuntu0.26.10.2_amd64.deb",
       "SHA512": "9cf2337850e0c23fd632fbb726db6b4200caaaabfafa8d15fa81f8ec50bb0a5fc9a4898b2e2a7f28ebe9d74bc5a859ff69ffec78285b9157ff3d70d80f685d14",
       "Version": "2:1.8.2-2ubuntu0.26.10.2"
+    },
+    "libxkbcommon-x11-0": {
+      "Filename": "pool/main/libx/libxkbcommon/libxkbcommon-x11-0_1.13.1-1_amd64.deb",
+      "SHA512": "9b0427c6c9cbfc184a469d7e80ad466413798dc2b3954fb48c47f2f025f6626dff0f78fd616d43fb4c5e3b2aa01585a8a66f7f32cb442f8c1903098908322786",
+      "Version": "1.13.1-1"
+    },
+    "libxnnpack0.20241108": {
+      "Filename": "pool/universe/x/xnnpack/libxnnpack0.20241108_0.0~git20241108.4ea82e5-2build1_amd64.deb",
+      "SHA512": "096d051a2045f9757e0c9f87c3f24046e485f21297e6516e3b2de77b7fa591e973a26abd499aeafb6d6f56f4701139abd53e539b6e7bf686dcc468e25150e089",
+      "Version": "0.0~git20241108.4ea82e5-2build1"
     },
     "libxrender1": {
       "Filename": "pool/main/libx/libxrender/libxrender1_0.9.12-1ubuntu0.26.10.1_amd64.deb",
@@ -871,15 +1711,65 @@
       "SHA512": "3639cc206321ad074803fa152d3572d9ef0aa836a2a038d67114d1659d8fb1ecd02b465dcdbd43b3f8dc0f91619a554c4c0e841f1035bcda22de10afae14aa4f",
       "Version": "2:1.2.5-1ubuntu1"
     },
+    "libxvidcore4": {
+      "Filename": "pool/universe/x/xvidcore/libxvidcore4_1.3.7-3_amd64.deb",
+      "SHA512": "5b86df288e04692ac4c22b6dbc236255ef3fc8b41ec49bcf7647812b6a2d944d5f066dbeaf667a477d4ce0d061e4db815a234cfbced2aa8d26212bedb3f60328",
+      "Version": "2:1.3.7-3"
+    },
+    "libyajl2": {
+      "Filename": "pool/main/y/yajl/libyajl2_2.1.0-7_amd64.deb",
+      "SHA512": "b608cbae7b84bbb3f0a9c5505adff52c8d302a37f594974c0973e2692fe23ac021de0e2576ad54fad197e7ba92c7ca3df0587c46cda50093cf146e7d375d4fc6",
+      "Version": "2.1.0-7"
+    },
+    "libzbar0t64": {
+      "Filename": "pool/universe/z/zbar/libzbar0t64_0.23.93-9ubuntu2_amd64.deb",
+      "SHA512": "ba558ceec8b036513b3bbf89ea8c9eec2f952bcffe62d88203c07054ba8bfb3a1334be856d9e6657425180e57acc417bb8ec84697eca4fbf5ab133e45c135557",
+      "Version": "0.23.93-9ubuntu2"
+    },
+    "libzimg2": {
+      "Filename": "pool/universe/z/zimg/libzimg2_3.0.6+ds1-2_amd64.deb",
+      "SHA512": "f3e220879552ea1a8f893fc51e7eeab52fdb01072c4c1e1572dbdcfc5bd6b0fc4dd632f8e481bef865cafec1c22317b09625b37138cf261350347d843620da94",
+      "Version": "3.0.6+ds1-2"
+    },
+    "libzix-0-0": {
+      "Filename": "pool/universe/z/zix/libzix-0-0_0.8.2-1_amd64.deb",
+      "SHA512": "4560291d9a2d816cc4dafb86b9de870df93e7d3c56b1c9a061b971f4f856abba506b422441ce411de7489e6243aedc139c50a4133febbb18f29760b2edbfa004",
+      "Version": "0.8.2-1"
+    },
+    "libzmq5": {
+      "Filename": "pool/universe/z/zeromq3/libzmq5_4.3.5-1build4_amd64.deb",
+      "SHA512": "feab6fb53ee36a2406b51e50a4fee1c65a1795f8ab2bb034932ce612608d53e8f996e00d8f2e974b39c1eb3f301554a362187a9b0ac3bee9a65509b4a9bb36c3",
+      "Version": "4.3.5-1build4"
+    },
     "libzstd1": {
       "Filename": "pool/main/libz/libzstd/libzstd1_1.5.7+dfsg-4ubuntu0.1_amd64.deb",
       "SHA512": "9f5a9762dc87219622a4431d167df847c6d72c7d788adc2434ccda406d7233a73ac337d084db2da26c0e18f2a8f10d99333c81f625ee0ab444c7f3ade40dbe7a",
       "Version": "1.5.7+dfsg-4ubuntu0.1"
     },
+    "libzvbi-common": {
+      "Filename": "pool/universe/z/zvbi/libzvbi-common_0.2.45-1_all.deb",
+      "SHA512": "22efa8f9638fdcb7d9928572a44722fc131e24180f7d0b6e24f93576457f31392f726666c9b7c1ac053999b5fe64da250fecdefea9bf99b3a55e3d4e80c5accf",
+      "Version": "0.2.45-1"
+    },
+    "libzvbi0t64": {
+      "Filename": "pool/universe/z/zvbi/libzvbi0t64_0.2.45-1_amd64.deb",
+      "SHA512": "2151c5a715885f47b0303dcae19547b227535ca57a7c00f7942219a0d2cb8ac612b1ea45d75b176051a1a066e80c12711f8f21894b1ee7219b536c1b4352c713",
+      "Version": "0.2.45-1"
+    },
+    "libzxing4": {
+      "Filename": "pool/universe/z/zxing-cpp/libzxing4_3.1.1+ds-1_amd64.deb",
+      "SHA512": "0802d9d648ea7b14342af8c5f8843ce79bf55e49a223981a07df4efb32495d3bd3d85630a34d3b0b45f491c7895d4091602ec6402030418f11824f4b0c8f9007",
+      "Version": "3.1.1+ds-1"
+    },
     "linux-firmware-amd-graphics": {
       "Filename": "pool/main/l/linux-firmware-amd-graphics/linux-firmware-amd-graphics_20260915.git1522c78a-0ubuntu1.1_all.deb",
       "SHA512": "a2285672557bc91114c542acaf8df423ccd992b5123a5ca1875853b4ad4fb72e3c07d0804ab39b80b7fdbc50902746872f0fdbf5d6ad0120457c8713d7f84d7d",
       "Version": "20260915.git1522c78a-0ubuntu1.1"
+    },
+    "linux-firmware-hwe-amd-graphics": {
+      "Filename": "pool/universe/l/linux-firmware-hwe-amd-graphics/linux-firmware-hwe-amd-graphics_20261106ubuntu~26.10.1_all.deb",
+      "SHA512": "2980509bbd163eb20666e78903a40a55557b572e3f6728a7d13d9dc118ff87592aebbbd61ac3c0ba9308075e79b55313ea4aa9e90d8802007eaddb44e6752b2e",
+      "Version": "20261106ubuntu~26.10.1"
     },
     "linux-firmware-intel-graphics": {
       "Filename": "pool/main/l/linux-firmware-intel-graphics/linux-firmware-intel-graphics_20260915.git1522c78a-0ubuntu1.1_all.deb",
@@ -946,6 +1836,16 @@
       "SHA512": "2689080f83e9cfc571daef9d258645b1198d5dec3be2244fa3c09a7dc1d65cc26f92b4e4937917b478a03a172d4cf1f3e2fa10c2c2288a07ad7fa03ba8faefef",
       "Version": "7.3.0-15.15"
     },
+    "linux-modules-nvidia-620-open-7.3.0-15-generic": {
+      "Filename": "pool/restricted/l/linux-restricted-signatures/linux-modules-nvidia-620-open-7.3.0-15-generic_7.3.0-15.15_amd64.deb",
+      "SHA512": "76345141045a524d7ed1a7a0de72c830d48f3ab5666c8165f6b4fa70193892f4095e3c8b711da86881ae8ea448474982e59d79e829c42dffc2a7eb6613ef294c",
+      "Version": "7.3.0-15.15"
+    },
+    "linux-modules-nvidia-620-open-generic": {
+      "Filename": "pool/restricted/l/linux-restricted-modules/linux-modules-nvidia-620-open-generic_7.3.0-15.15_amd64.deb",
+      "SHA512": "947b3eb091d0f454d21e99f69f5311310d29c0ffc336bc4c3c0e29f93b7a6cc880127737e3ce066525270d064d8c04680b701703f0f6478892ed404830276b28",
+      "Version": "7.3.0-15.15"
+    },
     "linux-perf": {
       "Filename": "pool/main/l/linux/linux-perf_7.3.0-15.15_amd64.deb",
       "SHA512": "12025abe52662bd7bbc540f7c0697072f26fba87d7981bef61f7c169a639d1353ce4b73d275fa7136a7814f9f1aaf51c08cfb4f9f7e12887613b6efecef4e26e",
@@ -976,6 +1876,11 @@
       "SHA512": "1cf0c338adc2bf03b70c037edc00912877354b15f2f10571f52197f3888f135170723e3bf4d6667f2c9cfa7b119c228185abae2009a8cd869ba2557038fad05e",
       "Version": "4.4.1-3"
     },
+    "mesa-va-drivers": {
+      "Filename": "pool/universe/m/mesa/mesa-va-drivers_26.2.4-1ubuntu1_amd64.deb",
+      "SHA512": "1a364e896790e5245562e3311aeee028abd220f071180509fb68c4d459c289b837972cba30a412f4b628ccfb40b86dd60002801e8be1636e0398370bd72e73ed",
+      "Version": "26.2.4-1ubuntu1"
+    },
     "network-manager": {
       "Filename": "pool/main/n/network-manager/network-manager_1.58.1-1ubuntu3.1_amd64.deb",
       "SHA512": "7c7804cc1524da5b47ed0892c1a154a9479b577b01ec456d6ae224de725b110d4f75fac7910e44eac397a2eca807050b2d4611dfb313c6ed2d317b3554003dad",
@@ -995,6 +1900,61 @@
       "Filename": "pool/main/n/network-manager/network-manager-tui_1.58.1-1ubuntu3.1_amd64.deb",
       "SHA512": "966ace0765daccf41309fd8386a88933a3b4dac3b5b9db0e53ac244f952f1394601c6fffed74fcf4db3778407408722c345a63192a61fbe44cb6541f7322667a",
       "Version": "1.58.1-1ubuntu3.1"
+    },
+    "nvidia-compute-utils-620": {
+      "Filename": "pool/restricted/n/nvidia-graphics-drivers-620/nvidia-compute-utils-620_620.73.04-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "b64209121155759cc322a45e22c788f5ffccf5f2387bf3bea73c1b85b329dfed566be8548ec7b2e2feb89ddcc50ab4ff3247f445f05d8a884f8c144cac6b6494",
+      "Version": "620.73.04-0ubuntu0.26.10.1"
+    },
+    "nvidia-driver-620-open": {
+      "Filename": "pool/restricted/n/nvidia-graphics-drivers-620/nvidia-driver-620-open_620.73.04-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "5ec012dd7e85e1be7e470ecb0fd284e10242916e42126b9aeb1799f543d2024baac8ead94cfde28ac47b58877c46cb3a421784f95a66b0851ffd8b44678fb33a",
+      "Version": "620.73.04-0ubuntu0.26.10.1"
+    },
+    "nvidia-firmware-620-620.73.04": {
+      "Filename": "pool/restricted/n/nvidia-graphics-drivers-620/nvidia-firmware-620-620.73.04_620.73.04-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "585129fcb17f9d8b8ffd43a7af325b43f8f87ad6e3f8d3946eed8c37a47aaef30b784f1650720a770dae44e50fbe3fade3a88d68859bc5670e1a5a3250f3fc9c",
+      "Version": "620.73.04-0ubuntu0.26.10.1"
+    },
+    "nvidia-kernel-common-620": {
+      "Filename": "pool/restricted/n/nvidia-graphics-drivers-620/nvidia-kernel-common-620_620.73.04-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "f00ad15b215dbc42322181756b869fb00e2c4e14d5cee6a7f9868e7217726a3a29132bd1b4caae267ca05f7ce9943804c13663386f33fb5ba08d0a2049f4fa0b",
+      "Version": "620.73.04-0ubuntu0.26.10.1"
+    },
+    "nvidia-kernel-source-620-open": {
+      "Filename": "pool/restricted/n/nvidia-graphics-drivers-620/nvidia-kernel-source-620-open_620.73.04-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "0d19672925d5e44ca8c6b9d7328b8a92fd2d247c32a55253a2f52ba68c9f3760418fdecf671e3ce6c496cf722337bde4760cb497c1498916842ede1ab4b28816",
+      "Version": "620.73.04-0ubuntu0.26.10.1"
+    },
+    "nvidia-utils-620": {
+      "Filename": "pool/restricted/n/nvidia-graphics-drivers-620/nvidia-utils-620_620.73.04-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "544b205b810b72c8505b937d7940583dd23b9c662168c332e3f63ba0fc557d59e35e122b277df3deb6bc5e453127c3f1b290fbd168d4067c64b35ab0a472952f",
+      "Version": "620.73.04-0ubuntu0.26.10.1"
+    },
+    "ocl-icd-libopencl1": {
+      "Filename": "pool/main/o/ocl-icd/ocl-icd-libopencl1_2.3.4-1_amd64.deb",
+      "SHA512": "0dded073fe26bdd112da189345f711d1105f0ea2fa556cca446f4b484c0d5a59a7133c09689e380e0e48bcc5b2fd63279dfa886581408c30d39f53ca421f3c3c",
+      "Version": "2.3.4-1"
+    },
+    "openjdk-27-jdk": {
+      "Filename": "pool/universe/o/openjdk-27/openjdk-27-jdk_27.0.1.1+4-1~26.10.1_amd64.deb",
+      "SHA512": "1b452375c349a7f5ef2a250c4f094aa3c4d02dd936b265952dd524b5c17220c318227d708b22e5681cb7e27b07a916b7fc50bfc9cefa58f598f0aaa4ddd4b7b7",
+      "Version": "27.0.1.1+4-1~26.10.1"
+    },
+    "openjdk-27-jdk-headless": {
+      "Filename": "pool/universe/o/openjdk-27/openjdk-27-jdk-headless_27.0.1.1+4-1~26.10.1_amd64.deb",
+      "SHA512": "19818a8bf7ab6b25d6873c574a34b258ce1920d01d7f6f628b85fafa48bad48d017cefc59bac1ecc69496288e8b0da2367d65d91822a5da64b1173b497d0f450",
+      "Version": "27.0.1.1+4-1~26.10.1"
+    },
+    "openjdk-27-jre": {
+      "Filename": "pool/universe/o/openjdk-27/openjdk-27-jre_27.0.1.1+4-1~26.10.1_amd64.deb",
+      "SHA512": "cb6cc4fb0b9658441621e6c4c04916653fcd11edea8d0cd2ba9984381ba41392f60b46fc396c405de7b8082e8fee2e82550f16c410ef41c2142d66d84f2c40aa",
+      "Version": "27.0.1.1+4-1~26.10.1"
+    },
+    "openjdk-27-jre-headless": {
+      "Filename": "pool/universe/o/openjdk-27/openjdk-27-jre-headless_27.0.1.1+4-1~26.10.1_amd64.deb",
+      "SHA512": "5a3c65acb780d4132d2eba0b6348f337cf34ae3159102159adc9bc198a7901bedb8e225a9db5df4b84f43733d5b6006926b84d928cf1823f32d6358a4fce9db3",
+      "Version": "27.0.1.1+4-1~26.10.1"
     },
     "openssh-client": {
       "Filename": "pool/main/o/openssh/openssh-client_10.5p1-1ubuntu3.1_amd64.deb",
@@ -1206,6 +2166,11 @@
       "SHA512": "56cdfe2fd422df95acd8e936998c5ef050834f37d57b11819a35f858d607b445abd45ee44204cb9bbd3e503f411050000cabb1a29119f8bad14092cdb5f8d6dc",
       "Version": "25.12.4-1"
     },
+    "timgm6mb-soundfont": {
+      "Filename": "pool/universe/t/timgm6mb-soundfont/timgm6mb-soundfont_1.3-5build1_all.deb",
+      "SHA512": "58742c7ade7165436c2445dea15186d9cb2629038adaa99656fceb3dc249245702d772dad0e88bb2beff12c4928fcfcb789a82034cb0feca06a13819c3d19836",
+      "Version": "1.3-5build1"
+    },
     "tzdata": {
       "Filename": "pool/main/t/tzdata/tzdata_2026f-0ubuntu0.26.10.1_all.deb",
       "SHA512": "553b8a88f130494265e853047de89cbd296e04b309b1e3f29e6fff3a16fdc54441baad593f2a83c1c36119330e6c64eb004c2d8ebd26305e707d1b2ed125edad",
@@ -1235,6 +2200,16 @@
       "Filename": "pool/universe/x/xapp/xapps-common_3.2.2-2_all.deb",
       "SHA512": "3f10cb36aac2ee1b92c9775a76101b05903edc717ad0b4c805a887c38722edcd29bfabc50005c2a335d290c0705979ebe7b40fd2ed9d49c060d61653ee505248",
       "Version": "3.2.2-2"
+    },
+    "xserver-xorg-core": {
+      "Filename": "pool/main/x/xorg-server/xserver-xorg-core_21.1.24-1ubuntu1_amd64.deb",
+      "SHA512": "aebdbac893d8be3efe730df99dff7a7f38563c25fc504e3961de09d8ad18a9782efe6b9bd86cd8f0252b7b3862794ed0b92972bf8e8575c3f1ebff3d0384d620",
+      "Version": "2:21.1.24-1ubuntu1"
+    },
+    "xserver-xorg-video-nvidia-620": {
+      "Filename": "pool/restricted/n/nvidia-graphics-drivers-620/xserver-xorg-video-nvidia-620_620.73.04-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "eac06c7301779dc9afde7d6a2af0bd76738fb583a2e93bf6a7d08ea6daaddaaa1358bdbfc8e8d1d2ca03d95a021f59795dcd2b521e6c72a4068d4a79cafbbb0f",
+      "Version": "620.73.04-0ubuntu0.26.10.1"
     },
     "xz-utils": {
       "Filename": "pool/main/x/xz-utils/xz-utils_5.8.3-1ubuntu1_amd64.deb",

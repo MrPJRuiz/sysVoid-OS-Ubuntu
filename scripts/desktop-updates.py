@@ -16,6 +16,15 @@ LOCK = Path(__file__).resolve().parents[1] / "upstream/desktop-updates.json"
 EXTRA = {"libmpdec4", "libtk8.6", "libxss1"}
 
 
+MEDIA = ("openjdk-27-jdk", "ffmpeg", "libavcodec-extra", "libavformat-extra",
+         "libavfilter-extra", "gstreamer1.0-plugins-base", "gstreamer1.0-plugins-good",
+         "gstreamer1.0-plugins-bad", "gstreamer1.0-plugins-ugly", "gstreamer1.0-plugins-extra",
+         "gstreamer1.0-libav", "gstreamer1.0-tools", "libdvdnav4", "libdvdread8t64",
+         "mesa-va-drivers", "mesa-vulkan-drivers", "libgl1-mesa-dri",
+         "linux-firmware-amd-graphics", "linux-firmware-hwe-amd-graphics")
+NVIDIA = ("nvidia-driver-620-open", "linux-modules-nvidia-620-open-generic")
+
+
 def audit_runtime(opts):
     # These packages are installed separately from the base desktop.
     windows = json.loads((LOCK.parent / "windows-runtime.json").read_text())
@@ -45,7 +54,12 @@ def plan(status, config=None):
                                        "--no-remove", "dist-upgrade"], text=True)
     summary += subprocess.check_output(["apt-get", *opts, "-s", "--no-install-recommends",
                                         "--no-remove", "install", "gcc-16", "g++-16", "make",
-                                        "libc6-dev", "binutils", "timeshift", "deja-dup"], text=True)
+                                        "libc6-dev", "binutils", "timeshift", "deja-dup", *MEDIA], text=True)
+    drivers = subprocess.check_output(["apt-get", *opts, "-s", "--no-install-recommends",
+                                       "--no-remove", "install", *NVIDIA], text=True)
+    common = {line.split()[1] for line in summary.splitlines() if line.startswith("Inst ")}
+    optional = {line.split()[1] for line in drivers.splitlines() if line.startswith("Inst ")} - common
+    summary += drivers
     updates = {}
     additions = set(EXTRA)
     for line in summary.splitlines():
@@ -68,6 +82,7 @@ def plan(status, config=None):
     if sorted(records) != names:
         raise ValueError("Incomplete package metadata")
     return {"release": "stonking", "snapshot": date.today().isoformat(),
+            "nvidia": sorted(optional), "manual": sorted(MEDIA + NVIDIA),
             "additions": sorted(additions), "packages": dict(sorted(records.items()))}
 
 
