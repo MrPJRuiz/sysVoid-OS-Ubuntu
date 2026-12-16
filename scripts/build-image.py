@@ -344,6 +344,14 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
         files["etc/dconf/db/sysvoid"] = database
     changes = {}
     removed = clean_media(tree, files, changes, work, out) if installer and updates else []
+    if ART in files:
+        themed_boot(tree, files, work, changes)
+    # Release the extracted copies once boot assets and pseudo-files are ready.
+    # xorriso replays the original ISO, and readback still checks every MD5.
+    casper = tree / "casper"
+    casper.chmod(0o755)
+    for layer in casper.glob("*.squashfs"):
+        layer.unlink()
     if removed:
         # Offsets in the pseudo file are relative to the data marker.
         source = "etc/apt/sources.list.d/cdrom.sources R "
@@ -452,7 +460,6 @@ def remaster(iso, tree, changes, files, out, work, removed):
         "Try or Install Ubuntu", "sysVoid development image (Ubuntu 26.10)").replace(
         "set timeout=30", "set timeout=5"))
     if ART in files:
-        themed_boot(tree, files, work, changes)
         config = grub.read_text().replace("sysVoid development image (Ubuntu 26.10)", "sysVoid OS")
         config = config.replace("Ubuntu (safe graphics)", "sysVoid OS (safe graphics)")
         grub.write_text(config.replace("loadfont unicode", """loadfont unicode
@@ -478,7 +485,7 @@ export theme"""))
                 checksum = digest(changes[name], "md5")
             print(f"{checksum}  ./{name}", file=output)
         for name, data in changes.items():
-            if not (tree / name).exists():
+            if name not in (BASE, LIVE) and not (tree / name).exists():
                 print(f"{digest(data, 'md5')}  ./{name}", file=output)
     changes[sums.name] = sums
     image = out / "sysvoid-26.10-dev-amd64.iso"

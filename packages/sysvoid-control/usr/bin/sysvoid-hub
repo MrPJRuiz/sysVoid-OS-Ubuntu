@@ -6,6 +6,7 @@ import runpy
 import subprocess
 import sys
 import struct
+import shutil
 import threading
 
 BIN = Path("/usr/bin")
@@ -20,6 +21,7 @@ SETUP = [
     ("Protect your installation", "Choose a snapshot destination. Back up personal files separately.", ["sysvoid-control", "Recovery"]),
 ]
 START = [
+    ("Manage software", "Review installed Windows and Linux applications", ["sysvoid-hub", "--manage"]),
     ("Finish setup", "Personalize, import files and protect this PC", ["sysvoid-hub", "--setup"]),
     ("Files", "Home, downloads and drives  ·  Super + E", ["nautilus", "--new-window", str(Path.home())]),
     ("Apps and games", "Find installed programs, shortcuts and games", ["sysvoid-hub"]),
@@ -27,6 +29,7 @@ START = [
     ("Fix a problem", "Check this PC and choose a repair", ["sysvoid-control", "Help"]),
 ]
 TOOLS = [
+    ("Files shortcuts", "Add or remove Files actions for preview, Windows programs and terminal", ["sysvoid-files"]),
     ("Network shares", "Browse local servers and NAS storage", ["nautilus", "network:///"]),
     ("Accessibility", "Text size, contrast, keyboard and reduced motion", ["gnome-control-center", "universal-access"]),
     ("Bluetooth", "Pair controllers, headphones and other devices", ["gnome-control-center", "bluetooth"]),
@@ -116,8 +119,46 @@ def local_files(home, limit=3000):
                     return
 
 
+def managed():
+    """List sources separately. Leave removals to their normal confirmation flows."""
+    rows = []
+    manager = BIN / "sysvoid-app-manager"
+    if manager.exists():
+        api = runpy.run_path(str(manager))
+        for title, profile, engine, kind, _ in api["inventory"](api["ROOT"]):
+            rows.append((title, f"Windows  ·  {profile}  ·  {kind}  ·  {engine}",
+                         [("Manage", [str(manager)]), ("Uninstaller", [str(manager), "--tools", profile, "uninstaller"])]))
+    catalog = runpy.run_path(str(BIN / "sysvoid-control"))["CATALOG"]
+    for command, store in [
+            (["dpkg-query", "-W", "-f=${db:Status-Abbrev} ${Package}\n", *catalog], "Ubuntu"),
+            (["snap", "list"], "Snap"),
+            (["flatpak", "list", "--app", "--columns=application"], "Flatpak")]:
+        if not shutil.which(command[0]):
+            continue
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, timeout=6)
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+        for line in result.stdout.splitlines():
+            if store == "Ubuntu":
+                fields = line.split()
+                if len(fields) == 2 and fields[0] == "ii" and fields[1] in catalog:
+                    title = catalog[fields[1]][0]
+                    rows.append((title, "Ubuntu  ·  " + fields[1], [("Review removal", ["sysvoid-control", "Software"])]))
+            elif store == "Snap":
+                fields = line.split()
+                if len(fields) >= 6 and fields[0][0].islower() and fields[0].replace("-", "").isalnum():
+                    rows.append((fields[0], "Snap  ·  " + fields[1], [("Store", ["xdg-open", "snap://" + fields[0]])]))
+            elif line.strip():
+                rows.append((line.strip(), "Flatpak  ·  Review application permissions",
+                             [("Permissions", ["gnome-control-center", "applications"])]))
+    return sorted(rows, key=lambda row: row[0].casefold())
+
+
 def collect(page, Gio):
     rows = []
+    if page == "Manage":
+        return managed()
     if page == "Setup":
         return [(title, detail, [("Open", cmd)]) for title, detail, cmd in SETUP]
     console = page == "Console"
@@ -308,6 +349,9 @@ def main():
                         first = action
                     tile.append(action)
                 content.append(tile)
+            if page == "Manage":
+                status.set_text("Windows profiles, curated Ubuntu packages and available stores. Use Refresh after changes.")
+                return
             if page == "Setup":
                 status.set_text("All steps are optional. Close this window when finished. Reopen from Start.")
                 return
@@ -334,6 +378,10 @@ def main():
                 (b.add_css_class if key == name else b.remove_css_class)("on")
             items.clear()
             query.set_text("")
+            if name == "Manage":
+                query.set_property("placeholder-text", "Manage software · Filter by name, source or profile")
+            else:
+                query.set_property("placeholder-text", "Search by title, platform or profile")
             if name == "Search":
                 query.grab_focus()
             scroll.set_child(None)
@@ -412,7 +460,7 @@ def main():
         poll = None
         win.connect("close-request", stop)
         win.present()
-        select("Setup" if "--setup" in sys.argv else "Console" if "--console" in sys.argv else "Search" if "--search" in sys.argv else "Library")
+        select("Manage" if "--manage" in sys.argv else "Setup" if "--setup" in sys.argv else "Console" if "--console" in sys.argv else "Search" if "--search" in sys.argv else "Library")
     app.connect("activate", start)
     return app.run([sys.argv[0]])
 

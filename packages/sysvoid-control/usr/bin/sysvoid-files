@@ -1,0 +1,72 @@
+#!/usr/bin/python3 -I
+"""Install optional per-user Nautilus actions without replacing existing scripts."""
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+
+ACTIONS = {"Preview file": "preview", "Run with Windows Compatibility": "windows",
+           "Open terminal here": "terminal"}
+
+
+def configure(folder, enable):
+    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    for label, action in ACTIONS.items():
+        script = folder / ("sysVoid - " + label)
+        content = '#!/bin/sh\nexec /usr/bin/sysvoid-files ' + action + ' "$@"\n'
+        if script.is_symlink():
+            continue
+        if enable:
+            try:
+                with script.open("x") as stream:
+                    stream.write(content)
+                script.chmod(0o700)
+            except FileExistsError:
+                continue
+        elif script.is_file() and script.read_bytes() == content.encode():
+            script.unlink()
+
+
+def command(action, path):
+    if action == "terminal":
+        return ["ptyxis", "--new-window"]
+    if not path.is_file():
+        raise ValueError("Select one local file.")
+    if action == "windows" and path.suffix.lower() in (".exe", ".msi"):
+        return ["sysvoid-windows", "open", str(path)]
+    if action == "preview":
+        if path.suffix.lower() in (".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp", ".avif", ".heic"):
+            return ["xdg-open", str(path)]
+        if path.suffix.lower() in (".txt", ".log", ".md", ".csv", ".json", ".ini") and path.stat().st_size <= 2**20:
+            return ["zenity", "--text-info", "--width=760", "--height=540", "--filename=" + str(path)]
+        raise ValueError("Choose an image or a text file up to 1 MiB.")
+    raise ValueError("Choose a trusted EXE or MSI.")
+
+
+def main():
+    if len(sys.argv) == 1:
+        selection = subprocess.run(["zenity", "--list", "--title=Files actions",
+            "--text=Right-click a local file in Files, then open Scripts. Existing scripts are preserved.",
+            "--column=Action", "Add shortcuts", "Remove shortcuts"], capture_output=True, text=True)
+        if selection.returncode:
+            return
+        data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+        configure(data / "nautilus/scripts", selection.stdout.strip() == "Add shortcuts")
+        return
+    if len(sys.argv) != 3:
+        raise ValueError("Choose one local item.")
+    path = Path(sys.argv[2]).absolute()
+    cmd = command(sys.argv[1], path)
+    if sys.argv[1] == "windows" and subprocess.call(["zenity", "--question", "--default-cancel",
+            "--no-markup", "--text=Windows programs can access personal files. Open only if you trust this file."]):
+        return
+    cwd = path if path.is_dir() else path.parent
+    subprocess.Popen(cmd, cwd=cwd if sys.argv[1] == "terminal" else None)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (OSError, ValueError) as exc:
+        subprocess.run(["zenity", "--error", "--no-markup", "--text=" + str(exc)])

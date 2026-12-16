@@ -131,7 +131,7 @@ function mugSteam(actor, pos) {
     };
 }
 
-function skyMotion(actor, m, name, wet) {
+function skyMotion(actor, m, name, wet, fog = false) {
     let clock = 0;
     const clouds = [];
     if (name !== 'sun' && (name !== 'night' || wet)) {
@@ -150,7 +150,36 @@ function skyMotion(actor, m, name, wet) {
             clouds.push(cloud);
         }
     }
+    const mist = [];
+    if (fog) {
+        for (let i = 0; i < 3; i++) {
+            const bank = sprite(actor, 680, 160, cr => {
+                cr.scale(1, 0.23);
+                const g = new Cairo.RadialGradient(340, 340, 0, 340, 340, 340);
+                g.addColorStopRGBA(0, 0.85, 0.82, 0.97, 0.4);
+                g.addColorStopRGBA(1, 0.7, 0.69, 0.88, 0);
+                cr.setSource(g);
+                cr.paint();
+            });
+            mist.push(bank);
+        }
+    }
     const bat = name === 'night';
+    let star;
+    let meteorDelay = 42 + Math.random() * 54;
+    if (bat && !wet) {
+        star = sprite(actor, 126, 50, cr => {
+            const g = new Cairo.LinearGradient(0, 46, 120, 3);
+            g.addColorStopRGBA(0, 0.7, 0.56, 1, 0.93);
+            g.addColorStopRGBA(1, 1, 0.9, 1, 0);
+            cr.setSource(g);
+            cr.moveTo(3, 46);
+            cr.lineTo(122, 2);
+            cr.setLineWidth(1.5);
+            cr.stroke();
+        });
+        star.hide();
+    }
     const flock = [];
     let delay = 12 + Math.random() * 24;
     if (!wet && (bat || name === 'sun')) {
@@ -182,11 +211,28 @@ function skyMotion(actor, m, name, wet) {
         clouds.forEach((c, i) => c.set_position(
             Math.round(((m.width + 440) * (i + 0.5) / 3 + clock * (6 + i * 4)) % (m.width + 440)) - 440,
             Math.round(m.height * (0.02 + i * 0.068))));
+        mist.forEach((bank, i) => bank.set_position(
+            Math.round(((m.width + 680) * i / 3 + clock * (12 + 3 * i)) % (m.width + 680)) - 680,
+            Math.round(m.height * (0.49 + i * 0.08))));
+        let shooting = false;
+        if (star) {
+            meteorDelay -= dt;
+            if (meteorDelay < -1.6) {
+                star.hide();
+                meteorDelay = 80 + Math.random() * 100;
+            } else if (meteorDelay < 0) {
+                const t = -meteorDelay / 1.6;
+                star.set_position(Math.round(m.width * 0.45 - 310 * t), Math.round(m.height * 0.05 + t * 114));
+                star.opacity = Math.round(Math.sin(t * Math.PI) * 210);
+                star.show();
+                shooting = true;
+            }
+        }
         if (!flock.length)
             return;
         delay -= dt;
         if (delay > 0)
-            return;
+            return shooting;
         const duration = bat ? 8 : 13;
         if (-delay > duration) {
             flock.forEach(a => a.hide());
@@ -336,7 +382,7 @@ export default class Rain extends Extension {
                 continue;
             }
             const steam = mugSteam(actor, mugPosition(monitor, uri, mode));
-            const sky = current ? skyMotion(actor, monitor, this.lastScene, current.cloudy) : null;
+            const sky = current ? skyMotion(actor, monitor, this.lastScene, current.cloudy, current.fog) : null;
             const count = this.effect === 'Still' ? 0 : Math.min(180, Math.round(monitor.width * monitor.height / 27000) * density);
             for (let i = 0; i < count; i++) {
                 const rain = this.effect === 'Rain';

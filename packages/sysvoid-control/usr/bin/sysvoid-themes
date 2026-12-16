@@ -76,7 +76,7 @@ def forecast(city):
         effect = "Rain"
     else:
         effect = "Still"
-    return dict(effect=effect, day=bool(c["is_day"]), sunny=code == 0, cloudy=code >= 3, time=c["time"],
+    return dict(effect=effect, day=bool(c["is_day"]), sunny=code == 0, fog=code in (45, 48), cloudy=code >= 3, time=c["time"],
                 sunrise=daily.get("sunrise", [None])[0], sunset=daily.get("sunset", [None])[0])
 
 

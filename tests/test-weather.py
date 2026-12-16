@@ -19,6 +19,7 @@ class WeatherTest(unittest.TestCase):
                 data = dict(weather_code=code, is_day=day, time=1000)
                 with patch.dict(forecast.__globals__, request=lambda *a, **kw: {"current": data}):
                     result = forecast(city)
+                self.assertEqual(result["fog"], code == 45)
                 self.assertEqual(result["sunny"], code == 0)
                 self.assertEqual(result["effect"], expected)
                 self.assertEqual(result["day"], bool(day))

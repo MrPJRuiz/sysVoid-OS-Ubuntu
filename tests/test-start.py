@@ -1,4 +1,5 @@
 import runpy
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -17,6 +18,30 @@ class Start(unittest.TestCase):
             if command[0] == "sysvoid-control" and len(command) > 1:
                 self.assertIn(command[1], control["SECTIONS"])
         self.assertTrue(hub["matches"](rows, "import windows"))
+
+    def test_files(self):
+        files = runpy.run_path(str(BIN / "sysvoid-files"))
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            other = folder / "sysVoid - Preview file"
+            other.write_text("preserve")
+            files["configure"](folder, True)
+            self.assertEqual(len(list(folder.iterdir())), 3)
+            files["configure"](folder, False)
+            self.assertEqual(other.read_text(), "preserve")
+            exe = folder / "a file; test.EXE"
+            exe.touch()
+            self.assertEqual(files["command"]("windows", exe), ["sysvoid-windows", "open", str(exe)])
+            with self.assertRaises(ValueError):
+                files["command"]("preview", exe)
+
+    def test_managed_catalog(self):
+        from unittest.mock import patch
+        hub = runpy.run_path(str(BIN / "sysvoid-hub"))
+        with patch.dict(hub["managed"].__globals__, BIN=BIN), patch("shutil.which", side_effect=lambda c: c == "dpkg-query"), patch("subprocess.run") as run:
+            run.return_value.stdout = "ii  vlc\nrc  gimp\nii  unknown\n"
+            rows = hub["managed"]()
+            self.assertEqual([r[0] for r in rows], ["VLC media player"])
 
     def test_defaults(self):
         data = (ROOT / "theme/defaults/00-sysvoid").read_text()

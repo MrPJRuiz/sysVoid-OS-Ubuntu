@@ -341,6 +341,7 @@ def main():
                                       ("Game backups", Path.home() / ".local/share/sysvoid/saved-games")):
                     if folder.is_dir():
                         tool(str(folder), title, "nautilus", str(folder))
+                tool("Add or remove preview, terminal and Windows actions under Files → Scripts.", "File actions", "sysvoid-files")
                 tool("Inspect usage before removing large files.", "Disk usage", "baobab")
                 tool("Review NVMe volumes, partitions and device health.", "Disks", "gnome-disks")
                 tool("Copy a Windows user folder into a new import directory.", "Import files", "sysvoid-transfer", "migrate")
@@ -354,6 +355,7 @@ def main():
                 tool("Need larger text, more contrast or keyboard controls?", "Accessibility", "gnome-control-center", "universal-access")
                 page.append(label("Alt + Space opens Start. Super + E opens Files. Super + V opens clipboard options. Ctrl + Shift + Esc opens activity."))
             elif section == "Software":
+                tool("Browse installed Windows profiles, catalog apps and available stores together.", "Manage software", "sysvoid-hub", "--manage")
                 tool("Review Windows shortcuts, repairs and vendor uninstallers.", "Windows programs", "sysvoid-app-manager")
                 tool("Review installed desktop applications and their permissions.", "Installed apps", "gnome-control-center", "applications")
                 page.append(label("Choose apps and tools to install from your package sources.", "brand"))

@@ -56,9 +56,9 @@ for (const suffix of ['', ...Object.keys(palettes).map(n => '/' + n)]) {
 }
 for (const name of Object.keys(palettes)) {
     for (const wet of [true,false]) {
-        const tick=skyMotion(actor,{width:1920,height:1080},name,wet);
+        const tick=skyMotion(actor,{width:1920,height:1080},name,wet,wet);
         let frames=0;
-        for(let i=0;i<1100;i++) if(tick(0.05)) frames++;
+        for(let i=0;i<2100;i++) if(tick(0.05)) frames++;
         check((frames>0) === (!wet && ['sun','night'].includes(name)));
     }
 }
