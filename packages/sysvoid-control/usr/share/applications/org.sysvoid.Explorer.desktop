@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=sysVoid Explorer
-Comment=Browse folders and preview local files
-Exec=sysvoid-explorer %f
-Icon=org.gnome.Nautilus
-Categories=System;FileTools;FileManager;
-Keywords=Files;Folders;Storage;Explorer;

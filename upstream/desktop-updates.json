@@ -24,7 +24,9 @@
     "xserver-xorg-video-nvidia-620"
   ],
   "manual": [
+    "clamav",
     "ffmpeg",
+    "gnome-sushi",
     "gstreamer1.0-libav",
     "gstreamer1.0-plugins-bad",
     "gstreamer1.0-plugins-base",
@@ -56,11 +58,15 @@
     "mesa-vulkan-drivers",
     "nvidia-driver-620-open",
     "openjdk-27-jdk",
+    "python3-nautilus",
     "webp",
     "webp-pixbuf-loader"
   ],
   "additions": [
     "ca-certificates-java",
+    "clamav",
+    "clamav-base",
+    "clamav-freshclam",
     "cpp-16",
     "cpp-16-x86-64-linux-gnu",
     "deja-dup",
@@ -69,6 +75,16 @@
     "g++-16-x86-64-linux-gnu",
     "gcc-16",
     "gcc-16-x86-64-linux-gnu",
+    "gir1.2-glygtk4-2",
+    "gir1.2-gst-plugins-base-1.0",
+    "gir1.2-gtksource-5",
+    "gir1.2-javascriptcoregtk-6.0",
+    "gir1.2-lokdocview-0.1",
+    "gir1.2-nautilus-4.1",
+    "gir1.2-papers-4.0",
+    "gir1.2-webkit-6.0",
+    "gnome-sushi",
+    "gstreamer1.0-gtk4",
     "gstreamer1.0-libav",
     "gstreamer1.0-plugins-bad",
     "gstreamer1.0-plugins-extra",
@@ -98,6 +114,7 @@
     "libcc1-0",
     "libchromaprint1",
     "libcjson1",
+    "libclamav12",
     "libcodec2-1.2",
     "libcpuinfo0",
     "libcrypto++8t64",
@@ -142,6 +159,7 @@
     "libjxl-tools",
     "libkvazaar7",
     "libleptonica6",
+    "liblibreofficekitgtk",
     "liblilv-0-0",
     "liblqr-1-0",
     "liblrdf0",
@@ -156,6 +174,7 @@
     "libmpeg2-4",
     "libmpeg2encpp-2.2-0",
     "libmplex2-2.2-0",
+    "libmspack0t64",
     "libmysofa1",
     "libneon27t64",
     "libnice10",
@@ -197,6 +216,7 @@
     "libraw1394-11",
     "libraw25",
     "libre2-11",
+    "libreofficekit-data",
     "librist4",
     "librtmp1",
     "librubberband3",
@@ -275,6 +295,7 @@
     "openjdk-27-jdk-headless",
     "openjdk-27-jre",
     "openjdk-27-jre-headless",
+    "python3-nautilus",
     "restic",
     "timeshift",
     "timgm6mb-soundfont",
@@ -344,6 +365,21 @@
       "Filename": "pool/main/c/ca-certificates-java/ca-certificates-java_20260311ubuntu0.26.10.2_all.deb",
       "SHA512": "75203f535c6a6e24288d8a025699604b66027cc03446d31e7941eec02caedb378cb354a004299874695609f9b893a463c98a97d7f3ff6852ba5878d3fe45eaf7",
       "Version": "20260311ubuntu0.26.10.2"
+    },
+    "clamav": {
+      "Filename": "pool/main/c/clamav/clamav_1.5.5+dfsg-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "3bbcd2241500c721836bcb8b2a9e31b9d7a5ec6aba72cf978c148284cc0d2ec95e33d5ac67af0c66ce71f9fe09f120681fb15c718f606aea74732680f02146f1",
+      "Version": "1.5.5+dfsg-0ubuntu0.26.10.1"
+    },
+    "clamav-base": {
+      "Filename": "pool/main/c/clamav/clamav-base_1.5.5+dfsg-0ubuntu0.26.10.1_all.deb",
+      "SHA512": "d233003c6dd80ff12dd5979f8f25f677b08d5f31e3aae72d2ee2901b22c0f3221fefcd5f977242222ddd9e3be042fbceb21cd3ba85e643afbeaa5d3610b768e4",
+      "Version": "1.5.5+dfsg-0ubuntu0.26.10.1"
+    },
+    "clamav-freshclam": {
+      "Filename": "pool/main/c/clamav/clamav-freshclam_1.5.5+dfsg-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "7a9a8915881515693ab65d4ae2d3b8c3cabbac9eee72097b477fb1d82a0e56fcba68a0d07e74df8e000b1fe60ef43a1f3786ad74eb8609af4120e1af1d2fcb8b",
+      "Version": "1.5.5+dfsg-0ubuntu0.26.10.1"
     },
     "cloud-init": {
       "Filename": "pool/main/c/cloud-init/cloud-init_26.2-0ubuntu3~26.10.2_all.deb",
@@ -495,6 +531,21 @@
       "SHA512": "2180e0cb359c87fcb86eb8e0ee52df6f5d6a0cddfe23568645a2096972af423889d4098f13baf5d18504f8fc7b567f3e2b9d1173716ad29a365468c30126b6a7",
       "Version": "51.0-0ubuntu1.3"
     },
+    "gir1.2-glygtk4-2": {
+      "Filename": "pool/main/g/glycin/gir1.2-glygtk4-2_2.2.1+ds-1ubuntu2_amd64.deb",
+      "SHA512": "44a199f88c230fae12b8c59811067ac683e190cf2bd22a70a1b99e4ef0df24499234d547a758e011eb0180e4243b03db6da2a73fb2cce56b888eb91150112ca4",
+      "Version": "2.2.1+ds-1ubuntu2"
+    },
+    "gir1.2-gst-plugins-base-1.0": {
+      "Filename": "pool/main/g/gst-plugins-base1.0/gir1.2-gst-plugins-base-1.0_1.28.7-1ubuntu0.3_amd64.deb",
+      "SHA512": "1d55704372d7abd1b21b73b5da6ed161c3f3c4775af4fb1843c554832154cf84c7fff9b59ff812db8185d96c9d0020efe514f979fe650fb241866eb7ebf37907",
+      "Version": "1.28.7-1ubuntu0.3"
+    },
+    "gir1.2-gtksource-5": {
+      "Filename": "pool/main/g/gtksourceview5/gir1.2-gtksource-5_5.22.0-2_amd64.deb",
+      "SHA512": "29cb75432b99e850f7b1e2abc4d066ff16de081219d6e86bf93813db2e836cc5d11b4ca56551c37857bf631023902ea75dcd5d1574de80acbdac71706360683f",
+      "Version": "5.22.0-2"
+    },
     "gir1.2-ibus-1.0": {
       "Filename": "pool/main/i/ibus/gir1.2-ibus-1.0_1.5.34-1ubuntu3.1_amd64.deb",
       "SHA512": "fb3334f75eca9c250a0293990fa75ba31579047ebf5a37deaf8eb2d1a3661d4e29d9ef00ebe60ac24a1c8e4fc2710d927f0392345e2327b2a7c86183264f0afe",
@@ -504,6 +555,21 @@
       "Filename": "pool/main/w/webkit2gtk/gir1.2-javascriptcoregtk-4.1_2.52.6-1ubuntu1.1_amd64.deb",
       "SHA512": "86b91550141a428dbbd5bea0693af8918692fce00e771464bfa0ca3f0cb10c0172b5ec4eb9e5aac7dc4cd39161c69cdd3d4e0649c876b2fa4c529df6ffa9b584",
       "Version": "2.52.6-1ubuntu1.1"
+    },
+    "gir1.2-javascriptcoregtk-6.0": {
+      "Filename": "pool/main/w/webkit2gtk/gir1.2-javascriptcoregtk-6.0_2.52.6-1ubuntu1.1_amd64.deb",
+      "SHA512": "e4a971a4aa0feef362151d12b46cc00f179684bde472ddde0f040059d472fc78d41dbeaa426772c362b8928f536011c7bcbc34c0bc151a633df8a64a42da008b",
+      "Version": "2.52.6-1ubuntu1.1"
+    },
+    "gir1.2-lokdocview-0.1": {
+      "Filename": "pool/main/libr/libreoffice/gir1.2-lokdocview-0.1_26.8.2.2-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "1664122247174bd97fd0c8d36d9726f25aa6f1e7ad777eef275a18cdaea679333a68751f3e5aa05d1ca72653419d449ddab700e0cc96b8c8342ea393421895d5",
+      "Version": "4:26.8.2.2-0ubuntu0.26.10.1"
+    },
+    "gir1.2-nautilus-4.1": {
+      "Filename": "pool/main/n/nautilus/gir1.2-nautilus-4.1_51.0.1-0ubuntu3_amd64.deb",
+      "SHA512": "25f7a2468737240c254b5fc21d50c143717b92c61cb9acb7e804c458c91ed5c7569f7694506acc50b90bb7ad74bf2a7c892c4ec197d29040c6e7194ccaca1eae",
+      "Version": "1:51.0.1-0ubuntu3"
     },
     "gir1.2-nm-1.0": {
       "Filename": "pool/main/n/network-manager/gir1.2-nm-1.0_1.58.1-1ubuntu3.1_amd64.deb",
@@ -515,10 +581,20 @@
       "SHA512": "771c6149fa8ff0625a23757c0c815a4ef062ea4be32f944c7583b1db8fdfebb572df6da8941f2cbaccd8e72ed2cbf811c484bde2146dddc3857128636fc5d0e9",
       "Version": "1.58.0-1ubuntu0.1"
     },
+    "gir1.2-papers-4.0": {
+      "Filename": "pool/main/p/papers/gir1.2-papers-4.0_51.0-0ubuntu1_amd64.deb",
+      "SHA512": "d8fd15927569a6625e1b380b8656bc9a43d1572cf0760ad14f252f42c65d057b6b51b327b6e8d127d0971057a9aeb85a931bbd2a7ab8c31aef63cbf08a630b9d",
+      "Version": "51.0-0ubuntu1"
+    },
     "gir1.2-soup-3.0": {
       "Filename": "pool/main/libs/libsoup3/gir1.2-soup-3.0_3.6.6-1ubuntu3.2_amd64.deb",
       "SHA512": "8aa79a95f5fbe08672196cf9352dab39b1a9c1537ee0e52126ce134ed9dc496c9d34cd1c8eacf9d71b07881a80e3bedcaa0fd29a3b71b1ed1ef6ed69fc25f39f",
       "Version": "3.6.6-1ubuntu3.2"
+    },
+    "gir1.2-webkit-6.0": {
+      "Filename": "pool/main/w/webkit2gtk/gir1.2-webkit-6.0_2.52.6-1ubuntu1.1_amd64.deb",
+      "SHA512": "d0ab00f6787fde5610ca37beb81d0b15168f828f224f8d16c09cf4fd807b8d0ab184b000ccaae30d4528410c41b1da7b86882bd03e913f94af5e1c2aa398caf3",
+      "Version": "2.52.6-1ubuntu1.1"
     },
     "gir1.2-webkit2-4.1": {
       "Filename": "pool/main/w/webkit2gtk/gir1.2-webkit2-4.1_2.52.6-1ubuntu1.1_amd64.deb",
@@ -530,6 +606,11 @@
       "SHA512": "c2b0c94acebc353bf96f7613bcc46fb3f43fa93c70b88879f66a124b09b79b23907c8a523625752efdd2e63eada38d361439337f337e0999137500ac9f41d583",
       "Version": "51.0-0ubuntu1.1"
     },
+    "gnome-sushi": {
+      "Filename": "pool/universe/g/gnome-sushi/gnome-sushi_51.0-0ubuntu1_amd64.deb",
+      "SHA512": "1f4a9cf96ef1d6ced1551731ee7a88c38edc2528dfcc0c9a69cd9f2f153f592da4df2ec20f02a3a4abd99e86b56cba35d61c2932b9adc0b0aaa84425a9150318",
+      "Version": "51.0-0ubuntu1"
+    },
     "gstreamer1.0-alsa": {
       "Filename": "pool/main/g/gst-plugins-base1.0/gstreamer1.0-alsa_1.28.7-1ubuntu0.3_amd64.deb",
       "SHA512": "51ebdd26a318e3d6557605f4a1b829cc243dea126b8faf0371b593d41c15d50e46a2f5e17a1a7c142469418c03672a6d9ef13016641e575e30248a3efcce2b11",
@@ -539,6 +620,11 @@
       "Filename": "pool/main/g/gst-plugins-base1.0/gstreamer1.0-gl_1.28.7-1ubuntu0.3_amd64.deb",
       "SHA512": "a34d3ad626a66ebe6be10b8ff415e2a1bec50e87272f4247a70ce1a599c4c6fa3e74437d914e9302fd8bbbb476cba2f1f4ac2dada2de4df23c839da54bae0b4a",
       "Version": "1.28.7-1ubuntu0.3"
+    },
+    "gstreamer1.0-gtk4": {
+      "Filename": "pool/main/r/rust-gst-plugin-gtk4/gstreamer1.0-gtk4_0.15.2-1ubuntu2_amd64.deb",
+      "SHA512": "b2e7fd1c7257da46bd3fd5ea5a5ab3cd75618d81a62a5db2bc5ce66a042579065b9a72f579445ca10e77232b71256d1f2edcd8adbdeaca4b7cfd5ea74a512feb",
+      "Version": "0.15.2-1ubuntu2"
     },
     "gstreamer1.0-libav": {
       "Filename": "pool/universe/g/gst-libav1.0/gstreamer1.0-libav_1.28.7-1_amd64.deb",
@@ -829,6 +915,11 @@
       "Filename": "pool/universe/c/cjson/libcjson1_1.7.19-2_amd64.deb",
       "SHA512": "1f6656d1a70bf35f0c7dbba46f99a18a78f02994f69e05555c5263052a354f5a84bfe2fefe14e76977079f39402e243ae5ef8bfaa6cd080f4742937445eb2506",
       "Version": "1.7.19-2"
+    },
+    "libclamav12": {
+      "Filename": "pool/main/c/clamav/libclamav12_1.5.5+dfsg-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "060c5890fd9762be30985fbb57b51ea031e80152124f35644695950bf9da20083b22abfcf2edaf6176ef6a8a6c23fe1c220bb9dade0160a45c29aedf416c5824",
+      "Version": "1.5.5+dfsg-0ubuntu0.26.10.1"
     },
     "libcodec2-1.2": {
       "Filename": "pool/universe/c/codec2/libcodec2-1.2_1.2.0-5_amd64.deb",
@@ -1200,6 +1291,11 @@
       "SHA512": "ecc196d61f0e11190426c272b6a59dd09418e9bac8280e71ea737d2ad774fb0fa6d4c24f05c6799e3085ec02fc07ee52c3d00f9aa8e9b9895792739a91dbcdc6",
       "Version": "1.86.0-1ubuntu0.26.10.1"
     },
+    "liblibreofficekitgtk": {
+      "Filename": "pool/main/libr/libreoffice/liblibreofficekitgtk_26.8.2.2-0ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "8fa8a40e708726747b38dda854ffe95f5c7ec55069fdffad70678e880a73c06702c598aee4338f2010cf3eace01f2e3dd59b0c196f3bc7f6c62daca8b0f6efb6",
+      "Version": "4:26.8.2.2-0ubuntu0.26.10.1"
+    },
     "liblilv-0-0": {
       "Filename": "pool/universe/l/lilv/liblilv-0-0_0.28.0-2_amd64.deb",
       "SHA512": "4955cdf281c0f59542d0a6aa84fe86ed0f0e6f1e2acfc6b631d6bde67f12a4adc75e41e030935dd651ddbc95627637face9af9fc7a544cd263f22e9f06ade59e",
@@ -1274,6 +1370,11 @@
       "Filename": "pool/universe/m/mjpegtools/libmplex2-2.2-0_2.2.1-3_amd64.deb",
       "SHA512": "4cef9e9a65b585d571de40a5437363c92576aefd85c63e05d02154b25975c7d95979a0f19fc2b4132619c43ab204c47b667c1f0d8f94fcd1197a8b263beab60d",
       "Version": "1:2.2.1-3"
+    },
+    "libmspack0t64": {
+      "Filename": "pool/main/libm/libmspack/libmspack0t64_0.11-1.1ubuntu0.26.10.1_amd64.deb",
+      "SHA512": "687a8a906f5cf2fdda70a39ddb58621707a8b22a5af38c55bc4623860a4945ee84c7ce5aa6b5451fa98518ea9b7a4406cc4ee844227f6febc8d27f8aff4fbd53",
+      "Version": "0.11-1.1ubuntu0.26.10.1"
     },
     "libmysofa1": {
       "Filename": "pool/universe/libm/libmysofa/libmysofa1_1.3.5+dfsg-1ubuntu1_amd64.deb",
@@ -1579,6 +1680,11 @@
       "Filename": "pool/main/r/re2/libre2-11_20251105-1build1_amd64.deb",
       "SHA512": "524c8472523c516adef068f937c8fcd16f542d65d3554fe09ab7c908812eb2d56eb1b7adbceeda26e1efc49d5616c3c65221db6e6d1890a760d660393e69d6db",
       "Version": "20251105-1build1"
+    },
+    "libreofficekit-data": {
+      "Filename": "pool/main/libr/libreoffice/libreofficekit-data_26.8.2.2-0ubuntu0.26.10.1_all.deb",
+      "SHA512": "8ff5db7e9e1d61e9d8650b1959bc59dfdffa229ead293139a30fd80a7429792ffe95f0d4cd0b45b989c1d60e3ce0f1bf2ca0d6186ec68b77c82ff4f6fe5960d0",
+      "Version": "4:26.8.2.2-0ubuntu0.26.10.1"
     },
     "librest-1.0-0": {
       "Filename": "pool/main/libr/librest/librest-1.0-0_0.10.2-1ubuntu0.26.10.1_amd64.deb",
@@ -2294,6 +2400,11 @@
       "Filename": "pool/main/p/pyjwt/python3-jwt_2.13.0-1ubuntu1.1_all.deb",
       "SHA512": "bf55e1b43834c6a3d14d9f00931df04205b2ae56ec813142e89bb6944f88763cab72beedae2bfe6ded55d0b640248b3bcd91ae1c7d7cf64dd6f949b578fce5ec",
       "Version": "2.13.0-1ubuntu1.1"
+    },
+    "python3-nautilus": {
+      "Filename": "pool/universe/n/nautilus-python/python3-nautilus_4.1.0-2_amd64.deb",
+      "SHA512": "c1a5d03b480a6382dc1cdaea6045241d23fab14e9312ce2589632b5eb7a0a8ffade6c3188c5e34f1945200ae06f577d8f827703a1c39e45fb099e0eaf9048694",
+      "Version": "4.1.0-2"
     },
     "python3-oauthlib": {
       "Filename": "pool/main/p/python-oauthlib/python3-oauthlib_3.3.1-2ubuntu0.1_all.deb",

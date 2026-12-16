@@ -410,7 +410,9 @@ def main():
     run.add_argument("profile")
     run.add_argument("file")
     run.add_argument("args", nargs=argparse.REMAINDER)
-    sub.add_parser("open").add_argument("file", nargs="?")
+    opening = sub.add_parser("open")
+    opening.add_argument("file", nargs="?")
+    opening.add_argument("--install", action="store_true", help="Show installer guidance and choose a reusable profile")
     opts = parser.parse_args()
     if os.geteuid() == 0:
         parser.error("Run as a normal desktop user")
@@ -443,9 +445,10 @@ def main():
             hints = ", ".join(sorted(dependencies)) or "No known runtime imports detected"
             engine = "GE-Proton" if proton_profile(location(suggested)) and proton_available() else (
                 "Wine + Vulkan" if suggested.startswith("game-vulkan-") else "Wine")
-            opts.profile = dialog("--entry", "--no-markup", "--ok-label=Run",
+            purpose = "Choose a profile for this installer. Reuse it for updates." if opts.install else "Run Windows application"
+            opts.profile = dialog("--entry", "--no-markup", "--ok-label=Install" if opts.install else "--ok-label=Run",
                                   "--entry-text=" + suggested,
-                                  "--text=" + f"{path}\n\n{WARNING}\n\nSuggested engine · {engine}  {api or ''}\nRuntime hints · {hints}\n\nReuse the same profile for this app and its updates.\nFor a new game, use proton-my-game for GE-Proton or game-vulkan-my-game for Wine with Vulkan.\n\nWindows profile:")
+                                  "--text=" + f"{purpose}\n{path}\n\n{WARNING}\n\nSuggested engine · {engine}  {api or ''}\nRuntime hints · {hints}\n\nReuse the same profile for this app and its updates.\nFor a new game, use proton-my-game for GE-Proton or game-vulkan-my-game for Wine with Vulkan.\n\nWindows profile:")
             opts.args = []
             base = location(opts.profile)
             if proton_profile(base) and (proton_available() or base.exists()):

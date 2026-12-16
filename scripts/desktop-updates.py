@@ -25,6 +25,7 @@ MEDIA = ("libheif-plugins-all", "libheif-examples", "heif-gdk-pixbuf", "heif-thu
          "gstreamer1.0-libav", "gstreamer1.0-tools", "libdvdnav4", "libdvdread8t64",
          "mesa-va-drivers", "mesa-vulkan-drivers", "libgl1-mesa-dri",
          "linux-firmware-amd-graphics", "linux-firmware-hwe-amd-graphics")
+FILES = ("python3-nautilus", "gnome-sushi", "clamav")
 NVIDIA = ("nvidia-driver-620-open", "linux-modules-nvidia-620-open-generic")
 
 
@@ -57,7 +58,7 @@ def plan(status, config=None):
                                        "--no-remove", "dist-upgrade"], text=True)
     summary += subprocess.check_output(["apt-get", *opts, "-s", "--no-install-recommends",
                                         "--no-remove", "install", "gcc-16", "g++-16", "make",
-                                        "libc6-dev", "binutils", "timeshift", "deja-dup", *MEDIA], text=True)
+                                        "libc6-dev", "binutils", "timeshift", "deja-dup", *MEDIA, *FILES], text=True)
     drivers = subprocess.check_output(["apt-get", *opts, "-s", "--no-install-recommends",
                                        "--no-remove", "install", *NVIDIA], text=True)
     common = {line.split()[1] for line in summary.splitlines() if line.startswith("Inst ")}
@@ -85,7 +86,7 @@ def plan(status, config=None):
     if sorted(records) != names:
         raise ValueError("Incomplete package metadata")
     return {"release": "stonking", "snapshot": date.today().isoformat(),
-            "nvidia": sorted(optional), "manual": sorted(MEDIA + NVIDIA),
+            "nvidia": sorted(optional), "manual": sorted(MEDIA + NVIDIA + FILES),
             "additions": sorted(additions), "packages": dict(sorted(records.items()))}
 
 

@@ -340,8 +340,8 @@ def main():
                 for folder_label, folder in (("Home", Path.home()), ("Windows profiles", Path.home() / ".local/share/sysvoid/windows"),
                                       ("Game backups", Path.home() / ".local/share/sysvoid/saved-games")):
                     if folder.is_dir():
-                        tool(str(folder), folder_label, "sysvoid-explorer", str(folder))
-                tool("Add or remove preview, terminal and Windows actions under Files → Scripts.", "File actions", "sysvoid-files")
+                        tool(str(folder), folder_label, "nautilus", str(folder))
+                tool("Right-click in Files for sysVoid actions. Press Space to preview. Manage optional legacy scripts here.", "File actions", "sysvoid-files")
                 tool("Inspect usage before removing large files.", "Disk usage", "baobab")
                 tool("Review NVMe volumes, partitions and device health.", "Disks", "gnome-disks")
                 tool("Copy a Windows user folder into a new import directory.", "Import files", "sysvoid-transfer", "migrate")

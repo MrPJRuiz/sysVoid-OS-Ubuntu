@@ -18,7 +18,7 @@ clock-show-weekday=true
 
 [org/gnome/shell]
 enabled-extensions=['rain@sysvoid.local']
-favorite-apps=['org.sysvoid.Search.desktop','org.sysvoid.Explorer.desktop','firefox_firefox.desktop','org.gnome.Ptyxis.desktop','org.gnome.TextEditor.desktop','org.sysvoid.Hub.desktop','org.sysvoid.Control.desktop','org.gnome.Settings.desktop']
+favorite-apps=['org.sysvoid.Search.desktop','org.gnome.Nautilus.desktop','firefox_firefox.desktop','org.gnome.Ptyxis.desktop','org.gnome.TextEditor.desktop','org.sysvoid.Hub.desktop','org.sysvoid.Control.desktop','org.gnome.Settings.desktop']
 
 [org/gnome/shell/extensions/dash-to-dock]
 dock-position='BOTTOM'
@@ -49,8 +49,8 @@ toggle-message-tray=['<Super>m']
 show-screenshot-ui=['Print','<Super><Shift>s']
 
 [org/gnome/settings-daemon/plugins/media-keys]
-home=@as []
-custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid0/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid1/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid2/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid3/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid4/']
+home=['<Super>e']
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid0/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid1/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid2/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid3/']
 
 [org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid0]
 name='Start'
@@ -71,8 +71,3 @@ command='sysvoid-control Performance'
 name='App search'
 binding='<Super>r'
 command='sysvoid-hub --search'
-
-[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid4]
-name='File Explorer'
-binding='<Super>e'
-command='sysvoid-explorer'

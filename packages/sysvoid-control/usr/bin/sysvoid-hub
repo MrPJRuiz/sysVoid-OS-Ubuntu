@@ -23,13 +23,13 @@ SETUP = [
 START = [
     ("Manage software", "Review installed Windows and Linux applications", ["sysvoid-hub", "--manage"]),
     ("Finish setup", "Personalize, import files and protect this PC", ["sysvoid-hub", "--setup"]),
-    ("File Explorer", "Home, downloads and drives  ·  Super + E", ["sysvoid-explorer"]),
+    ("Files", "Home, downloads and drives  ·  Super + E", ["nautilus", "--new-window", str(Path.home())]),
     ("Apps and games", "Find installed programs, shortcuts and games", ["sysvoid-hub"]),
     ("Settings", "Manage the computer, updates and recovery", ["sysvoid-control"]),
     ("Fix a problem", "Check this PC and choose a repair", ["sysvoid-control", "Help"]),
 ]
 TOOLS = [
-    ("Files shortcuts", "Add or remove Files actions for preview, Windows programs and terminal", ["sysvoid-files"]),
+    ("Files shortcuts", "Manage optional legacy scripts. Right-click actions are built in.", ["sysvoid-files"]),
     ("Network shares", "Browse local servers and NAS storage", ["nautilus", "network:///"]),
     ("Accessibility", "Text size, contrast, keyboard and reduced motion", ["gnome-control-center", "universal-access"]),
     ("Bluetooth", "Pair controllers, headphones and other devices", ["gnome-control-center", "bluetooth"]),
@@ -54,7 +54,7 @@ TOOLS = [
     ("Sound", "Select audio devices and alert sounds", ["gnome-control-center", "sound"]),
     ("Notifications", "Choose which apps can show banners", ["gnome-control-center", "notifications"]),
     ("Window snapping", "Configure desktop tiling", ["gnome-control-center", "ubuntu"]),
-    ("File search", "Filter files and folders in Explorer", ["sysvoid-explorer"]),
+    ("File search", "Search in Files with Ctrl + F", ["nautilus", "--new-window", str(Path.home())]),
     ("Windows installer", "Open a trusted EXE or MSI and review runtime hints", ["sysvoid-windows", "open"]),
     ("Linux software", "Install applications from the software catalog", ["sysvoid-control", "Software"]),
     ("Windows programs", "Repair, pin, restore or remove installed software", ["sysvoid-app-manager"]),

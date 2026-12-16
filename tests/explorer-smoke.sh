@@ -1,62 +1,16 @@
 #!/bin/bash
-# Run inside an isolated dbus-run-session and xvfb-run with xdotool installed.
+# Run inside a disposable installed GNOME session.
 set -euo pipefail
-cd "$(dirname "$0")/.."
-root=$(mktemp -d)
-export HOME=$root GTK_A11Y=none GSK_RENDERER=cairo GDK_BACKEND=x11
-mkdir "$HOME/Folder with spaces"
-printf 'preview only\n' > "$HOME/Notes.txt"
-touch "$HOME/Test.exe"
-nautilus --gapplication-service &
-service=$!
-python3 packages/sysvoid-control/usr/bin/sysvoid-explorer "$HOME" &
-app=$!
-trap 'kill "$app" "$service" 2>/dev/null || true; rm -rf -- "$root"' EXIT
-wait_for() {
-    for _ in {1..50}; do
-        if "$@"; then return; fi
-        sleep .1
-    done
-    echo "Timed out waiting for $*" >&2
-    return 1
-}
-wait_for xdotool search --onlyvisible --name '^sysVoid Explorer$'
-sleep .5
-xdotool key Home Down space
-wait_for xdotool search --onlyvisible --name '^Notes.txt$'
-xdotool key Escape
-sleep .3
-# Raw X11 F2 keycode avoids xdotool injecting Alt with the Xvfb keymap.
-xdotool key 68
-wait_for xdotool search --onlyvisible --name '^Rename$'
-sleep .2
-xdotool key ctrl+a
-xdotool type Renamed.txt
-xdotool key Return
-wait_for test -f "$HOME/Renamed.txt"
-sleep .5
-xdotool mousemove 355 189 click 1 key ctrl+c Home Return
-sleep .5
-xdotool key ctrl+v
-copy="$HOME/Folder with spaces/Renamed.txt"
-wait_for test -f "$copy"
-cmp "$HOME/Renamed.txt" "$copy"
-sleep .4
-xdotool key Home Delete
-sleep .5
-xdotool key Right Return
-wait_for test -f "$HOME/.local/share/Trash/files/Renamed.txt"
-test ! -e "$copy"
-test -f "$HOME/Renamed.txt"
-xdotool mousemove 242 34 click 1
-sleep .5
-xdotool key End space
-wait_for xdotool search --onlyvisible --name '^Test.exe$'
-xdotool key Escape
-sleep .3
-xdotool key End ctrl+x Home Return
-sleep .5
-xdotool key ctrl+v
-wait_for test -f "$HOME/Folder with spaces/Test.exe"
-test ! -e "$HOME/Test.exe"
-echo 'Explorer preview, rename, copy, Trash and move passed.'
+for pkg in python3-nautilus gnome-sushi clamav nautilus; do
+    test "$(dpkg-query -W -f='${db:Status-Status}' "$pkg")" = installed
+done
+test ! -e /usr/bin/sysvoid-explorer
+test -f /usr/share/nautilus-python/extensions/sysvoid.py
+gsettings get org.gnome.settings-daemon.plugins.media-keys home | grep -F '<Super>e'
+gsettings get org.gnome.shell favorite-apps | grep -F org.gnome.Nautilus.desktop
+folder=$(mktemp -d)
+echo 'Preview in Files' > "$folder/Preview.txt"
+touch "$folder/Example.exe"
+nautilus --select "$folder/Preview.txt"
+echo "Press Space for the preview. Right-click Example.exe to inspect the Windows actions."
+echo "Test items are in $folder"

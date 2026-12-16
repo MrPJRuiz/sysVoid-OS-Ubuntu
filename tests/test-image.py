@@ -126,7 +126,7 @@ class ImageTests(unittest.TestCase):
         self.assertTrue(set(lock["nvidia"]) <= set(lock["additions"]))
         self.assertIn("nvidia-driver-620-open", lock["nvidia"])
         self.assertIn("linux-modules-nvidia-620-open-generic", lock["nvidia"])
-        for package in ("openjdk-27-jdk", "ffmpeg", "libavcodec-extra62",
+        for package in ("gnome-sushi", "python3-nautilus", "clamav", "openjdk-27-jdk", "ffmpeg", "libavcodec-extra62",
                         "gstreamer1.0-plugins-bad", "gstreamer1.0-plugins-ugly",
                         "linux-firmware-amd-graphics", "mesa-va-drivers"):
             self.assertIn(package, lock["packages"])

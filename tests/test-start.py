@@ -32,8 +32,28 @@ class Start(unittest.TestCase):
             exe = folder / "a file; test.EXE"
             exe.touch()
             self.assertEqual(files["command"]("windows", exe), ["sysvoid-windows", "open", str(exe)])
+            self.assertEqual(files["command"]("install", exe),
+                             ["sysvoid-windows", "open", "--install", str(exe)])
+            self.assertEqual(files["command"]("scan", exe)[-2:], ["--", str(exe)])
+            share = folder / "a #1"
+            share.mkdir()
+            self.assertEqual(files["command"]("admin", share),
+                             ["nautilus", "--new-window", "admin:" + share.as_uri()[5:]])
+            link = folder / "alias"
+            link.symlink_to(share)
+            with self.assertRaises(ValueError):
+                files["command"]("scan", link)
+            with self.assertRaises(ValueError):
+                files["command"]("admin", exe)
             with self.assertRaises(ValueError):
                 files["command"]("preview", exe)
+
+    def test_files_integration(self):
+        hub = runpy.run_path(str(BIN / "sysvoid-hub"))
+        self.assertEqual(next(cmd[0] for name, _, cmd in hub["START"] if name == "Files"), "nautilus")
+        extension = BIN.parent / "share/nautilus-python/extensions/sysvoid.py"
+        compile(extension.read_bytes(), str(extension), "exec")
+        self.assertFalse((BIN.parent / "share/applications/org.sysvoid.Explorer.desktop").exists())
 
     def test_managed_catalog(self):
         from unittest.mock import patch
@@ -57,9 +77,10 @@ class Start(unittest.TestCase):
         for shortcut in ("<Super>e", "<Super>v", "<Alt>space", "<Control><Shift>Escape"):
             self.assertEqual(data.count(shortcut), 1)
         self.assertIn("org.sysvoid.Search.desktop", data)
-        self.assertIn("org.sysvoid.Explorer.desktop", data)
-        self.assertIn("home=@as []", data)
-        self.assertIn("binding='<Super>e'\ncommand='sysvoid-explorer'", data)
+        self.assertIn("org.gnome.Nautilus.desktop", data)
+        self.assertIn("home=['<Super>e']", data)
+        self.assertFalse((BIN / "sysvoid-explorer").exists())
+        self.assertNotIn("sysvoid-explorer", data)
 
 
 if __name__ == "__main__":
