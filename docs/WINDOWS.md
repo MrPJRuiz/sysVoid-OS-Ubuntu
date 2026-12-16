@@ -15,8 +15,14 @@ updates. Choose another name for an independent Windows environment.
 Names accept lowercase letters, digits, hyphens and underscores, beginning
 with a letter or digit. On first login sysVoid sets per-user file associations for supported types
 when no explicit preference was found in the standard user mimeapps files.
-Open With remains available. On gaming images the launcher suggests a Vulkan
-profile for recognized Battle.net, EA, Epic, GOG and Ubisoft setup filenames.
+Open With remains available. With the optional GE-Proton and UMU packages, Windows Apps suggests
+proton-battlenet or proton-gog for Battle.net and GOG Galaxy setup. Other
+recognized game launchers use a Vulkan profile. The first UMU run requires
+internet access to download and verify the Steam Linux Runtime. Allow time
+for this before setup opens. See launcher.log in the profile if it fails.
+Existing Wine profiles remain separate. To try GE-Proton for another
+program choose a new name beginning with proton-. Use Windows Apps for
+these profiles. Gaming Center's local presets target its Wine profiles.
 Use the same game profile for a launcher, its patches and its games. Select
 the launcher from the installed application's menu to install games in it.
 
@@ -78,7 +84,9 @@ every 45 seconds for .lnk shortcuts. It creates native entries and removes
 its managed entries when source links disappear. It ignores Startup links.
 Icons use extracted Wine artwork where available, with a generic fallback.
 Desktop launchers can be pinned from an existing Start Menu shortcut.
-If a vendor creates no link, launch its installed EXE from Files.
+For known Battle.net and GOG Galaxy launcher paths the Proton profile
+also creates desktop entries directly. For other programs without a link,
+launch the installed EXE from Files.
 Review shortcuts before launching. They run with your account permissions.
 
 Close all applications in a profile before backing it up. Backups are local

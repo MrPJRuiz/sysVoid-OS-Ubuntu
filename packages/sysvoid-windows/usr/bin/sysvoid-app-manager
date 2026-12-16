@@ -50,6 +50,13 @@ def targets(base):
                     found[key] = (link, name, desktop)
         except (OSError, RuntimeError):
             continue
+    if (base / "umu").is_file():
+        for title, relative in (("Battle.net", "Program Files (x86)/Battle.net/Battle.net Launcher.exe"),
+                                ("GOG GALAXY", "Program Files/GOG Galaxy/GalaxyClient.exe")):
+            path = drive / relative
+            if path.is_file() and path.resolve().is_relative_to(drive.resolve()):
+                key = hashlib.sha256(title.casefold().encode()).hexdigest()[:24]
+                found[key] = (path, title, True)
     return found
 
 
@@ -117,6 +124,8 @@ def launch(base, key, app):
     match = targets(base).get(key)
     if not match:
         raise ValueError("Shortcut unavailable. Refresh Windows Apps.")
+    if (base / "umu").is_file():
+        return app["proton_run"](base, match[0], [])
     env = app["prepare"](base.name)
     if base.name.startswith("game-vulkan-"):
         env["WINEDLLOVERRIDES"] += ";d3d8,d3d9,d3d10core,d3d11,dxgi,d3d12,d3d12core=n;msvcp140,vcruntime140=n,b"
@@ -171,10 +180,13 @@ def service_msi(base, app, action):
     title = products[product]
     verb = "Uninstall" if action == "msi" else "Repair"
     dialog("--question", "--no-markup", "--default-cancel", "--text=" + verb + " " + title + "?")
-    env = app["prepare"](base.name)
     mode = "/x" if action == "msi" else "/fomus"
-    subprocess.run([app["BIN"] / "wine", "msiexec.exe", mode, product, "/passive", "/norestart"],
-                   env=env, cwd=base, check=True)
+    args = [mode, product, "/passive", "/norestart"]
+    if (base / "umu").is_file():
+        app["proton_run"](base, base / "prefix/drive_c/windows/system32/msiexec.exe", args)
+    else:
+        subprocess.run([app["BIN"] / "wine", "msiexec.exe", *args],
+                       env=app["prepare"](base.name), cwd=base, check=True)
     refresh(base)
     dialog("--info", "--no-markup", "--text=" + verb + " completed for " + title)
 
@@ -227,7 +239,10 @@ def manage(app):
             dialog("--info", "--text=Backup complete.")
         else:
             executable = "uninstaller" if action == "remove" else "winecfg"
-            subprocess.run([app["BIN"] / "wine", executable], env=app["prepare"](name), cwd=base, check=True)
+            if (base / "umu").is_file():
+                app["proton_run"](base, base / "prefix/drive_c/windows/system32" / (executable + ".exe"), [])
+            else:
+                subprocess.run([app["BIN"] / "wine", executable], env=app["prepare"](name), cwd=base, check=True)
             refresh(base)
 
 

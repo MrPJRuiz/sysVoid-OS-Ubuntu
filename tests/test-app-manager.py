@@ -65,6 +65,30 @@ class Manager(unittest.TestCase):
         with self.assertRaises(ValueError):
             manager["backup"](self.base, destination)
 
+    def test_keep_wine_profiles(self):
+        name = self.base.parent / "proton-battlenet"
+        self.assertTrue(launcher["proton_profile"](name))
+        name.mkdir()
+        (name / "ready").touch()
+        self.assertFalse(launcher["proton_profile"](name))
+        (name / "umu").touch()
+        self.assertTrue(launcher["proton_profile"](name))
+
+    @patch("subprocess.run")
+    def test_proton_launcher(self, proc):
+        (self.base / "umu").touch()
+        path = self.base / "prefix/drive_c/Program Files (x86)/Battle.net/Battle.net Launcher.exe"
+        path.parent.mkdir(parents=True)
+        path.touch()
+        manager["sync"](self.base, self.menu, self.desktop)
+        shortcut, = self.desktop.glob("*.desktop")
+        key = shortcut.read_text().split(" --launch test ")[1].splitlines()[0]
+        manager["launch"](self.base, key, {"proton_run": proc})
+        proc.assert_called_with(self.base, path, [])
+        path.unlink()
+        manager["sync"](self.base, self.menu, self.desktop)
+        self.assertFalse(shortcut.exists())
+
     def test_game_setup(self):
         for file, name in [("Battle.net-Setup.exe", "battlenet"), ("EpicInstaller.msi", "epic"),
                            ("EAappInstaller.exe", "ea"), ("UbisoftConnectInstaller.exe", "ubisoft"),

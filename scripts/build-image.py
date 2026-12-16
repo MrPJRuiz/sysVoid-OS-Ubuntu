@@ -126,7 +126,7 @@ def file_mode(name):
     return "755" if name == HOOK else "644"
 
 
-def stage_windows(files, runtime, work):
+def stage_windows(files, runtime, work, umu=None):
     locked = json.loads((ROOT / "upstream/windows-runtime.json").read_text())
     by_hash = {digest(path): path for path in runtime.glob("*.deb")}
     for name, metadata in locked.items():
@@ -135,7 +135,7 @@ def stage_windows(files, runtime, work):
             raise ValueError(f"Missing or mismatched runtime package: {name}")
         files[f"curtin/windows/{name}.deb"] = path
     output = work / "windows"
-    run("bash", ROOT / "scripts/build-windows.sh", output)
+    run("bash", ROOT / "scripts/build-windows.sh", output, *([umu] if umu else []))
     launcher, = output.glob("sysvoid-windows_*_amd64.deb")
     files["curtin/windows/sysvoid-windows.deb"] = launcher
 
@@ -169,7 +169,7 @@ def stage_updates(files, pool, python_deb, work):
     files["curtin/additions"] = additions
 
 
-def build(iso, profile, out, work, installer=None, windows=None, games=None, updates=None, python_deb=None, steam=None, extras=None):
+def build(iso, profile, out, work, installer=None, windows=None, games=None, updates=None, python_deb=None, steam=None, extras=None, umu=None):
     if digest(iso) != LOCK["sha256"]:
         raise ValueError("Input differs from pinned ISO")
     tree = work / "tree"
@@ -194,6 +194,8 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
     files = profile_files(profile, original)
     if bool(updates) != bool(python_deb) or (updates and ART not in files):
         raise ValueError("Offline upgrades require the sysVoid profile, --updates and --python-deb")
+    if umu and not extras:
+        raise ValueError("UMU requires GE-Proton in the extras package")
     if extras and not steam:
         raise ValueError("Extras require the updated Steam image")
     if steam:
@@ -215,7 +217,7 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
         if updates:
             stage_updates(files, updates, python_deb, work)
         if windows:
-            stage_windows(files, windows, work)
+            stage_windows(files, windows, work, umu)
             if games:
                 output = work / "games"
                 run("python3", ROOT / "scripts/build-games.py", games, output)
@@ -375,7 +377,8 @@ if __name__ == "__main__":
     parser.add_argument("--python-deb", type=Path, help="trusted local sysVoid CPython package")
     parser.add_argument("--steam", type=Path, help="verified Steam pool for private gaming images")
     parser.add_argument("--extras", type=Path, help="locally built developer tools and GE-Proton")
+    parser.add_argument("--umu", type=Path, help="locked UMU launcher zipapp tar archive")
     args = parser.parse_args()
     args.output.mkdir()
     with tempfile.TemporaryDirectory(dir=args.output.resolve().parent, prefix="sysvoid-") as tmp:
-        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer, args.windows, args.games, args.updates, args.python_deb, args.steam, args.extras)
+        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer, args.windows, args.games, args.updates, args.python_deb, args.steam, args.extras, args.umu)

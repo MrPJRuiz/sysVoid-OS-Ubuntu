@@ -110,3 +110,19 @@ Refresh pinned archives and bump the extras package version for each tool
 update. The custom CPython, LLVM, Go and GE-Proton builds require a new
 package for updates. Check the source archive root names, Steam tool path
 and tests on each refresh. Keep private packages outside source control.
+
+## Non-Steam Proton integration
+
+Use the [UMU 1.4.4 release](https://github.com/Open-Wine-Components/umu-launcher/releases/tag/1.4.4)
+zipapp with the extras package. The build checks the archive SHA256 before
+extracting the bundled Python launcher. No binary or vendor installer goes
+in the source repository.
+
+```sh
+curl -fL https://github.com/Open-Wine-Components/umu-launcher/releases/download/1.4.4/umu-launcher-1.4.4-zipapp.tar -o "$work/umu.tar"
+```
+
+Pass `--umu "$work/umu.tar"` to the image builder, or pass that archive as
+the second argument of scripts/build-windows.sh for package testing.
+The login session uses Ubuntu's python3 to invoke UMU. Steam account
+credentials are unnecessary for this separate launcher path.

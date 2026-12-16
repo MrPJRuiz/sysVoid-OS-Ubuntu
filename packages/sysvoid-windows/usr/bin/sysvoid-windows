@@ -24,6 +24,8 @@ def location(name):
 
 def prepare(name):
     base = location(name)
+    if (base / "umu").exists():
+        raise ValueError("Open a Proton profile through Windows Apps.")
     base.mkdir(parents=True, exist_ok=True, mode=0o700)
     if base.is_symlink() or base.stat().st_uid != os.getuid():
         raise ValueError("Invalid profile directory")
@@ -90,6 +92,53 @@ def recommendation(file):
         if stem.startswith(prefix):
             return profile
     return None
+
+
+UMU = Path("/usr/lib/sysvoid-windows/umu-run")
+GE = Path("/usr/share/steam/compatibilitytools.d/GE-Proton11-19-x86_64")
+
+
+def proton_available():
+    return UMU.is_file() and (GE / "proton").is_file()
+
+
+def proton_profile(base):
+    # Never convert an existing Wine profile.
+    return (base / "umu").is_file() or (base.name.startswith("proton-") and not base.exists())
+
+
+def proton_run(base, file, args):
+    if not proton_available():
+        raise ValueError("This profile needs the sysVoid GE-Proton and UMU packages.")
+    if not proton_profile(base):
+        raise ValueError("Choose a new proton- profile to keep existing settings.")
+    base.mkdir(mode=0o700, parents=True, exist_ok=True)
+    prefix = base / "prefix"
+    if base.is_symlink() or prefix.is_symlink() or base.stat().st_uid != os.getuid():
+        raise ValueError("Invalid Proton profile directory")
+    (base / "umu").touch()
+    prefix.mkdir(mode=0o700, exist_ok=True)
+    env = dict(os.environ, WINEPREFIX=str(prefix), PROTONPATH=str(GE),
+               GAMEID="umu-battlenet" if "battlenet" in base.name else "umu-default")
+    for key in ("WINELOADER", "WINESERVER", "WINEDLLPATH", "WINEARCH", "WINEDLLOVERRIDES"):
+        env.pop(key, None)
+    with (base / "launcher.log").open("ab") as log:
+        child = subprocess.Popen(["/usr/bin/python3", UMU, file, *args], env=env,
+                                 cwd=file.parent, stdout=log, stderr=log)
+        while True:
+            if (prefix / "drive_c/windows/system32").is_dir() and not (base / "ready").exists():
+                (base / "ready").touch()
+            try:
+                code = child.wait(timeout=2)
+                break
+            except subprocess.TimeoutExpired:
+                continue
+    if (prefix / "drive_c/windows/system32").is_dir():
+        (base / "ready").touch()
+        sync_links(base.name)
+    if code:
+        raise ValueError(f"Launcher exited with code {code}. See {base / 'launcher.log'}")
+    return code
 
 
 def sync_links(profile):
@@ -182,17 +231,23 @@ def main():
                         suggested = candidate.name
                         game = None
                         break
-            suggested = "game-vulkan-" + game if game else suggested
+            if game:
+                suggested = ("proton-" if game in ("battlenet", "gog") and proton_available()
+                             else "game-vulkan-") + game
             opts.profile = dialog("--entry", "--no-markup", "--ok-label=Run",
                                   "--entry-text=" + suggested,
                                   "--text=" + f"{path}\n\n{WARNING}\n\nWindows profile (reuse the same name for this app):")
             opts.args = []
-            location(opts.profile)
+            base = location(opts.profile)
+            if proton_profile(base) and (proton_available() or base.exists()):
+                return proton_run(base, path, [])
             selected = re.fullmatch(r"game-(vulkan|wine)-([a-z0-9][a-z0-9_-]{0,35})", opts.profile)
             install_dependencies(path, opts.profile)
             if selected and Path("/usr/bin/sysvoid-games").is_file():
                 return subprocess.run(["/usr/bin/sysvoid-games", "--renderer", selected[1],
                                        "--profile", selected[2], path]).returncode
+        if proton_profile(location(opts.profile)) and (proton_available() or location(opts.profile).exists()):
+            return proton_run(location(opts.profile), path, opts.args)
         result = subprocess.run(command(path, opts.args), env=prepare(opts.profile), cwd=path.parent)
         sync_links(opts.profile)
         if result.returncode and opts.action == "open":
