@@ -32,7 +32,7 @@ def snapshot_args(reason):
 
 
 def perform(action, packages):
-    if action == "install":
+    if action in ("install", "remove"):
         if not packages or not set(packages) <= APPS:
             raise ValueError("Invalid catalog selection")
     elif packages or action not in {"snapshot", "update", "driver", "check"}:
@@ -40,6 +40,14 @@ def perform(action, packages):
     def run(*args):
         print("Running", *args, flush=True)
         subprocess.run(args, check=True, stdin=subprocess.DEVNULL)
+    if action == "remove":
+        # Refuse removals which cascade beyond the explicit catalog selection.
+        result = subprocess.check_output(["apt-get", "--simulate", "remove", *packages], text=True)
+        changes = {line.split()[1].split(":")[0] for line in result.splitlines() if line.startswith("Remv ")}
+        if changes != set(packages) or any(line.startswith(("Inst ", "Purg ")) for line in result.splitlines()):
+            raise ValueError("Removal would change other packages or the selection is not installed.")
+        run("apt-get", "-y", "remove", *packages)
+        return
     if action in ("update", "check", "install", "driver"):
         run("apt-get", "-o", "APT::Update::Error-Mode=any", "update")
     if action == "check":

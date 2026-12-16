@@ -209,6 +209,9 @@ def main():
             return 0
         except ValueError as error:
             parser.error(str(error))
+    if not (opt.check or opt.directx_setup) and Path("/usr/bin/sysvoid-session").is_file():
+        session = runpy.run_path("/usr/bin/sysvoid-session")
+        opt.preset, opt.metrics = session["game_args"](opt.preset, opt.renderer, opt.metrics, session["current"]())
     if opt.renderer == "wine" and (opt.gpu is not None or opt.choose_gpu):
         parser.error("GPU selection requires the Vulkan renderer")
     if opt.renderer == "wine" and (opt.metrics or opt.preset == "quiet"):
@@ -281,6 +284,9 @@ def main():
             with tempfile.TemporaryDirectory(dir=base) as temp:
                 installer = support["native_directx"](Path.home() / ".cache/sysvoid/directx", Path(temp))
                 return subprocess.run(app["command"](installer, []), cwd=temp, env=env).returncode
+        if (Path.home() / ".config/sysvoid/low-latency").is_file():
+            env.setdefault("PIPEWIRE_LATENCY", "128/48000")
+            env.setdefault("PULSE_LATENCY_MSEC", "10")
         args = performance(app["command"](path, opt.args), env, opt.preset, opt.metrics)
         result = subprocess.run(args, cwd=path.parent, env=env)
         app["sync_links"](profile)

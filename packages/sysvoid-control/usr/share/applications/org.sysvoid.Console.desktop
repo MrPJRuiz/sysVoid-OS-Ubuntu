@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=sysVoid Game Console
+Icon=applications-other
+Exec=/usr/bin/sysvoid-hub --console
+Categories=Utility;

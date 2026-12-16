@@ -56,3 +56,5 @@ The signed October 13 snapshot resolves all 1,804 ISO DEB entries to
 1,012 source versions. The upstream base-files sample rebuild passed on
 Ubuntu 26.10 amd64. See [source mirror and downstream builds](docs/SOURCE-MIRROR.md)
 for scope and checkpoint instructions.
+
+See [Universal desktop development](docs/UNIVERSAL.md) for App Center, performance profiles, migration, testing and roadmap coverage.

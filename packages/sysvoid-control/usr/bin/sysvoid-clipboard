@@ -1,0 +1,71 @@
+#!/usr/bin/python3 -I
+"""Deliberately opt-in text history, limited to this open window."""
+import gi
+gi.require_version("Gtk", "4.0")
+from gi.repository import Gtk, Gdk, GLib
+
+
+def activate(app):
+    if app.get_active_window():
+        app.get_active_window().present()
+        return
+    win = Gtk.ApplicationWindow(application=app, title="sysVoid Clipboard", default_width=550, default_height=440)
+    root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    root.set_margin_start(18)
+    root.set_margin_end(18)
+    root.set_margin_top(18)
+    root.set_margin_bottom(18)
+    win.set_child(root)
+    root.append(Gtk.Label(label="Enabling history can capture passwords and private text. "
+        "Keep up to 15 short text clips in memory while this window is open. Pause to clear history.",
+        wrap=True, xalign=0))
+    toggle = Gtk.CheckButton(label="Remember copied text during this session")
+    root.append(toggle)
+    scroll = Gtk.ScrolledWindow(vexpand=True)
+    root.append(scroll)
+    clips = []
+    board = Gdk.Display.get_default().get_clipboard()
+    generation = 0
+
+    def draw():
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        scroll.set_child(box)
+        for value in clips:
+            button = Gtk.Button(label=" ".join(value.split())[:60])
+            button.connect("clicked", lambda _, v=value: board.set(v))
+            box.append(button)
+
+    def received(board, result, request):
+        try:
+            text = board.read_text_finish(result)
+        except GLib.Error:
+            return
+        if request != generation or not toggle.get_active() or not text or len(text) > 4096:
+            return
+        clips[:] = [text] + [c for c in clips if c != text][:14]
+        draw()
+
+    def capture(board):
+        if toggle.get_active():
+            board.read_text_async(None, received, generation)
+
+    def clear(*_):
+        nonlocal generation
+        generation += 1
+        clips.clear()
+        draw()
+
+    handle = board.connect("changed", capture)
+    def close(*_):
+        board.disconnect(handle)
+        clear()
+        return False
+
+    toggle.connect("toggled", clear)
+    win.connect("close-request", close)
+    win.present()
+
+
+app = Gtk.Application(application_id="org.sysvoid.Clipboard")
+app.connect("activate", activate)
+raise SystemExit(app.run())

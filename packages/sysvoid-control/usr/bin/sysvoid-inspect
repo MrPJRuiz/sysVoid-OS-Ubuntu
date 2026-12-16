@@ -1,0 +1,60 @@
+#!/usr/bin/python3 -I
+"""Local, on-demand diagnostics. No uploads and no automatic fixes."""
+from pathlib import Path
+import shutil
+import subprocess
+import runpy
+import sys
+
+HELP = {
+    "Packages": "Check pending updates and package configuration in Control Center before installing games.",
+    "Services": "Inspect failed units with systemctl --failed and review the journal.",
+    "Browser": "Review the default browser in Settings.",
+    "Secure Boot": "Review firmware state and installed driver signatures before changing GPU drivers.",
+    "Vulkan hardware": "Check the GPU driver and Vulkan device selection in Gaming Center. A VM may lack GPU passthrough.",
+    "Components": "Review missing packages against the image manifest.",
+    "ChatGPT launcher": "Check the browser integration package.",
+}
+
+
+def suggestions(report):
+    return [HELP.get(k, "Review " + k) for k, v in report["checks"].items() if not v["pass"]]
+
+
+def diagnose():
+    api = runpy.run_path("/usr/bin/sysvoid-report")
+    report = api["report"]()
+    lines = ["SYSVOID   /   HEALTH", "Kernel " + report["kernel"]]
+    for k, v in report["checks"].items():
+        lines.append(("OK     " if v["pass"] else "Review     ") + k)
+    lines += ["", "Recommendations", *suggestions(report)]
+    free = shutil.disk_usage("/").free / 2**30
+    lines.append(f"Root filesystem has {free:.1f} GiB free.")
+    if free < 10:
+        lines.append("Move large game libraries or backups before updating.")
+    for title, cmd in [
+        ("Memory pressure", ["cat", "/proc/pressure/memory"]),
+        ("Swap", ["swapon", "--show"]), ("Trim schedule", ["systemctl", "is-enabled", "fstrim.timer"]),
+        ("Storage", ["lsblk", "-d", "-o", "NAME,MODEL,ROTA,SIZE,TRAN"]),
+        ("Boot time", ["systemd-analyze", "time"]), ("Power", ["powerprofilesctl", "get"]),
+        ("Audio", ["wpctl", "status"]), ("Driver and Vulkan", ["sysvoid-games", "--list-gpus"]),
+        ("Recent crash records", ["coredumpctl", "--no-pager", "-n", "5", "list"]),
+        ("Cached firmware inventory", ["fwupdmgr", "get-devices", "--no-unreported-check", "--no-metadata-check"])]:
+        code, output = api["capture"](*cmd)
+        lines.extend(["", title, output[:3200] or ("Unavailable or no records" if code else "None")])
+    for sensor in Path("/sys/class/hwmon").glob("*/temp*_input"):
+        try:
+            title = (sensor.parent / "name").read_text().strip()
+            lines.append(f"{title}  {sensor.stem}  {int(sensor.read_text()) / 1000:.1f} °C")
+        except (ValueError, OSError):
+            continue
+    return "\n".join(lines)
+
+
+if __name__ == "__main__":
+    if "--text" in sys.argv:
+        print(diagnose())
+    else:
+        view = subprocess.Popen(["zenity", "--text-info", "--title=sysVoid Health", "--width=820",
+                                 "--height=620"], stdin=subprocess.PIPE, text=True)
+        view.communicate(diagnose())

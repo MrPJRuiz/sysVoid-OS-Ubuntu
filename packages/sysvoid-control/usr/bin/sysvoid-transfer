@@ -1,0 +1,103 @@
+#!/usr/bin/python3 -I
+"""Copy personal data without merging profiles. Exchange settings without executable content."""
+import json
+import os
+from pathlib import Path
+import runpy
+import shutil
+import stat
+import subprocess
+import sys
+
+FOLDERS = ("Documents", "Pictures", "Music", "Videos", "Saved Games", "Favorites")
+
+
+def migrate(source, dest, selected):
+    if not selected or not set(selected) <= set(FOLDERS) or dest.resolve().is_relative_to(source.resolve()):
+        raise ValueError("Choose personal folders and a separate destination.")
+    found = []
+    def fail(error):
+        raise error
+    for folder in selected:
+        base = source / folder
+        if base.is_symlink() or not base.is_dir():
+            raise ValueError("Folder unavailable: " + folder)
+        for root, dirs, files in os.walk(base, onerror=fail):
+            for name in files:
+                path = Path(root) / name
+                if stat.S_ISREG(path.lstat().st_mode):
+                    found.append(path)
+    if not found:
+        raise ValueError("No regular files found.")
+    required = sum(p.stat().st_size for p in found)
+    if shutil.disk_usage(dest.parent).free < required + 1024**3:
+        raise ValueError("Keep at least 1 GiB free after import.")
+    dest.mkdir(mode=0o700)
+    marker = dest / "INCOMPLETE"
+    marker.touch()
+    for path in found:
+        target = dest / path.relative_to(source)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as src, target.open("xb") as dst:
+            shutil.copyfileobj(src, dst, 1024**2)
+    marker.unlink()
+    return len(found)
+
+
+def exchange(api, path, name, export):
+    if export:
+        theme = api["validate"](json.loads(api["LIBRARY"].read_text())[name])
+        with path.open("x") as stream:
+            json.dump({k: v for k, v in theme.items() if k != "wall"}, stream, indent=2)
+    else:
+        if not path.is_file() or path.stat().st_size > 8192:
+            raise ValueError("Choose a small sysVoid settings file.")
+        theme = json.loads(path.read_text())
+        if not isinstance(theme, dict) or "wall" in theme:
+            raise ValueError("Only portable appearance settings are allowed.")
+        api["save"](api["LIBRARY"], name, dict(theme, wall=api["WALL"]))
+
+
+def ask(*args):
+    result = subprocess.run(["zenity", "--title=sysVoid Transfer", "--no-markup", *args],
+                            text=True, stdout=subprocess.PIPE)
+    if result.returncode:
+        raise SystemExit(0)
+    return result.stdout.rstrip("\n")
+
+
+def main(action):
+    if action == "migrate":
+        source = Path(ask("--file-selection", "--directory", "--title=Choose a mounted Windows user folder"))
+        choices = [v for f in FOLDERS if (source / f).is_dir() and not (source / f).is_symlink()
+                   for v in ("FALSE", f)]
+        if not choices:
+            raise ValueError("Choose a user folder with Documents, Pictures or other personal folders.")
+        folders = ask("--list", "--checklist", "--column=Copy", "--column=Folder", *choices).split("|")
+        parent = Path(ask("--file-selection", "--directory", "--title=Choose a destination for a new copy"))
+        dest = parent / "Windows import"
+        ask("--question", "--default-cancel", "--text=Copy selected folders to " + str(dest) +
+            "? Links are skipped. Treat imported files as untrusted.")
+        return f"Copied {migrate(source, dest, folders)} files to {dest}"
+    api = runpy.run_path("/usr/bin/sysvoid-themes")
+    export = action == "export"
+    if export:
+        names = json.loads(api["LIBRARY"].read_text()) if api["LIBRARY"].exists() else {}
+        if not names:
+            raise ValueError("Save a preset in Theme Studio first.")
+        name = ask("--list", "--column=Saved preset", "--", *names)
+        path = Path(ask("--file-selection", "--save", "--filename=theme.json"))
+    else:
+        path = Path(ask("--file-selection"))
+        name = ask("--entry", "--text=New preset name")
+    exchange(api, path, name, export)
+    return "Settings exported without personal images." if export else "Reopen Theme Studio to load the imported preset."
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    try:
+        result = main(sys.argv[1])
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        result = str(error)
+    ask("--info", "--text=" + result)

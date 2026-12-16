@@ -1,5 +1,6 @@
 <schemalist>
   <schema id="org.sysvoid.rain" path="/org/sysvoid/rain/">
+    <key name="effect" type="s"><choices><choice value="Rain"/><choice value="Snow"/><choice value="Fireflies"/></choices><default>'Rain'</default></key>
     <key name="density" type="i"><range min="0" max="3"/><default>1</default></key>
     <key name="battery" type="b"><default>false</default></key>
   </schema>

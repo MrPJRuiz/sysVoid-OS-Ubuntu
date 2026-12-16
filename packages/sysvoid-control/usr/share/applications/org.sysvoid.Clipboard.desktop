@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=sysVoid Clipboard
+Icon=edit-paste
+Exec=/usr/bin/sysvoid-clipboard
+Categories=Utility;

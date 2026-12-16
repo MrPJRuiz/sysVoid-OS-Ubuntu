@@ -270,9 +270,12 @@ def main():
                         break
             if game:
                 suggested = launcher_profile(game)
+            hints = ", ".join(sorted(dependency_hints(path))) or "No known runtime imports detected"
+            engine = "GE-Proton" if proton_profile(location(suggested)) and proton_available() else (
+                "Wine + Vulkan" if suggested.startswith("game-vulkan-") else "Wine")
             opts.profile = dialog("--entry", "--no-markup", "--ok-label=Run",
                                   "--entry-text=" + suggested,
-                                  "--text=" + f"{path}\n\n{WARNING}\n\nReuse the same profile for this app and its updates.\nFor a new game, use proton-my-game for GE-Proton or game-vulkan-my-game for Wine with Vulkan.\n\nWindows profile:")
+                                  "--text=" + f"{path}\n\n{WARNING}\n\nSuggested engine · {engine}\nRuntime hints · {hints}\n\nReuse the same profile for this app and its updates.\nFor a new game, use proton-my-game for GE-Proton or game-vulkan-my-game for Wine with Vulkan.\n\nWindows profile:")
             opts.args = []
             base = location(opts.profile)
             if proton_profile(base) and (proton_available() or base.exists()):

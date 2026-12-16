@@ -11,17 +11,19 @@ UUID = "rain@sysvoid.local"
 LIBRARY = Path.home() / ".config/sysvoid/themes.json"
 ACCENTS = {"purple": "#bf77ff", "green": "#39c684", "blue": "#6caaff", "teal": "#37c8be",
            "pink": "#f47caa", "orange": "#ff9735", "red": "#ff635c", "yellow": "#edc33b", "slate": "#92a7bb"}
-DEFAULT = dict(wall=WALL, accent="purple", dark=True, dock="Floating", rain=1, battery=False,
+DEFAULT = dict(wall=WALL, accent="purple", dark=True, dock="Floating", effect="Rain", rain=1, battery=False,
                icons="sysVoid", animations=False)
 DOCK = "org.gnome.shell.extensions.dash-to-dock"
 
 
 def validate(item):
+    if isinstance(item, dict) and "effect" not in item:
+        item = dict(item, effect="Rain")
     if not isinstance(item, dict) or set(item) != set(DEFAULT):
         raise ValueError("Incomplete theme")
     if any(type(item[k]) is not type(v) for k, v in DEFAULT.items()):
         raise ValueError("Invalid theme value")
-    if (item["accent"] not in ACCENTS or item["dock"] not in ("Floating", "Taskbar", "Left")
+    if (item["effect"] not in ("Rain", "Snow", "Fireflies") or item["accent"] not in ACCENTS or item["dock"] not in ("Floating", "Taskbar", "Left")
             or item["icons"] not in ("sysVoid", "Yaru", "Adwaita") or item["rain"] not in range(4)
             or not Path(item["wall"]).is_absolute()):
         raise ValueError("Unsupported theme setting")
@@ -149,9 +151,10 @@ def main():
         option("dock", "Dock", {k: k for k in ("Floating", "Taskbar", "Left")})
         option("animations", "Desktop animations")
         both.append(label("LIVE WALLPAPER", "eyebrow"))
-        option("rain", "Rain", dict(zip("0123", ("Off", "Light", "Steady", "Heavy"))))
-        option("battery", "Rain on battery")
-        both.append(label("Rain pauses during full-screen games."))
+        option("effect", "Effect", {k: k for k in ("Rain", "Snow", "Fireflies")})
+        option("rain", "Density", dict(zip("0123", ("Off", "Light", "Steady", "Heavy"))))
+        option("battery", "Animate on battery")
+        both.append(label("Animation pauses during full-screen games."))
         foot = box()
         status = label("Save a copy to keep a preset. Apply changes the desktop.")
         status.set_hexpand(True)
@@ -272,17 +275,17 @@ def main():
                 ui.set_boolean("enable-animations", item["animations"]),
                 bar.set_string("dock-position", "LEFT" if item["dock"] == "Left" else "BOTTOM"),
                 bar.set_boolean("extend-height", item["dock"] == "Taskbar"),
-                rain.set_int("density", item["rain"]), rain.set_boolean("battery", item["battery"])]
+                rain.set_string("effect", item["effect"]), rain.set_int("density", item["rain"]), rain.set_boolean("battery", item["battery"])]
             status.set_text("Theme applied." if all(results) else "Some settings are managed by the system.")
             if item["rain"] and shell.get_boolean("disable-user-extensions"):
-                status.set_text("Theme applied. Turn on GNOME extensions to see rain.")
+                status.set_text("Theme applied. Turn on GNOME extensions to see motion.")
 
         current = dict(DEFAULT, dark=ui.get_string("color-scheme") == "prefer-dark",
                        accent=ui.get_string("accent-color"), icons=ui.get_string("icon-theme"),
                        dock="Left" if bar.get_string("dock-position") == "LEFT" else
                        ("Taskbar" if bar.get_boolean("extend-height") else "Floating"),
                        animations=ui.get_boolean("enable-animations"),
-                       rain=rain.get_int("density"), battery=rain.get_boolean("battery"))
+                       effect=rain.get_string("effect"), rain=rain.get_int("density"), battery=rain.get_boolean("battery"))
         current["wall"] = unquote(urlparse(bg.get_string("picture-uri-dark" if current["dark"] else "picture-uri")).path)
         try:
             display(validate(current))

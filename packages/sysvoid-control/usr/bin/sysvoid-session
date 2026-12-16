@@ -1,0 +1,112 @@
+#!/usr/bin/python3 -I
+"""Reversible user settings. Do not restore preferences changed by the user mid-session."""
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+STATE = Path.home() / ".local/state/sysvoid/session"
+MODES = {
+    "Gaming": ("performance", False, False),
+    "Competitive": ("performance", False, False),
+    "Balanced": ("balanced", True, True),
+    "Creator": ("performance", False, True),
+    "Developer": ("balanced", True, False),
+    "Efficiency": ("power-saver", True, False),
+}
+KEYS = {"animations": ("org.gnome.desktop.interface", "enable-animations"),
+        "banners": ("org.gnome.desktop.notifications", "show-banners")}
+
+
+def settings(mode):
+    power, banners, animations = MODES[mode]
+    return dict(power=power, banners=str(banners).lower(), animations=str(animations).lower())
+
+
+def change(key, value=None):
+    if key == "power":
+        args = ["powerprofilesctl", "get"] if value is None else ["powerprofilesctl", "set", value]
+    else:
+        args = ["gsettings", "get" if value is None else "set", *KEYS[key]]
+        if value is not None:
+            args.append(value)
+    return subprocess.check_output(args, timeout=8, text=True, stderr=subprocess.STDOUT).strip()
+
+
+def write(path, obj):
+    with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False) as fp:
+        json.dump(obj, fp)
+    os.replace(fp.name, path)
+
+
+def apply(path, mode, call=change):
+    if path.exists():
+        raise ValueError("Restore your earlier profile first.")
+    saved = {"mode": mode, "values": {}}
+    for key, target in settings(mode).items():
+        try:
+            before = call(key)
+            if before == target:
+                continue
+            saved["values"][key] = [before, target]
+            write(path, saved)
+            call(key, target)
+        except (OSError, subprocess.SubprocessError):
+            print(key, "unavailable. Verify support in Settings.")
+    write(path, saved)
+    print(mode, "selected. Restore previous settings when finished.")
+
+
+def restore(path, call=change):
+    if not path.exists():
+        return
+    saved = json.loads(path.read_text())
+    for key, (before, target) in list(saved["values"].items()):
+        try:
+            if call(key) == target:
+                call(key, before)
+            del saved["values"][key]
+        except (OSError, subprocess.SubprocessError):
+            print("Could not restore", key)
+    if saved["values"]:
+        write(path, saved)
+        raise ValueError("Retry Restore when the service is available.")
+    path.unlink()
+    print("Previous settings restored.")
+
+
+def game_args(preset, renderer, metrics, mode):
+    if preset == "standard":
+        if mode in ("Gaming", "Competitive"):
+            preset = "boost"
+        elif mode == "Efficiency" and renderer == "vulkan":
+            preset = "quiet"
+    return preset, metrics or (mode == "Gaming" and renderer == "vulkan")
+
+
+def current():
+    try:
+        return json.loads(STATE.read_text())["mode"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("mode", choices=[*MODES, "Restore"])
+    mode = parser.parse_args().mode
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        with STATE.with_suffix(".lock").open("a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if mode == "Restore":
+                restore(STATE)
+            else:
+                apply(STATE, mode)
+    except (ValueError, OSError) as e:
+        sys.exit(str(e))

@@ -143,6 +143,8 @@ def choose(title, rows):
 def backup(source, dest):
     if source.is_symlink() or not (source / "ready").is_file() or dest.exists() or dest.is_symlink():
         raise ValueError("Choose an existing profile and an unused destination.")
+    if dest.resolve().is_relative_to(source.resolve()):
+        raise ValueError("Select a backup folder outside the profile.")
     dest.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
     shutil.copytree(source, dest, symlinks=True)
 
@@ -297,6 +299,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--launch", nargs=2)
     parser.add_argument("--sync")
+    parser.add_argument("--tools", nargs=2, metavar=("PROFILE", "TOOL"))
     parser.add_argument("--login", action="store_true")
     parser.add_argument("--watch", action="store_true")
     args = parser.parse_args()
@@ -340,6 +343,17 @@ if __name__ == "__main__":
                 if not args.watch:
                     break
                 time.sleep(45)
+        elif args.tools:
+            name, tool = args.tools
+            if name not in profiles(ROOT) or tool not in ("regedit", "uninstaller", "winecfg", "backup"):
+                raise ValueError("Unknown profile or tool.")
+            base = ROOT / name
+            if tool == "backup":
+                dest = ARCHIVE / (name + "-" + time.strftime("%Y%m%d-%H%M%S"))
+                backup(base, dest)
+                dialog("--info", "--no-markup", "--text=Backup saved to " + str(dest))
+            else:
+                utility(base, app, tool)
         elif args.launch:
             launch(app["location"](args.launch[0]), args.launch[1], app)
         elif args.sync:

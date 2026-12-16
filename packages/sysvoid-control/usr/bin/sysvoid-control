@@ -211,6 +211,7 @@ def main():
                     row(description, name, lambda: launch(*args))
 
             if section == "Overview":
+                tool("Find Linux apps, Windows software and games.", "App Center", "sysvoid-hub")
                 page.append(label("sysVoid OS   /   26.10    •    Kernel " + platform.release(), "brand"))
                 free = shutil.disk_usage("/").free // 1024**3
                 ram = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 1024**3
@@ -287,6 +288,7 @@ def main():
                 tool("Review snap updates separately.", "App Center", "snap", "run", "snap-store")
                 page.append(label("Bundled GE-Proton, Wine, developer tools and graphics translation libraries need separate releases."))
             elif section == "Gaming":
+                tool("Full-screen library for installed games and Windows shortcuts.", "Console", "sysvoid-hub", "--console")
                 tool("Games, Steam, Windows shortcuts, controllers and GPU drivers.", "Gaming Center", "sysvoid-gaming-center")
                 row("Inspect Vulkan devices and loaded drivers.", "GPU report",
                     lambda: task("Vulkan devices", ["sysvoid-games", "--list-gpus"]))
@@ -304,6 +306,8 @@ def main():
                 tool("Access your Windows profile folders.", "Browse", "xdg-open",
                      str(Path.home() / ".local/share/sysvoid/windows"))
             elif section == "Desktop":
+                tool("Share a saved preset without its wallpaper.", "Export", "sysvoid-transfer", "export")
+                tool("Add a portable preset to Theme Studio.", "Import", "sysvoid-transfer", "import")
                 tool("Create and save desktop themes, set the wallpaper and adjust live rain.", "Theme Studio", "sysvoid-themes")
                 row("Compact floating dock with larger icons.", "sysVoid", lambda: layout(False))
                 row("Full-width taskbar pinned to the bottom edge.", "Taskbar", lambda: layout(True))
@@ -331,7 +335,15 @@ def main():
                         return
                     maintenance("Software installation", "install",
                                 "Install these packages and their dependencies? " + ", ".join(selected), selected)
+                def remove():
+                    selected = [key for key, obj in options.items() if obj.get_active()]
+                    if not selected:
+                        status.set_text("Select installed catalog packages first.")
+                        return
+                    maintenance("Remove software", "remove", "Remove these catalog packages? "
+                                "Settings and user files will remain. " + ", ".join(selected), selected)
                 page.append(button("Install selected", install))
+                page.append(button("Remove selected", remove))
                 tool("Chat by voice, video or text with friends and gaming communities. Opens the Snap Store.", "Discord", "xdg-open", "snap://discord")
                 tool("Browse additional apps.", "App Center", "snap", "run", "snap-store")
                 tool("Install an EXE or MSI.", "Windows Apps", "sysvoid-windows", "open")

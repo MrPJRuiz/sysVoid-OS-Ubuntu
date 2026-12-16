@@ -1,0 +1,330 @@
+#!/usr/bin/python3 -I
+"""A common application library using native desktop registrations and validated profiles."""
+from pathlib import Path
+import os
+import runpy
+import subprocess
+import sys
+import struct
+import threading
+
+BIN = Path("/usr/bin")
+DATA = Path.home() / ".local/share/sysvoid"
+TOOLS = [
+    ("Measure idle resources", "Leave the desktop idle for 30 seconds to measure CPU and memory", ["sysvoid-benchmark", "--window"]),
+    ("Shader caches", "Review generated Vulkan data per profile", ["sysvoid-care", "shaders"]),
+    ("Launcher compatibility", "Local recommendations for game installers", ["sysvoid-care", "compatibility"]),
+    ("Check software sources", "Check APT, Snap, Flatpak and cached firmware updates", ["sysvoid-care", "updates"]),
+    ("Tune game audio", "Opt in to a smaller PipeWire buffer for sysVoid Games", ["sysvoid-care", "audio"]),
+    ("Clipboard history", "Opt in to short text history while the window is open", ["sysvoid-clipboard"]),
+    ("Storage health", "Inspect SMART data and drive information", ["gnome-disks"]),
+    ("Sound", "Select audio devices and alert sounds", ["gnome-control-center", "sound"]),
+    ("Notifications", "Choose which apps can show banners", ["gnome-control-center", "notifications"]),
+    ("Window snapping", "Configure desktop tiling", ["gnome-control-center", "ubuntu"]),
+    ("File search", "Search your home folder with Files", ["nautilus", "--new-window", str(Path.home())]),
+    ("Windows installer", "Open a trusted EXE or MSI and review runtime hints", ["sysvoid-windows", "open"]),
+    ("Linux software", "Install applications from the software catalog", ["sysvoid-control", "Software"]),
+    ("Windows programs", "Repair, pin, restore or remove installed software", ["sysvoid-app-manager"]),
+    ("Gaming Center", "GPU, DirectX probes, controllers, runtimes and per-game settings", ["sysvoid-gaming-center"]),
+    ("Steam Big Picture", "Controller interface for Steam games", ["xdg-open", "steam://open/bigpicture"]),
+    ("Open a folder", "Browse your personal files", ["xdg-open", str(Path.home())]),
+    ("Default applications", "Choose handlers for web, mail and media", ["gnome-control-center", "default-apps"]),
+    ("App permissions", "Review application access and associations", ["gnome-control-center", "applications"]),
+    ("Theme Studio", "Build, save and share desktop presets", ["sysvoid-themes"]),
+    ("System activity", "Monitor CPU, memory, swap and disk activity", ["sysvoid-control", "Performance"]),
+    ("Display settings", "Configure supported refresh rates and display modes", ["gnome-control-center", "display"]),
+    ("System updates", "Check packages and create a restore point before upgrades", ["sysvoid-control", "Updates"]),
+    ("Recovery", "System snapshots and personal file backups", ["sysvoid-control", "Recovery"]),
+    ("Windows migration", "Copy selected personal folders from a mounted drive", ["sysvoid-transfer", "migrate"]),
+    ("Health and diagnostics", "Check the system and get local troubleshooting suggestions", ["sysvoid-inspect"]),
+]
+DESCRIPTIONS = {
+    "Gaming": "Performance power request, silent banners, GameMode and Vulkan metrics",
+    "Competitive": "Performance power request, silent banners, GameMode without forced metrics",
+    "Balanced": "Balanced power, banners and animations",
+    "Developer": "Balanced power with animations off and notifications on",
+    "Creator": "Performance power, silent banners and animations on",
+    "Efficiency": "Power saver, animations off and a 40 FPS Vulkan target",
+}
+
+
+def pad_action(value, kind, number):
+    if kind == 1 and value == 1:
+        return {0: "accept", 1: "back"}.get(number)
+    if kind == 2 and abs(value) > 23000:
+        if number in (1, 7):
+            return "UP" if value < 0 else "DOWN"
+        if number in (0, 6):
+            return "LEFT" if value < 0 else "RIGHT"
+    return None
+
+
+def matches(items, query):
+    words = query.casefold().split()
+    return [row for row in items if all(w in (row[0] + " " + row[1]).casefold() for w in words)]
+
+
+def collect(page, Gio):
+    rows = []
+    console = page == "Console"
+    if page in ("Library", "Console"):
+        for app in Gio.AppInfo.get_all():
+            if not app.should_show() or (app.get_id() or "").startswith("sysvoid-link-"):
+                continue
+            categories = (getattr(app, "get_categories", lambda: "")() or "").split(";")
+            if console and ("Game" not in categories or app.get_id() == "org.sysvoid.Games.desktop"):
+                continue
+            rows.append((app.get_display_name(), "Linux  ·  " + (app.get_description() or app.get_id() or ""),
+                         [("Launch", app)]))
+        manager = BIN / "sysvoid-app-manager"
+        if manager.exists():
+            api = runpy.run_path(str(manager))
+            for title, name, engine, kind, key in api["inventory"](api["ROOT"]):
+                actions = []
+                if kind == "shortcut":
+                    actions.append(("Launch", [manager, "--launch", name, key]))
+                if not console:
+                    actions.append(("Manage", [manager, "--tools", name, "uninstaller"]))
+                if actions:
+                    rows.append((title, f"Windows  ·  {engine}  ·  {name}  ·  {kind}", actions))
+        discovery = Path("/usr/share/sysvoid-games/discovery.py")
+        if discovery.exists():
+            api = runpy.run_path(str(discovery))
+            for appid, title in api["steam_games"](Path.home()):
+                rows.append((title, "Steam", [("Play", ["xdg-open", api["steam_uri"](appid)])]))
+        if (DATA / "games.sqlite").exists() and (BIN / "sysvoid-gaming-center").exists():
+            api = runpy.run_path(str(BIN / "sysvoid-gaming-center"))
+            db = api["library"](DATA)
+            try:
+                for r in db.execute("SELECT * FROM games"):
+                    try:
+                        cmd = api["command"](r["path"], r["profile"], r["mode"], r["hud"], r["preset"])
+                    except (ValueError, OSError):
+                        cmd = None
+                    rows.append((r["title"], "Gaming Center  ·  " + r["profile"],
+                                 [("Play", cmd)] if cmd else [("Locate", ["sysvoid-gaming-center"])]))
+            finally:
+                db.close()
+    if page == "Drives" and (BIN / "sysvoid-app-manager").exists():
+        api = runpy.run_path(str(BIN / "sysvoid-app-manager"))
+        for name in api["profiles"](api["ROOT"]):
+            drive = api["ROOT"] / name / "prefix/drive_c"
+            actions = [("C: drive", ["xdg-open", str(drive)])]
+            for label, key in (("Backup", "backup"), ("Registry", "regedit"), ("Settings", "winecfg"),
+                               ("Remove apps", "uninstaller")):
+                actions.append((label, ["sysvoid-app-manager", "--tools", name, key]))
+            rows.append((name, "Close programs before backup. Back up before editing the registry.", actions))
+    if console:
+        rows.append(("Steam Big Picture", "Steam controller interface", [("Open", ["xdg-open", "steam://open/bigpicture"])]))
+        rows.append(("Gaming Center", "Add a standalone game", [("Open", ["sysvoid-gaming-center"])]))
+    if page == "Tools":
+        rows.extend((name, detail, [("Open", cmd)]) for name, detail, cmd in TOOLS)
+    if page == "Profiles":
+        api = runpy.run_path(str(BIN / "sysvoid-session"))
+        active = api["current"]()
+        if active:
+            return [(active, "Active until restored. Changes made afterwards take precedence.",
+                     [("Restore", ["sysvoid-session", "Restore"])])]
+        return [(k, v, [("Apply", ["sysvoid-session", k])]) for k, v in DESCRIPTIONS.items()]
+    return sorted(rows, key=lambda item: item[0].casefold())
+
+
+def main():
+    import gi
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import Gtk, Gio, Gdk, GLib
+    app = Gtk.Application(application_id="org.sysvoid.Hub", flags=Gio.ApplicationFlags.NON_UNIQUE)
+
+    def start(app):
+        win = Gtk.ApplicationWindow(application=app, title="sysVoid App Center", default_width=1024, default_height=690)
+        css = Gtk.CssProvider()
+        css.load_from_data(b"""
+        window.hub {background:#100d19;color:white;}
+        .mast {font-size:26px;font-weight:800;}
+        .sub {color:#c5bcd5;}
+        .tag {color:#bcff39;font-weight:bold;}
+        .hub button {background:#392951;color:white;border-radius:9px;padding:10px 14px;}
+        .hub button:focus,.hub button:hover,.hub button.on {background:#bcff39;color:#130e19;}
+        .tile {background:#211a30;padding:14px;border-radius:12px;}
+        .game {font-size:22px;padding:16px;}
+        """)
+        Gtk.StyleContext.add_provider_for_display(win.get_display(), css, 600)
+        win.add_css_class("hub")
+
+        def box(vertical=False):
+            return Gtk.Box(orientation=Gtk.Orientation.VERTICAL if vertical else Gtk.Orientation.HORIZONTAL, spacing=10)
+
+        def label(text, style=""):
+            item = Gtk.Label(label=text, xalign=0, wrap=True, hexpand=True, max_width_chars=60)
+            if style:
+                item.add_css_class(style)
+            return item
+
+        def button(name, fn):
+            b = Gtk.Button(label=name)
+            b.connect("clicked", lambda *_: fn())
+            return b
+
+        root = box(True)
+        for side in ("top", "bottom", "start", "end"):
+            getattr(root, "set_margin_" + side)(22)
+        win.set_child(root)
+        head = box()
+        head.append(label("sysVoid   /   App Center", "mast"))
+        head.append(button("Install EXE", lambda: launch(["sysvoid-windows", "open"])))
+        head.append(button("Linux software", lambda: launch(["sysvoid-control", "Software"])))
+        root.append(head)
+        tabs = box()
+        root.append(tabs)
+        query = Gtk.SearchEntry(placeholder_text="Search by title, platform or profile")
+        root.append(query)
+        scroll = Gtk.ScrolledWindow(vexpand=True)
+        root.append(scroll)
+        status = label("", "tag")
+        root.append(status)
+        pages = {}
+        items = []
+        page = ""
+        generation = 0
+
+        def launch(cmd):
+            try:
+                if not isinstance(cmd, list):
+                    cmd.launch([], None)
+                    return
+                if cmd[-1] in ("backup", "regedit", "uninstaller"):
+                    if subprocess.run(["zenity", "--question", "--default-cancel", "--no-markup",
+                            "--text=Close the profile first. A backup copies the entire profile locally. "
+                            "Back up important saves separately before registry edits or removal. Continue?"]).returncode:
+                        return
+                if cmd[0] == "sysvoid-session":
+                    result = subprocess.run(cmd, capture_output=True, text=True)
+                    select("Profiles")
+                    subprocess.Popen(["zenity", "--info", "--no-markup", "--text=" + result.stdout + result.stderr])
+                    return
+                subprocess.Popen(cmd)
+                status.set_text("Launch requested. Refresh after installing or removing software.")
+            except (GLib.Error, OSError) as e:
+                status.set_text(str(e))
+
+        def draw(*_):
+            rows = matches(items, query.get_text())
+            content = box(True)
+            scroll.set_child(content)
+            first = None
+            for title, detail, actions in rows[:120]:
+                tile = box()
+                tile.add_css_class("tile")
+                info = box(True)
+                info.append(label(title, "game" if page == "Console" else "tag"))
+                info.append(label(detail, "sub"))
+                tile.append(info)
+                for name, cmd in actions:
+                    action = button(name, lambda cmd=cmd: launch(cmd))
+                    if first is None:
+                        first = action
+                    tile.append(action)
+                content.append(tile)
+            if page == "Console" and first and not query.has_focus():
+                first.grab_focus()
+            status.set_text(("Showing 120 of " if len(rows) > 120 else "") + str(len(rows)) +
+                            " entries   •   Esc leaves console" if rows else "No entries. Try Tools or clear your search.")
+
+        def select(name):
+            nonlocal page, generation, poll
+            generation += 1
+            request = generation
+            page = name
+            if poll:
+                GLib.source_remove(poll)
+                poll = None
+                poll_pad()  # Release input when leaving the console.
+            if name == "Console":
+                poll = GLib.timeout_add(75, poll_pad)
+                win.fullscreen()
+            else:
+                win.unfullscreen()
+            for key, b in pages.items():
+                (b.add_css_class if key == name else b.remove_css_class)("on")
+            items.clear()
+            query.set_text("")
+            scroll.set_child(None)
+            status.set_text("Reading library…")
+
+            def finish(rows, error):
+                if request == generation:
+                    items.extend(rows)
+                    draw()
+                    if error:
+                        status.set_text(error)
+                return False
+
+            def worker():
+                try:
+                    GLib.idle_add(finish, collect(name, Gio), "")
+                except Exception as exc:
+                    GLib.idle_add(finish, [], str(exc))
+            threading.Thread(target=worker, daemon=True).start()
+
+        for name in ("Library", "Drives", "Profiles", "Tools", "Console"):
+            pages[name] = button(name, lambda name=name: select(name))
+            tabs.append(pages[name])
+        tabs.append(button("Refresh", lambda: select(page)))
+        query.connect("search-changed", draw)
+        keys = Gtk.EventControllerKey()
+        def keypress(_, key, code, flags):
+            if key == Gdk.KEY_Escape and page == "Console":
+                select("Library")
+                return True
+            return False
+        keys.connect("key-pressed", keypress)
+        win.add_controller(keys)
+        # Linux joystick events are consumed only while the console owns focus.
+        pad = None
+        def poll_pad():
+            nonlocal pad
+            if page != "Console" or not win.is_active():
+                if pad is not None:
+                    os.close(pad)
+                    pad = None
+                return True
+            try:
+                if pad is None:
+                    pad = os.open("/dev/input/js0", os.O_RDONLY | os.O_NONBLOCK)
+                for _ in range(48):
+                    data = os.read(pad, 8)
+                    if len(data) != 8:
+                        raise OSError("Disconnected")
+                    action = pad_action(*struct.unpack("=IhBB", data)[1:])
+                    if action == "accept":
+                        focus = win.get_focus()
+                        if isinstance(focus, Gtk.Button):
+                            focus.activate()
+                    elif action == "back":
+                        select("Library")
+                        return True
+                    elif action:
+                        win.child_focus(getattr(Gtk.DirectionType, action))
+            except BlockingIOError:
+                pass
+            except OSError:
+                if pad is not None:
+                    os.close(pad)
+                    pad = None
+            return True
+        def stop(*_):
+            if poll:
+                GLib.source_remove(poll)
+            if pad is not None:
+                os.close(pad)
+            return False
+        poll = None
+        win.connect("close-request", stop)
+        win.present()
+        select("Console" if "--console" in sys.argv else "Library")
+    app.connect("activate", start)
+    return app.run([sys.argv[0]])
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

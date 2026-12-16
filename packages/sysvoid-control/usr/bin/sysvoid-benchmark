@@ -1,0 +1,49 @@
+#!/usr/bin/python3 -I
+"""Measure aggregate CPU and memory on the running desktop without changing settings."""
+import argparse
+import json
+from pathlib import Path
+import statistics
+import subprocess
+import time
+
+
+def sample():
+    values = [int(x) for x in Path("/proc/stat").read_text().splitlines()[0].split()[1:9]]
+    mem = {k.rstrip(":"): int(v) for k, v, *_ in (row.split() for row in Path("/proc/meminfo").read_text().splitlines())}
+    return sum(values), values[3] + values[4], mem["MemTotal"] - mem["MemAvailable"]
+
+
+def summarize(samples):
+    ticks = samples[-1][0] - samples[0][0]
+    idle = samples[-1][1] - samples[0][1]
+    if ticks <= 0:
+        raise ValueError("Sample window too short.")
+    return dict(cpu_percent=round(100 * (ticks - idle) / ticks, 2),
+                median_used_MiB=round(statistics.median(s[2] for s in samples) / 1024, 1))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--seconds", type=int, choices=range(2, 301), default=30, metavar="2..300")
+    parser.add_argument("--window", action="store_true")
+    args = parser.parse_args()
+    samples = [sample()]
+    for _ in range(args.seconds):
+        time.sleep(1)
+        samples.append(sample())
+    result = summarize(samples)
+    result["seconds"] = args.seconds
+    result["virtualization"] = subprocess.run(["systemd-detect-virt"], capture_output=True, text=True).stdout.strip()
+    result["boot"] = subprocess.run(["systemd-analyze", "time"], capture_output=True, text=True).stdout.strip()
+    if args.window:
+        text = (f"System over {args.seconds} seconds\nCPU usage   {result['cpu_percent']}%\n"
+                f"Median RAM in use   {result['median_used_MiB']} MiB\n"
+                f"Virtualization   {result['virtualization']}\n\n{result['boot']}")
+        subprocess.run(["zenity", "--info", "--no-markup", "--text=" + text])
+    else:
+        print(json.dumps(result, indent=2))
+
+
+if __name__ == "__main__":
+    main()

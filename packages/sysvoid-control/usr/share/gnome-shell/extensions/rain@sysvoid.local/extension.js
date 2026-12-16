@@ -34,6 +34,7 @@ export default class Rain extends Extension {
 
     reset() {
         this.clear();
+        this.effect = this.settings.get_string("effect");
         const density = this.settings.get_int('density');
         if (!density || Main.overview.visible ||
             (this.power.on_battery && !this.settings.get_boolean('battery')))
@@ -49,10 +50,14 @@ export default class Rain extends Extension {
             const drops = [];
             const count = Math.min(180, Math.round(monitor.width * monitor.height / 27000) * density);
             for (let i = 0; i < count; i++) {
-                const speed = 180 + Math.random() * 380;
+                const rain = this.effect === 'Rain';
+                const glow = this.effect === 'Fireflies';
+                const speed = rain ? 180 + Math.random() * 380 : 14 + Math.random() * 42;
                 const streak = new St.Widget({reactive: false, rotation_angle_z: 14,
-                    style: 'background-color: #e8d6ff;', opacity: 35 + Math.floor(Math.random() * 70)});
-                streak.set_size(1, Math.round(speed / 19));
+                    style: glow ? 'background-color:#bcff39; border-radius:4px;' :
+                        'background-color:#e8d6ff; border-radius:2px;', opacity: 35 + Math.floor(Math.random() * 70)});
+                const size = Math.round(speed / 20) + 1;
+                streak.set_size(rain ? 1 : size, rain ? Math.round(speed / 19) : size);
                 actor.add_child(streak);
                 drops.push({streak, speed, x: Math.random() * monitor.width,
                     y: Math.random() * monitor.height});
@@ -90,11 +95,21 @@ export default class Rain extends Extension {
                 continue;
             active = true;
             for (const d of drops) {
-                d.y += d.speed * dt;
-                d.x -= d.speed * dt * 0.25;
-                if (d.y > m.height || d.x < 0) {
-                    d.x = Math.random() * (m.width + m.height * 0.25);
-                    d.y = -32;
+                if (this.effect === 'Fireflies') {
+                    d.y -= d.speed * dt * 0.4;
+                    d.x += Math.cos(now / 900000 + d.speed) * dt * 12;
+                    d.streak.opacity = Math.round(115 + 85 * Math.sin(now / 450000 + d.speed));
+                    if (d.y < 0 || d.x < 0 || d.x > m.width) {
+                        d.y = m.height;
+                        d.x = Math.random() * m.width;
+                    }
+                } else {
+                    d.y += d.speed * dt;
+                    d.x -= d.speed * dt * 0.25;
+                    if (d.y > m.height || d.x < 0) {
+                        d.x = Math.random() * (m.width + m.height * 0.25);
+                        d.y = -32;
+                    }
                 }
                 d.streak.set_position(Math.round(d.x), Math.round(d.y));
             }

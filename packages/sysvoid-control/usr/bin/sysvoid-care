@@ -1,0 +1,94 @@
+#!/usr/bin/python3 -I
+"""On-demand desktop maintenance actions."""
+from pathlib import Path
+import os
+import runpy
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+def ask(*args):
+    result = subprocess.run(["zenity", "--title=sysVoid", "--no-markup", *args],
+                            text=True, stdout=subprocess.PIPE)
+    if result.returncode:
+        raise SystemExit(0)
+    return result.stdout.rstrip("\n")
+
+
+def retire(profile):
+    cache = profile / "shader-cache"
+    if profile.is_symlink() or cache.is_symlink() or not cache.is_dir():
+        raise ValueError("Invalid cache directory.")
+    target = Path(tempfile.mkdtemp(prefix="previous-", dir=profile)) / "shader-cache"
+    cache.rename(target)
+    return target
+
+
+def updates():
+    sources = [("APT (cached)", ["apt", "list", "--upgradable"]),
+               ("Snap", ["snap", "refresh", "--list"]),
+               ("Flatpak", ["flatpak", "remote-ls", "--updates"]),
+               ("Firmware (cached)", ["fwupdmgr", "get-updates", "--no-unreported-check", "--no-metadata-check"])]
+    for title, cmd in sources:
+        yield title
+        if not shutil.which(cmd[0]):
+            yield "Tool unavailable"
+            continue
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True, timeout=45)
+            yield (result.stdout + result.stderr).strip()[:8000] or ("No output" if result.returncode else "Current")
+        except (OSError, subprocess.TimeoutExpired) as error:
+            yield str(error)
+
+
+def main(action):
+    if action == "audio":
+        path = Path.home() / ".config/sysvoid/low-latency"
+        enabled = path.is_file()
+        ask("--question", "--default-cancel", "--text=" + ("Restore default audio latency?" if enabled else
+            "Request 128 frames at 48 kHz for new sysVoid Games processes? Disable this if you hear crackling."))
+        if enabled:
+            path.unlink()
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch(exist_ok=False)
+        return
+    if action == "updates":
+        ask("--question", "--default-cancel", "--text=Check software sources? Online stores may use your network.")
+        view = subprocess.Popen(["zenity", "--text-info", "--title=Update availability", "--width=800",
+                                 "--height=540"], stdin=subprocess.PIPE, text=True)
+        view.communicate("\n\n".join(updates()))
+        return
+    if action == "compatibility":
+        api = runpy.run_path("/usr/bin/sysvoid-windows")
+        games = {"battlenet": "Battle.net", "epic": "Epic Games", "ubisoft": "Ubisoft Connect",
+                 "ea": "EA app", "gog": "GOG Galaxy"}
+        rows = [field for key, title in games.items() for field in
+                (title, api["launcher_profile"](key), "Needs game test")]
+        ask("--list", "--width=690", "--height=410", "--column=Launcher", "--column=Suggested profile",
+            "--column=Gameplay", "--text=GE-Proton uses proton- profiles. Wine with DXVK uses game-vulkan- profiles. "
+            "Keep each launcher and its games in the same profile.", *rows)
+        return
+    if action == "shaders":
+        api = runpy.run_path("/usr/bin/sysvoid-app-manager")
+        root = api["ROOT"]
+        names = [n for n in api["profiles"](root) if (root / n / "shader-cache").is_dir()]
+        if not names:
+            raise ValueError("No game shader caches found.")
+        selected = ask("--list", "--column=Profile", "--text=Select a profile.", *names)
+        if selected not in names:
+            raise ValueError("Unknown profile")
+        ask("--question", "--default-cancel", "--text=Close the game first. Move the old cache aside? "
+            "Shaders will rebuild the next time you play. This may cause temporary stuttering.")
+        dest = retire(root / selected)
+        ask("--info", "--text=Old cache retained at " + str(dest))
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    try:
+        main(sys.argv[1])
+    except (ValueError, OSError) as error:
+        ask("--error", "--text=" + str(error))
