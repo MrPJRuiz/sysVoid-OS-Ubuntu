@@ -132,7 +132,13 @@ def collect(page, Gio):
                     rows.append((title, f"{store}  ·  {profile}",
                                  [("Open " + store, [manager, "--launch", profile, key])]))
             for appid, title in api["steam_games"](Path.home()):
-                rows.append((title, "Steam", [("Play", ["xdg-open", api["steam_uri"](appid)])]))
+                if "steam_action" in api:
+                    action, uri = api["steam_action"](appid)
+                    warning = api["steam_warning"](appid)
+                else:
+                    action, uri, warning = "Play", api["steam_uri"](appid), ""
+                rows.append((title, "Steam  ·  " + warning if warning else "Steam",
+                             [(action, ["xdg-open", uri])]))
         if (DATA / "games.sqlite").exists() and (BIN / "sysvoid-gaming-center").exists():
             api = runpy.run_path(str(BIN / "sysvoid-gaming-center"))
             db = api["library"](DATA)

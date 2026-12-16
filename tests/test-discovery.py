@@ -54,6 +54,14 @@ class Discovery(unittest.TestCase):
         game.parent.symlink_to("real")
         self.assertEqual(scan(), [])
 
+    def test_steam_advisory(self):
+        self.assertIn("RICOCHET", tools["steam_warning"]("1938090"))
+        self.assertEqual(tools["steam_action"]("1938090"), ("View in Steam", "steam://store/1938090"))
+        self.assertFalse(tools["steam_warning"]("10180"))
+        self.assertEqual(tools["steam_action"]("10180"), ("Play in Steam", "steam://rungameid/10180"))
+        with self.assertRaises(ValueError):
+            tools["steam_action"]("1938090/extra")
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)

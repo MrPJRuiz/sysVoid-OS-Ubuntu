@@ -54,7 +54,8 @@ handler. Steam manages its own updates, controller configuration and
 Gaming Center lists recognized Steam-managed and GE-Proton tools on rescan.
 It checks Steam manifests and the presence of a proton executable.
 This list does not indicate which tool a particular game uses.
-Use Steam’s per-game compatibility settings to select Proton. Gaming
+Steam normally selects Proton automatically for Windows-only games. To override
+the version, open the game’s Properties → Compatibility in Steam. Gaming
 Center’s Wine renderer, HUD and prefix settings apply only to local entries.
 
 The scanner checks standard Linux, Flatpak and Snap Steam locations plus
@@ -348,3 +349,24 @@ Refresh after moving or uninstalling a title. An Epic move requires the
 launcher to update its manifest. Separately saved entries and shortcuts may
 still appear. Detection verifies file presence only. Test sign-in, launch,
 updates and removal separately with each real store.
+
+
+## Build 35 Steam compatibility and network activity
+
+Install Windows-only Steam titles from the Linux Steam library. Steam downloads
+the game and its selected Proton runtime, then manages the game's Windows files.
+An available Install button does not guarantee that a title will run.
+
+The [current Call of Duty entry](https://store.steampowered.com/app/1938090/)
+requires RICOCHET. Valve documents [kernel anti-cheat limitations](https://partner.steamgames.com/doc/steamhardware/proton).
+When sysVoid detects Steam app 1938090, Gaming Center and App Center offer
+**View in Steam** and explain the Windows requirement. This applies to that app
+ID only. It does not change Steam, intercept installations or rate other titles.
+Recheck the publisher and Valve guidance when refreshing the advisory.
+
+In Gaming Center, open **Network activity** beside Steam. The panel samples
+local interface counters every two seconds while open. It shows traffic for
+all processes, including downloads, and reports local errors and dropped packets.
+VPN interfaces can count the same traffic twice. If activity spikes during lag,
+pause downloads and compare the same game session. For server latency and packet
+loss, use the game's own diagnostics. No network probes or settings changes occur.

@@ -288,13 +288,43 @@ def main():
             except (OSError, ValueError) as error:
                 status.set_text(str(error) + "  Use Edit to update the game.")
 
+        def network():
+            window, content = panel("Game network activity")
+            content.append(label("LIVE TRAFFIC   /   2 SECOND SAMPLES", "lime"))
+            report = label("Sampling…", wrap=True)
+            scroll = Gtk.ScrolledWindow(min_content_height=175, vexpand=True)
+            scroll.set_child(report)
+            content.append(scroll)
+            content.append(label("Includes all apps. VPN traffic can appear on multiple interfaces. "
+                                 "Local counters cannot measure game server latency or end-to-end loss.",
+                                 "muted", wrap=True))
+            content.append(label("If lag spikes during downloads, try pausing Steam downloads or "
+                                 "setting a bandwidth limit in Steam → Settings → Downloads.",
+                                 "muted", wrap=True))
+            content.append(button("Done", window.close, True))
+            previous = support["network_sample"]()
+            start = GLib.get_monotonic_time()
+
+            def update():
+                nonlocal previous, start
+                if not window.get_visible():
+                    return False
+                now = GLib.get_monotonic_time()
+                current = support["network_sample"]()
+                report.set_text(support["network_report"](previous, current, (now - start) / 1e6))
+                previous, start = current, now
+                return True
+
+            window.present()
+            GLib.timeout_add(2000, update)
+
         def steam(appid=None):
             handler = Gio.AppInfo.get_default_for_uri_scheme("steam")
             try:
                 if handler:
-                    uri = tools["steam_uri"](appid) if appid else "steam://open/games"
+                    uri = tools["steam_action"](appid)[1] if appid else "steam://open/games"
                     handler.launch_uris([uri], None)
-                    status.set_text("Sent to Steam. Manage Proton in Steam’s compatibility settings.")
+                    status.set_text(tools["steam_warning"](appid) or "Sent to Steam. Manage Proton in Steam’s compatibility settings.")
                 elif appid:
                     status.set_text("Steam is unavailable. Use Get Steam to visit Valve’s download page.")
                 else:
@@ -310,19 +340,26 @@ def main():
                 section = box()
                 section.append(label(f"STEAM   /   {len(titles)}", "lime", hexpand=True))
                 available = Gio.AppInfo.get_default_for_uri_scheme("steam")
+                section.append(button("Network activity", network))
                 section.append(button("Open Steam" if available else "Get Steam", steam, True))
                 page.append(section)
                 if available:
                     note = ("Installed tools · " + ", ".join(proton) if proton else
                             "Steam downloads Proton when a Windows game needs it. First launch requires internet.")
                     page.append(label(note, "muted", wrap=True))
+                    page.append(label("Steam normally uses Proton automatically for Windows-only games. "
+                                      "Check compatibility before downloading. Some games require Windows.",
+                                      "muted", wrap=True))
                 if not titles:
                     page.append(label("Install a game in Steam, then select Rescan.", "muted"))
                 for appid, name in titles:
                     tile = box()
                     tile.add_css_class("tile")
                     tile.append(label(name, "game", ellipsize=3, max_width_chars=42, hexpand=True))
-                    tile.append(button("Play in Steam", lambda key=appid: steam(key), True))
+                    warning = tools["steam_warning"](appid)
+                    if warning:
+                        page.append(label(warning, "lime", wrap=True))
+                    tile.append(button(tools["steam_action"](appid)[0], lambda key=appid: steam(key), not warning))
                     page.append(tile)
                 if games:
                     page.append(label("LAUNCHER GAMES", "lime"))

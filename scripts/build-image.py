@@ -360,7 +360,6 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
         base.unlink()
         base = filtered
     changes[BASE] = add_layer(base, original, files, work)
-    base.unlink()
     if installer:
         live = work / Path(LIVE).stem
         rows = set(records(live, full=True))
@@ -387,7 +386,6 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
         folder = work / "installer"
         folder.mkdir()
         changes[LIVE] = add_layer(live, rows, additions, folder)
-        live.unlink()
         key = "casper/minimal.standard.live.size"
         changes[key] = folder / "size"
         changes[key].write_text(str(int((tree / key).read_text()) + layer_size(additions)) + "\n")
@@ -414,6 +412,8 @@ def add_layer(base, original, files, work):
     run("mksquashfs", empty, rebuilt, "-noappend", "-no-progress", "-exit-on-error",
         "-comp", "xz", "-root-time", root[2], "-root-mode", root[3],
         "-root-uid", root[4], "-root-gid", root[5], "-pf", base, "-pf", additions)
+    # Both callers pass disposable pseudo-files created in this build.
+    base.unlink()
     # Discard only temporary copies after the compressor has exited.
     for i in range(len(files)):
         (work / f"payload{i}").unlink()

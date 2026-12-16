@@ -104,3 +104,39 @@ def controllers(sysfs=Path("/sys/class/input"), udev=Path("/run/udev/data")):
         except OSError:
             continue
     return devices
+
+
+def network_sample(source=Path("/proc/net/dev")):
+    """Read cumulative bytes and local error/drop counters per interface."""
+    sample = {}
+    try:
+        lines = source.read_text().splitlines()
+    except OSError:
+        return sample
+    for line in lines:
+        name, _, raw = line.partition(":")
+        name = name.strip()
+        fields = raw.split()
+        if not name or name == "lo" or len(fields) < 16:
+            continue
+        try:
+            sample[name] = tuple(int(fields[i]) for i in (0, 8, 2, 3, 10, 11))
+        except ValueError:
+            continue
+    return sample
+
+
+def network_report(previous, current, seconds):
+    rows = []
+    for name, values in sorted(current.items()):
+        if name not in previous or seconds <= 0:
+            continue
+        delta = [new - old for new, old in zip(values, previous[name])]
+        if min(delta) < 0:
+            continue
+        down, up = (n * 8 / seconds / 1_000_000 for n in delta[:2])
+        rows.append(f"{name}   ↓ {down:.2f} Mbps   ↑ {up:.2f} Mbps")
+        faults = sum(delta[2:])
+        if faults:
+            rows.append(f"   {faults} local drops or errors. Check the link and pause large transfers.")
+    return "\n".join(rows) or ("Sampling…" if current else "No network counters available.")

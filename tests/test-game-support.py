@@ -9,6 +9,24 @@ support = runpy.run_path(str(Path(__file__).resolve().parents[1] /
 
 
 class GameSupport(unittest.TestCase):
+    def test_local_network(self):
+        source = self.root / "dev"
+        sample, report = support["network_sample"], support["network_report"]
+        self.assertEqual(sample(source), {})
+        def write(rx, tx, drops):
+            line = f"{rx} 1 0 {drops} 0 0 0 0 {tx} 2 0 0 0 0 0 0"
+            source.write_text(f"lo: {line}\neth0: {line}\nbad: 1")
+            return sample(source)
+        before = write(30, 20, 1)
+        after = write(2000030, 500020, 4)
+        self.assertEqual(list(before), ["eth0"])
+        text = report(before, after, 2)
+        for token in ("8.00 Mbps", "2.00 Mbps", "3 local drops"):
+            self.assertIn(token, text)
+        self.assertEqual(report(after, before, 2), "Sampling…")
+        self.assertEqual(report({}, before, 2), "Sampling…")
+        self.assertEqual(report(before, after, 0), "Sampling…")
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)

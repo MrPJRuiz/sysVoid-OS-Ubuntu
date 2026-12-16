@@ -169,3 +169,17 @@ def store_games(root, shortcuts):
                 except (ValueError, OSError):
                     continue
     return sorted(results, key=lambda row: (row[0].casefold(), row[1:]))
+
+
+def steam_warning(appid):
+    # Scope this advisory to the current Call of Duty app, not the franchise.
+    if appid == "1938090":
+        return "Windows required · RICOCHET kernel anti-cheat is unsupported by Proton."
+    return ""
+
+
+def steam_action(appid):
+    uri = steam_uri(appid)
+    if steam_warning(appid):
+        return "View in Steam", "steam://store/" + appid
+    return "Play in Steam", uri
