@@ -1,4 +1,5 @@
 """Read local game metadata without running any discovered files."""
+import json
 import os
 from pathlib import Path
 import re
@@ -98,3 +99,73 @@ def windows_games(root):
                 if not path.is_symlink() and path.is_file():
                     found.append((path, match[2], 2 if match[1] == "wine" else 0))
     return sorted(found, key=lambda item: item[0].name.casefold())
+
+
+def inside(root, relative):
+    """Reject links in every component of a Windows installation path."""
+    path = root
+    for part in relative.split("/"):
+        if part in ("", ".", "..") or ":" in part or "\0" in part:
+            raise ValueError("Invalid game path")
+        path = path / part
+        if path.is_symlink():
+            raise ValueError("Linked game path")
+    return path
+
+
+def epic_titles(drive):
+    try:
+        manifests = inside(drive, "ProgramData/Epic/EpicGamesLauncher/Data/Manifests")
+    except (ValueError, OSError):
+        return
+    for item in manifests.glob("*.item"):
+        try:
+            info = item.lstat()
+            if not stat.S_ISREG(info.st_mode) or info.st_size > 1024 * 1024:
+                continue
+            data = json.loads(item.read_text(encoding="utf-8-sig"))
+            if not isinstance(data, dict) or data.get("bIsIncompleteInstall"):
+                continue
+            name, folder, exe = (data.get(k) for k in ("DisplayName", "InstallLocation", "LaunchExecutable"))
+            if not all(isinstance(v, str) and v.isprintable() for v in (name, folder, exe)):
+                continue
+            name = name.strip()
+            folder = folder.replace("\\", "/").rstrip("/")
+            if not name or len(name) > 150 or not folder.lower().startswith("c:/") or not exe.lower().endswith(".exe"):
+                continue
+            if inside(drive, folder[3:] + "/" + exe.replace("\\", "/")).is_file():
+                yield name
+        except (OSError, ValueError, RecursionError):
+            continue
+
+
+def store_games(root, shortcuts):
+    """Return only existing launcher shortcuts. Manifest text never becomes a command."""
+    stores = {"battle.net": "Battle.net", "battle.net launcher": "Battle.net",
+              "epic games launcher": "Epic Games", "epicgameslauncher": "Epic Games"}
+    launchers = {}
+    for title, profile, engine, kind, key in shortcuts:
+        store = stores.get(title.strip().casefold())
+        if store and kind == "shortcut" and re.fullmatch("[a-z0-9][a-z0-9_-]{0,47}", profile):
+            launchers.setdefault((profile, store), key)
+    results = set()
+    for (profile, store), key in launchers.items():
+        try:
+            drive = inside(root, profile + "/prefix/drive_c")
+        except (ValueError, OSError):
+            continue
+        if store == "Epic Games":
+            for name in epic_titles(drive):
+                results.add((name, store, profile, key))
+            continue
+        for folder in ("Program Files (x86)", "Program Files", "Games", ""):
+            base = (folder + "/" if folder else "") + "World of Warcraft/"
+            for client, title in (("_retail_/Wow.exe", "World of Warcraft"),
+                                  ("_classic_/WowClassic.exe", "World of Warcraft Classic"),
+                                  ("_classic_era_/WowClassic.exe", "World of Warcraft Classic Era")):
+                try:
+                    if inside(drive, base + client).is_file():
+                        results.add((title, store, profile, key))
+                except (ValueError, OSError):
+                    continue
+    return sorted(results, key=lambda row: (row[0].casefold(), row[1:]))

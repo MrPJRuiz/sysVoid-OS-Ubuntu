@@ -112,9 +112,11 @@ def collect(page, Gio):
             rows.append((app.get_display_name(), "Linux  ·  " + (app.get_description() or app.get_id() or ""),
                          [("Launch", app)]))
         manager = BIN / "sysvoid-app-manager"
+        inventory = []
         if manager.exists():
             api = runpy.run_path(str(manager))
-            for title, name, engine, kind, key in api["inventory"](api["ROOT"]):
+            inventory = api["inventory"](api["ROOT"])
+            for title, name, engine, kind, key in inventory:
                 actions = []
                 if kind == "shortcut":
                     actions.append(("Launch", [manager, "--launch", name, key]))
@@ -125,6 +127,10 @@ def collect(page, Gio):
         discovery = Path("/usr/share/sysvoid-games/discovery.py")
         if discovery.exists():
             api = runpy.run_path(str(discovery))
+            if "store_games" in api:
+                for title, store, profile, key in api["store_games"](DATA / "windows", inventory):
+                    rows.append((title, f"{store}  ·  {profile}",
+                                 [("Open " + store, [manager, "--launch", profile, key])]))
             for appid, title in api["steam_games"](Path.home()):
                 rows.append((title, "Steam", [("Play", ["xdg-open", api["steam_uri"](appid)])]))
         if (DATA / "games.sqlite").exists() and (BIN / "sysvoid-gaming-center").exists():

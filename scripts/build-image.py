@@ -487,6 +487,10 @@ export theme"""))
         args.extend(["-map", data, "/" + name])
     run("xorriso", "-indev", iso, "-outdev", image, "-overwrite", "on",
         "-file_size_limit", "16g", "--", *args, "-boot_image", "any", "replay", "-commit", "-end")
+    # Keep the expected hashes while releasing the temporary base before readback.
+    expected = {name: digest(data) for name, data in changes.items()}
+    if changes.get(BASE) == work / "rebuilt.squashfs":
+        changes[BASE].unlink()
     verify = work / "verify"
     run("xorriso", "-osirrox", "on", "-indev", image, "-extract", "/", verify)
     subprocess.run(["md5sum", "--quiet", "-c", "md5sum.txt"], cwd=verify, check=True)
@@ -495,7 +499,7 @@ export theme"""))
     if (verify / ".disk/info").read_bytes() != (tree / ".disk/info").read_bytes():
         raise ValueError("Installer media identity changed")
     for name, data in changes.items():
-        if digest(verify / name) != digest(data):
+        if digest(verify / name) != expected[name]:
             raise ValueError(f"Image read-back failed: {name}")
     report = subprocess.check_output(["xorriso", "-indev", image, "-report_el_torito", "plain"], text=True)
     for firmware in ("BIOS", "UEFI"):

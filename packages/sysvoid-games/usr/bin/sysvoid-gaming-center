@@ -303,7 +303,7 @@ def main():
                 status.set_text(str(error))
 
         def discover(page, saved):
-            def display(titles, candidates, proton, shortcuts):
+            def display(titles, candidates, proton, shortcuts, games):
                 if page.get_root() is not win:
                     return False
                 refresh.set_sensitive(True)
@@ -323,6 +323,16 @@ def main():
                     tile.add_css_class("tile")
                     tile.append(label(name, "game", ellipsize=3, max_width_chars=42, hexpand=True))
                     tile.append(button("Play in Steam", lambda key=appid: steam(key), True))
+                    page.append(tile)
+                if games:
+                    page.append(label("LAUNCHER GAMES", "lime"))
+                for title, store, profile, key in games:
+                    tile = box()
+                    tile.add_css_class("tile")
+                    tile.append(label(title, "game", ellipsize=3, max_width_chars=32, hexpand=True))
+                    tile.append(label(profile, "muted", ellipsize=3, max_width_chars=18))
+                    tile.append(button("Open " + store, lambda n=profile, k=key: launch(
+                        ["/usr/bin/sysvoid-app-manager", "--launch", n, k]), True))
                     page.append(tile)
                 if shortcuts:
                     page.append(label("WINDOWS SHORTCUTS", "lime"))
@@ -360,7 +370,8 @@ def main():
                     shortcuts = windows_shortcuts(DATA / "windows")
                 except (OSError, ValueError, KeyError):
                     shortcuts = []
-                GLib.idle_add(display, titles, candidates, proton, shortcuts)
+                games = tools["store_games"](DATA / "windows", shortcuts)
+                GLib.idle_add(display, titles, candidates, proton, shortcuts, games)
 
             refresh.set_sensitive(False)
             threading.Thread(target=scan, daemon=True).start()

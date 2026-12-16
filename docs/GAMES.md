@@ -327,3 +327,24 @@ and Windows shortcuts have their own launch paths.
 For hardware testing, compare the same scene with Default and 60 FPS using
 the Performance overlay, then restart from App Center and repeat. Check frame
 times and input latency before choosing a permanent setting.
+
+## Build 34 launcher discovery
+
+Open Gaming Center and select Rescan, or refresh App Center. Library, Search
+and Console also list detected launcher games. Select Open Battle.net or Open
+Epic Games, then select the title in that launcher. Each result stays with
+its Windows profile. Login, updates and game selection remain with the store.
+No background service runs, and rescanning does not edit saved game entries.
+
+- World of Warcraft detection checks retail, Classic and Classic Era under
+  World of Warcraft on C: or in Games, Program Files or Program Files (x86).
+  The profile must have a Battle.net launcher entry.
+- Epic detection requires an Epic Games Launcher shortcut, a local .item
+  manifest in the standard ProgramData folder and an existing game executable.
+  Incomplete installs and linked or external paths are skipped. The scanner
+  never executes commands from a manifest.
+
+Refresh after moving or uninstalling a title. An Epic move requires the
+launcher to update its manifest. Separately saved entries and shortcuts may
+still appear. Detection verifies file presence only. Test sign-in, launch,
+updates and removal separately with each real store.

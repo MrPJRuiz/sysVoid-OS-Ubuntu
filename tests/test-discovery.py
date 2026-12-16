@@ -8,6 +8,52 @@ tools = runpy.run_path(str(Path(__file__).resolve().parents[1] /
 
 
 class Discovery(unittest.TestCase):
+    def test_battle_profiles(self):
+        scan = tools["store_games"]
+        root = self.home
+        drive = root / "proton-battlenet/prefix/drive_c"
+        game = drive / "Program Files (x86)/World of Warcraft/_retail_/Wow.exe"
+        game.parent.mkdir(parents=True)
+        game.touch()
+        shortcut = ("Battle.net", "proton-battlenet", "GE-Proton", "shortcut", "abc")
+        links = [shortcut, ("Battle.net", "other", "Wine", "shortcut", "xyz")]
+        expected = [("World of Warcraft", "Battle.net", "proton-battlenet", "abc")]
+        self.assertEqual(scan(root, links * 2), expected)
+        self.assertEqual(scan(root, links[1:]), [])
+        moved = drive / "Games/World of Warcraft/_retail_/Wow.exe"
+        moved.parent.mkdir(parents=True)
+        game.rename(moved)
+        self.assertEqual(scan(root, links), expected)
+        moved.unlink()
+        self.assertEqual(scan(root, links), [])
+
+    def test_epic_refresh(self):
+        import json
+        drive = self.home / "epic/prefix/drive_c"
+        manifests = drive / "ProgramData/Epic/EpicGamesLauncher/Data/Manifests"
+        manifests.mkdir(parents=True)
+        game = drive / "Games/Demo/Bin/demo.exe"
+        game.parent.mkdir(parents=True)
+        game.touch()
+        record = dict(DisplayName="Demo", InstallLocation=r"C:\Games\Demo",
+                      LaunchExecutable=r"Bin\demo.exe", LaunchCommand="ignore")
+        links = [("Epic Games Launcher", "epic", "Wine", "shortcut", "key")]
+        def scan():
+            for name in ("one.item", "two.item"):
+                (manifests / name).write_text(json.dumps(record))
+            return tools["store_games"](self.home, links)
+        (manifests / "broken.item").write_text("{")
+        self.assertEqual(scan(), [("Demo", "Epic Games", "epic", "key")])
+        record["bIsIncompleteInstall"] = True
+        self.assertEqual(scan(), [])
+        record["bIsIncompleteInstall"] = False
+        record["LaunchExecutable"] = "../Demo/Bin/demo.exe"
+        self.assertEqual(scan(), [])
+        record["LaunchExecutable"] = "Bin/demo.exe"
+        game.parent.rename(game.parent.with_name("real"))
+        game.parent.symlink_to("real")
+        self.assertEqual(scan(), [])
+
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
