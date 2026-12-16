@@ -36,7 +36,8 @@ def build(cache, output, fetch=False):
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp)
         pkg = work / "pkg"
-        shutil.copytree(ROOT / "packages/sysvoid-games", pkg)
+        shutil.copytree(ROOT / "packages/sysvoid-games", pkg,
+                        ignore=shutil.ignore_patterns("__pycache__", "*.py[co]"))
         for archive in ("dxvk.tar.gz", "vkd3d.tar.zst"):
             subprocess.run(["tar", "-xf", cache / archive, "-C", work], check=True)
         for arch in ("x64", "x32"):

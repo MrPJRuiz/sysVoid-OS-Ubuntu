@@ -9,6 +9,8 @@ export SOURCE_DATE_EPOCH=1792108800 LC_ALL=C
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 cp -R packages/sysvoid-windows "$work/pkg"
+find "$work/pkg" -type f -name '*.py[co]' -delete
+find "$work/pkg" -depth -type d -name __pycache__ -empty -delete
 cd "$work/pkg"
 if [[ $# == 2 ]]; then
     echo "eb590691841f7fad3fc3ad8fd5db4ccb87849fe7948e62b28ece7a4ee48cc851  $archive" | sha256sum -c -

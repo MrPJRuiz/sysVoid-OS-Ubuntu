@@ -13,6 +13,8 @@ work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
 stage="$work/package"
 cp -R packages/sysvoid-branding "$stage"
+find "$stage" -type f -name '*.py[co]' -delete
+find "$stage" -depth -type d -name __pycache__ -empty -delete
 theme="$stage/usr/share/plymouth/themes/sysvoid"
 mkdir -p "$theme"
 cp theme/{sysvoid.script,fill.png,track.png} profiles/sysvoid/usr/share/grub/sysvoid.png "$theme/"

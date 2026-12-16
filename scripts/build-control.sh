@@ -6,6 +6,8 @@ cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 cp -R packages/sysvoid-control "$tmp/control"
+find "$tmp/control" -type f -name '*.py[co]' -delete
+find "$tmp/control" -depth -type d -name __pycache__ -empty -delete
 city="$tmp/control/usr/share/sysvoid/personal-city.json"
 [[ ! -e $city && ! -L $city ]] || { echo "Refusing bundled city data" >&2; exit 1; }
 if [[ -n ${SYSVOID_PERSONAL_CITY_FILE:-} ]]; then
