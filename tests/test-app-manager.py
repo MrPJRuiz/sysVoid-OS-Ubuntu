@@ -105,6 +105,20 @@ class Manager(unittest.TestCase):
                 for game in ("ea", "epic"):
                     self.assertEqual(choose(game), "game-vulkan-" + game)
 
+    @patch("subprocess.run")
+    def test_runtime_verification(self, run):
+        verify = launcher["verified_runtimes"]
+        vc, dx = "Visual C++ v14", "DirectX June 2010"
+        for code, expected in [(0, {vc, dx}), (17, {dx}), (18, {dx}), (19, {dx}),
+                               (20, {vc}), (21, set()), (22, set()), (23, set()),
+                               (8, set()), (16, set()), (127, set()), (-9, set())]:
+            run.return_value.returncode = code
+            self.assertEqual(verify("x86", {}), expected)
+            self.assertTrue(run.call_args.args[0][1].endswith("/runtime-i686.exe"))
+        run.side_effect = FileNotFoundError()
+        self.assertFalse(verify("x64", {}))
+        self.assertTrue(run.call_args.args[0][1].endswith("/runtime-x86_64.exe"))
+
     def test_runtime_hints(self):
         exe = self.base / "test.exe"
         exe.write_bytes(b"MZ\0VCRUNTIME140_1.DLL\0d3dx9_43.dll")

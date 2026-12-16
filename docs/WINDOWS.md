@@ -32,7 +32,12 @@ Windows Apps scans the first 16 MiB of EXEs for common DLL names and can
 offer verified Microsoft Visual C++ v14 or legacy DirectX setup. These are
 hints. Packed executables, MSI dependencies, .NET and nested installers
 may require manual configuration. Skip the prompt if the runtime already
-works. Gaming Center has separate dependency controls.
+works. After automatic setup, Windows Apps checks the program's architecture
+and calls functions in vcruntime140, msvcp140, d3dx9_43 and UCRT. It records
+each requested package only when its sampled DLLs pass without Wine fallback.
+The check samples D3DX9 for legacy DirectX and cannot confirm every DLL used
+by a game. Older setup markers may cause a one-time repeat prompt.
+Gaming Center has separate dependency controls.
 
 Files may offer Linux's **Run** action for an EXE marked executable, for
 example on an optical disc. Use **Open With** or select the file directly

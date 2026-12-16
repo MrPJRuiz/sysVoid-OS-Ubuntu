@@ -166,6 +166,25 @@ def dependency_hints(file):
     return found
 
 
+def verified_runtimes(arch, env):
+    machine = {"x86": "i686", "x64": "x86_64"}[arch]
+    probe = Path("/usr/lib/sysvoid-games/checks") / f"runtime-{machine}.exe"
+    try:
+        code = subprocess.run(command(probe, []), env=env, cwd=probe.parent,
+                              timeout=75).returncode
+    except (OSError, subprocess.TimeoutExpired):
+        return set()
+    # runtime.c returns 16 + fallback bits only after all API calls pass.
+    if code != 0 and not 17 <= code <= 23:
+        return set()
+    verified = set()
+    if not code & 3:
+        verified.add("Visual C++ v14")
+    if not code & 4:
+        verified.add("DirectX June 2010")
+    return verified
+
+
 def install_dependencies(path, name):
     hints = dependency_hints(path)
     if not hints:
@@ -178,7 +197,8 @@ def install_dependencies(path, name):
     if not arch:
         return
     base = location(name)
-    todo = [h for h in sorted(hints) if not (base / (h + "-" + arch + ".ready")).exists()]
+    markers = {h: base / f"{h}-{arch}.verified" for h in hints}
+    todo = [h for h in sorted(hints) if not markers[h].exists()]
     if not todo:
         return
     question = "This program references " + ", ".join(todo) + ". Download and run Microsoft setup first?"
@@ -197,7 +217,16 @@ def install_dependencies(path, name):
                 installer = support["native_directx"](cache / "directx", Path(folder))
                 args = []
             subprocess.run(command(installer, args), env=env, cwd=folder, check=True)
-            (base / (hint + "-" + arch + ".ready")).touch()
+    verified = verified_runtimes(arch, env)
+    for hint in todo:
+        if hint in verified:
+            markers[hint].touch()
+    missing = sorted(set(todo) - verified)
+    if missing:
+        dialog("--warning", "--no-markup", "--text=" +
+               f"Could not verify {arch} Microsoft runtime checks for " +
+               ", ".join(missing) + ". The app may use Wine replacements. "
+               "Setup will be offered again next time.")
 
 
 def main():
