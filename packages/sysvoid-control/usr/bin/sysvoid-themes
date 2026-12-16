@@ -4,6 +4,10 @@ import json
 import os
 from pathlib import Path
 import tempfile
+import sys
+from urllib.parse import urlencode
+from urllib.request import urlopen
+from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import unquote, urlparse
 
 WALL = "/usr/share/backgrounds/sysvoid.png"
@@ -43,6 +47,33 @@ def save(path, name, item):
         json.dump(themes, stream, indent=2)
     os.replace(stream.name, path)
     return name
+
+
+def request(url, **params):
+    with urlopen(url + "?" + urlencode(params), timeout=8) as response:
+        return json.loads(response.read(131072))
+
+
+def cities(name):
+    data = request("https://geocoding-api.open-meteo.com/v1/search", name=name, count=8)
+    return [(", ".join(dict.fromkeys(filter(None, (r["name"], r.get("admin1"), r.get("country"))))),
+             round(r["latitude"], 2), round(r["longitude"], 2)) for r in data.get("results", [])]
+
+
+def forecast(city):
+    _, lat, lon = json.loads(city)
+    if not (-90 <= lat <= 90 and -180 <= lon <= 180):
+        raise ValueError("Invalid city")
+    c = request("https://api.open-meteo.com/v1/forecast", latitude=lat, longitude=lon,
+                current="weather_code,is_day", timeformat="unixtime")["current"]
+    code = c["weather_code"]
+    if code in (71, 73, 75, 77, 85, 86):
+        effect = "Snow"
+    elif code in (51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99):
+        effect = "Rain"
+    else:
+        effect = "Still"
+    return dict(effect=effect, day=bool(c["is_day"]), cloudy=code >= 3, time=c["time"])
 
 
 def main():
@@ -85,7 +116,12 @@ def main():
         root = box(True, 16)
         for side in ("top", "bottom", "start", "end"):
             getattr(root, "set_margin_" + side)(24)
-        win.set_child(root)
+        scroll = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+        scroll.set_child(root)
+        layout = box(True, 0)
+        scroll.set_vexpand(True)
+        layout.append(scroll)
+        win.set_child(layout)
         root.append(label("SYSVOID   /   PERSONALIZATION", "eyebrow"))
         header = box()
         heading = label("Theme Studio", "hero")
@@ -127,6 +163,7 @@ def main():
         both.add_css_class("tools")
         both.set_size_request(325, -1)
         body.append(both)
+        both.set_hexpand(True)
         controls = {}
         def option(key, text, items=None):
             row = box()
@@ -154,7 +191,60 @@ def main():
         option("effect", "Effect", {k: k for k in ("Rain", "Snow", "Fireflies")})
         option("rain", "Density", dict(zip("0123", ("Off", "Light", "Steady", "Heavy"))))
         option("battery", "Animate on battery")
-        both.append(label("Animation pauses during full-screen games."))
+        both.append(label("Motion pauses during full-screen games."))
+        left.append(label("LOCAL WEATHER", "eyebrow"))
+        auto = Gtk.CheckButton(label="Match daylight, rain and snow to a city")
+        left.append(auto)
+        weather = box(True, 6)
+        left.append(weather)
+        weather.append(label("Search sends the city name to Open-Meteo. Apply shares city coordinates every 15 minutes. No GPS."))
+        search = box()
+        query = Gtk.Entry(placeholder_text="City name", max_length=80, hexpand=True)
+        search.append(query)
+        find = btn("Search", lambda: lookup())
+        search.append(find)
+        weather.append(search)
+        locations = Gtk.ComboBoxText()
+        for cell in locations.get_cells():
+            cell.set_property("max-width-chars", 36)
+            cell.set_property("ellipsize", 3)
+        weather.append(locations)
+        note = label("City stays out of saved themes. Turn off and apply to forget it.")
+        weather.append(note)
+        weather.append(Gtk.LinkButton.new_with_label("https://open-meteo.com/", "Weather by Open-Meteo · Locations by GeoNames"))
+        pool = ThreadPoolExecutor(max_workers=1)
+
+        def lookup():
+            name = query.get_text().strip()
+            if len(name) < 2 or not find.get_sensitive():
+                note.set_text("Enter at least two characters.")
+                return
+            find.set_sensitive(False)
+            locations.remove_all()
+            note.set_text("Finding cities…")
+
+            def done(task):
+                find.set_sensitive(True)
+                try:
+                    matches = task.result()
+                    for city in matches:
+                        locations.append(json.dumps(city), city[0])
+                    if matches:
+                        locations.set_active(0)
+                    note.set_text("Check the region before applying." if matches else "No matches. Try a nearby city.")
+                except Exception:
+                    note.set_text("Search unavailable. Check your connection and try again.")
+                return False
+
+            pool.submit(cities, name).add_done_callback(lambda task: GLib.idle_add(done, task))
+
+        def toggle(*_):
+            weather.set_visible(auto.get_active())
+            controls["effect"].set_sensitive(not auto.get_active())
+
+        auto.connect("toggled", toggle)
+        query.connect("activate", lambda *_: lookup())
+        toggle()
         foot = box()
         status = label("Save a copy to keep a preset. Apply changes the desktop.")
         status.set_hexpand(True)
@@ -163,8 +253,11 @@ def main():
         apply_btn = btn("Apply theme", lambda: apply())
         apply_btn.add_css_class("go")
         foot.append(apply_btn)
-        root.append(foot)
-        root.set_valign(Gtk.Align.CENTER)
+        foot.set_margin_start(24)
+        foot.set_margin_end(24)
+        foot.set_margin_bottom(16)
+        layout.append(foot)
+        root.set_valign(Gtk.Align.START)
         ui = Gio.Settings.new("org.gnome.desktop.interface")
         bg = Gio.Settings.new("org.gnome.desktop.background")
         bar = Gio.Settings.new(DOCK)
@@ -173,6 +266,14 @@ def main():
             "/usr/share/gnome-shell/extensions/" + UUID + "/schemas",
             Gio.SettingsSchemaSource.get_default(), False)
         rain = Gio.Settings.new_full(schema.lookup("org.sysvoid.rain", False), None, None)
+        city = rain.get_string("city")
+        if city:
+            try:
+                locations.append(city, json.loads(city)[0])
+                locations.set_active(0)
+                auto.set_active(True)
+            except (ValueError, TypeError, IndexError, KeyError):
+                pass
         wall = WALL
 
         def values():
@@ -258,11 +359,15 @@ def main():
             if not Path(wall).is_file():
                 status.set_text("Choose a wallpaper that still exists.")
                 return
+            city = locations.get_active_id() if auto.get_active() else ""
+            if auto.get_active() and not city:
+                status.set_text("Search for a city and select a result first.")
+                return
             uri = Path(wall).as_uri()
             enabled = shell.get_strv("enabled-extensions")
-            if item["rain"] and UUID not in enabled:
+            if (city or item["rain"]) and UUID not in enabled:
                 shell.set_strv("enabled-extensions", [*enabled, UUID])
-            if item["rain"] and UUID in shell.get_strv("disabled-extensions"):
+            if (city or item["rain"]) and UUID in shell.get_strv("disabled-extensions"):
                 shell.set_strv("disabled-extensions", [x for x in shell.get_strv("disabled-extensions") if x != UUID])
             variant = {"green": "olive", "teal": "prussiangreen", "pink": "magenta", "slate": "wartybrown"}.get(item["accent"], item["accent"])
             theme = "Yaru" + ("" if variant == "orange" else "-" + variant)
@@ -275,9 +380,12 @@ def main():
                 ui.set_boolean("enable-animations", item["animations"]),
                 bar.set_string("dock-position", "LEFT" if item["dock"] == "Left" else "BOTTOM"),
                 bar.set_boolean("extend-height", item["dock"] == "Taskbar"),
-                rain.set_string("effect", item["effect"]), rain.set_int("density", item["rain"]), rain.set_boolean("battery", item["battery"])]
-            status.set_text("Theme applied." if all(results) else "Some settings are managed by the system.")
-            if item["rain"] and shell.get_boolean("disable-user-extensions"):
+                rain.set_string("city", city), rain.set_string("effect", item["effect"]), rain.set_int("density", item["rain"]), rain.set_boolean("battery", item["battery"])]
+            message = "Theme applied."
+            if city:
+                message = "Weather enabled for " + locations.get_active_text() + "."
+            status.set_text(message if all(results) else "Some settings are managed by the system.")
+            if (city or item["rain"]) and shell.get_boolean("disable-user-extensions"):
                 status.set_text("Theme applied. Turn on GNOME extensions to see motion.")
 
         if rain.get_user_value("density") is None and not Path("/dev/dri/renderD128").exists():
@@ -300,4 +408,10 @@ def main():
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    if sys.argv[1:] == ["--weather"]:
+        try:
+            print(json.dumps(forecast(sys.stdin.readline(4096))))
+        except Exception:
+            raise SystemExit(1)
+    else:
+        raise SystemExit(main())

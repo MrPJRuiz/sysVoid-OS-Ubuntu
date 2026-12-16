@@ -39,6 +39,23 @@ Different launch methods for a title can appear separately.
   Choose Rain, Snow or Fireflies. The clipboard tool starts off and forgets its list
   when paused or closed. Avoid enabling it while copying credentials.
 
+## Local weather in Theme Studio
+
+Turn on **Match daylight, rain and snow to a city**, search for a city,
+check its region and choose **Apply theme**. Choose **Off** under Density for
+lighting alone. Daylight warms the existing artwork, overcast skies cool it
+and night deepens the violet tones. The original moon and scenery remain.
+Rain and snow use the existing particle effects. Full-screen games suspend
+the overlay on that monitor. Animation on battery remains optional.
+
+City search sends the query to [Open-Meteo](https://open-meteo.com/en/docs/geocoding-api)
+using GeoNames data. While enabled, the desktop requests [current conditions](https://open-meteo.com/en/docs)
+at the selected city's coordinates rounded to two decimals every 15 minutes.
+No GPS permission is needed. The city stays outside theme files. Disable the
+checkbox and apply to clear the selection and stop requests. Without recent
+data the desktop uses local daylight from 07:00 to 19:00 with no particles.
+Review [provider terms](https://open-meteo.com/en/terms) before commercial distribution.
+
 ## Performance and maintenance
 
 Profiles persist until Restore. Each records previous settings before applying changes.

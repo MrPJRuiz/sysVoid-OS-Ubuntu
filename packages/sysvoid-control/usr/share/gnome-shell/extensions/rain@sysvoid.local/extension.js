@@ -1,3 +1,4 @@
+import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
 import UPower from 'gi://UPowerGlib';
@@ -22,6 +23,42 @@ export default class Rain extends Extension {
         this.reset();
     }
 
+    stopWeather() {
+        if (this.refresh)
+            GLib.Source.remove(this.refresh);
+        this.refresh = 0;
+        this.worker?.force_exit();
+        this.worker = null;
+        this.conditions = null;
+        this.city = null;
+    }
+
+    updateWeather() {
+        if (!this.worker) {
+            try {
+                const flags = Gio.SubprocessFlags.STDIN_PIPE | Gio.SubprocessFlags.STDOUT_PIPE;
+                const job = Gio.Subprocess.new(['/usr/bin/sysvoid-themes', '--weather'], flags);
+                this.worker = job;
+                job.communicate_utf8_async(this.city + '\n', null, (_, result) => {
+                    if (this.worker !== job)
+                        return;
+                    this.worker = null;
+                    try {
+                        const [, output] = job.communicate_utf8_finish(result);
+                        if (job.get_successful())
+                            this.conditions = JSON.parse(output);
+                    } catch {
+                        // Keep recent conditions during short outages.
+                    }
+                    this.reset();
+                });
+            } catch {
+                this.conditions = null;
+            }
+        }
+        return GLib.SOURCE_CONTINUE;
+    }
+
     clear() {
         if (this.timer) {
             GLib.Source.remove(this.timer);
@@ -34,13 +71,28 @@ export default class Rain extends Extension {
 
     reset() {
         this.clear();
-        this.effect = this.settings.get_string("effect");
+        const city = this.settings.get_string('city');
+        if (city !== this.city) {
+            this.stopWeather();
+            this.city = city;
+            if (city) {
+                this.updateWeather();
+                this.refresh = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, 900, () => this.updateWeather());
+            }
+        }
+        const age = GLib.get_real_time() / 1e6 - this.conditions?.time;
+        const current = age >= -900 && age < 3600 ? this.conditions : null;
+        this.effect = city ? current?.effect ?? 'Still' : this.settings.get_string('effect');
+        const daylight = current ? current.day : (new Date().getHours() >= 7 && new Date().getHours() < 19);
+        const sky = daylight ? (current?.cloudy ? '#8996b8' : '#ffcc99') : '#120d31';
+        const horizon = daylight ? '#7bcaff' : '#332060';
         const density = this.settings.get_int('density');
         // Prefer static art on guests without a DRM render node. A manual density wins.
         const software = !GLib.file_test('/dev/dri/renderD128', GLib.FileTest.EXISTS);
-        if ((software && !this.settings.get_user_value('density')) ||
-            !density || Main.overview.visible ||
-            (this.power.on_battery && !this.settings.get_boolean('battery')))
+        const motion = density && this.effect !== 'Still' &&
+            !(software && !this.settings.get_user_value('density')) &&
+            (!this.power.on_battery || this.settings.get_boolean('battery'));
+        if ((!motion && !city) || Main.overview.visible)
             return;
         for (const monitor of Main.layoutManager.monitors) {
             if (global.display.get_monitor_in_fullscreen(monitor.index))
@@ -50,7 +102,17 @@ export default class Rain extends Extension {
             actor.set_size(monitor.width, monitor.height);
             // GNOME 51 keeps this group beneath the desktop icons and all clients.
             Main.layoutManager._backgroundGroup.add_child(actor);
+            if (city) {
+                const light = new St.Widget({reactive: false, opacity: daylight ? 78 : 45,
+                    style: `background-gradient-direction:vertical; background-gradient-start:${sky}; background-gradient-end:${horizon};`});
+                light.set_size(monitor.width, monitor.height);
+                actor.add_child(light);
+            }
             const drops = [];
+            if (!motion) {
+                this.layers.push({actor, drops, monitor});
+                continue;
+            }
             const count = Math.min(180, Math.round(monitor.width * monitor.height / 27000) * density);
             for (let i = 0; i < count; i++) {
                 const rain = this.effect === 'Rain';
@@ -67,7 +129,7 @@ export default class Rain extends Extension {
             }
             this.layers.push({actor, drops, monitor});
         }
-        if (!this.layers.length)
+        if (!motion || !this.layers.length)
             return;
         this.last = GLib.get_monotonic_time();
         this.check = 0;
@@ -128,6 +190,7 @@ export default class Rain extends Extension {
         for (const [obj, id] of this.signals)
             obj.disconnect(id);
         this.clear();
+        this.stopWeather();
         this.settings = null;
         this.power = null;
     }
