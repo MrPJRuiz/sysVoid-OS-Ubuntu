@@ -153,3 +153,39 @@ credentials and Windows profile contents outside Git.
 Automatic Windows Apps setup uses DirectX's silent installer after the
 user chooses Install. To review the interactive setup, choose Skip and use
 Gaming Center instead. A successful check samples D3DX9 on each architecture.
+
+## Local compatibility subsystem · Build 36
+
+Open a trusted EXE from Files. For new applications with direct imports of
+Direct3D 8 through 12, sysVoid suggests a dedicated Vulkan profile when
+Gaming Center is installed. The confirmation window shows the detected API.
+A program inside an existing managed C: drive keeps that profile. Known store
+launchers retain their existing rules. A program that loads graphics dynamically
+may need manual selection. Reuse the same profile for setup, updates and play.
+
+Both Files and sysvoid-windows run now route game-vulkan and game-wine
+profiles through sysVoid Games when installed. That keeps the renderer,
+runtime overrides, shader cache and save protection consistent. Gaming Center
+library entries also carry presets and frame caps. Steam still manages its
+own Proton versions, game profiles and publisher-supported anti-cheat.
+
+Open **App Center → Drives → Inspect** to check folders, registry hives,
+NT synchronization access, Vulkan library links and registered user-mode
+services. Startup policy comes from Wine's saved registry and can lag behind
+a running process. For a live query, use the exact service name in a trusted,
+initialized Wine profile. Querying starts Wine if necessary.
+
+    sysvoid-windows inspect demo
+    sysvoid-windows service demo RpcSs
+
+The live query is unavailable for GE-Proton profiles. It cannot install or
+reconfigure services. Inspect reads the profile without executing Windows code.
+Use Gaming Center → Dependencies to run the separate Direct3D 12 rendering
+checks. File presence alone does not verify hardware acceleration.
+
+The package requests Linux's ntsync module at boot. Check access after a
+restart. An accessible device lets compatible runtimes use kernel NT
+synchronization primitives. It does not establish that a specific process
+uses them or improve every workload. No custom kernel or Windows kernel
+drivers are installed. Current Call of Duty titles requiring RICOCHET still
+need a supported Windows installation. This build adds no cloud launcher.

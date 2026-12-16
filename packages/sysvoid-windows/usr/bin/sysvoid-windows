@@ -231,10 +231,155 @@ def install_dependencies(path, name):
                "Setup will be offered again next time.")
 
 
+def graphics_api(file):
+    """Inspect PE import descriptors, never load or execute the image."""
+    if file.suffix.lower() != ".exe":
+        return None
+    with file.open("rb") as stream:
+        def read(pos, count):
+            stream.seek(pos)
+            data = stream.read(count)
+            if len(data) != count:
+                raise ValueError
+            return data
+
+        def number(pos, size=4):
+            return int.from_bytes(read(pos, size), "little")
+
+        try:
+            if read(0, 2) != b"MZ":
+                return None
+            pe = number(60)
+            if read(pe, 4) != b"PE\0\0":
+                return None
+            count, size = number(pe + 6, 2), number(pe + 20, 2)
+            header = pe + 24
+            directory = {0x10b: 96, 0x20b: 112}.get(number(header, 2))
+            if not directory or size < directory + 16 or count > 96 or number(header + directory - 4) < 2:
+                return None
+            sections = []
+            for i in range(count):
+                pos = header + size + 40 * i
+                sections.append((number(pos + 12), number(pos + 16), number(pos + 20)))
+
+            def offset(rva, length):
+                for start, span, raw in sections:
+                    if start <= rva and rva + length <= start + span:
+                        return raw + rva - start
+                raise ValueError
+
+            imports = number(header + directory + 8)
+            length = number(header + directory + 12)
+            names = set()
+            for i in range(min(length // 20, 512)):
+                name = number(offset(imports + 20 * i, 20) + 12)
+                if not name:
+                    break
+                names.add(read(offset(name, 10), 10).lower().partition(b"\0")[0])
+            for version in (12, 11, 10, 9, 8):
+                if ("d3d%d.dll" % version).encode() in names:
+                    return f"Direct3D {version}"
+        except (ValueError, OverflowError):
+            return None
+    return None
+
+
+def suggested_profile(path, games, api):
+    for existing in path.parents:
+        if existing.name == "drive_c" and existing.parent.name == "prefix":
+            candidate = existing.parent.parent
+            if ID.fullmatch(candidate.name) and candidate == location(candidate.name):
+                return candidate.name
+    name = re.sub("[^a-z0-9]+", "-", path.stem.lower()).strip("-")[:48] or "app"
+    game = recommendation(path) if games else None
+    if game:
+        return launcher_profile(game)
+    if games and api and not location(name).exists():
+        return "game-vulkan-" + name[:36]
+    return name
+
+
+def game_command(profile, path, args):
+    match = re.fullmatch(r"game-(vulkan|wine)-([a-z0-9][a-z0-9_-]{0,35})", profile)
+    if match:
+        return ["/usr/bin/sysvoid-games", "--renderer", match[1], "--profile", match[2], path, *args]
+
+
+def service_inventory(hive):
+    """Read registered Win32 services, excluding kernel drivers and subkeys."""
+    services = {}
+    if hive.is_symlink() or not hive.is_file():
+        return services
+    with hive.open(errors="replace") as stream:
+        name = None
+        for line in stream:
+            if line.startswith("["):
+                key = line.partition("]")[0][1:].split("\\\\")
+                name = (key[3] if len(key) == 4 and key[0].lower() == "system"
+                        and key[1].lower() in ("currentcontrolset", "controlset001")
+                        and key[2].lower() == "services" and key[3].isprintable() else None)
+                start, kind = None, 0
+            elif name:
+                field = re.fullmatch(r'"(Type|Start)"=dword:([0-9a-f]{8})', line.strip(), re.I)
+                if field:
+                    value = int(field[2], 16)
+                    if field[1].lower() == "type":
+                        kind = value
+                    else:
+                        start = value
+                    if kind & 0x30 and not kind & 3:
+                        services[name] = {2: "Automatic", 3: "Manual", 4: "Disabled"}.get(start, "Other")
+    return services
+
+
+def service_name(base, requested):
+    if (base.is_symlink() or (base / "prefix").is_symlink() or not (base / "ready").is_file()
+            or (base / "umu").exists()):
+        raise ValueError("Select an initialized Wine profile for a live query.")
+    for name in service_inventory(base / "prefix/system.reg"):
+        if name.casefold() == requested.casefold() and re.fullmatch(r"[\w .-]{1,256}", name):
+            return name
+    raise ValueError("Unknown service. Use inspect to list registered user-mode services.")
+
+
+def profile_report(name):
+    base = location(name)
+    prefix = base / "prefix"
+    if base.is_symlink() or prefix.is_symlink() or not (base / "ready").is_file():
+        raise ValueError("Choose an initialized Windows profile.")
+    engine = "GE-Proton" if (base / "umu").is_file() else (
+        "Wine + Vulkan" if name.startswith("game-vulkan-") else "Wine")
+    lines = [f"{name} · {engine}"]
+    for entry in ("drive_c", "drive_c/windows/system32", "drive_c/Program Files", "drive_c/users",
+                  "system.reg", "user.reg", "userdef.reg"):
+        path = prefix / entry
+        ok = path.is_file() if entry.endswith(".reg") else path.is_dir()
+        lines.append(f"{entry} · " + ("Present" if ok and not path.is_symlink() else "Check path"))
+    ntsync = Path("/dev/ntsync")
+    available = ntsync.is_char_device() and os.access(ntsync, os.R_OK | os.W_OK)
+    lines.append("Kernel NT synchronization · " + ("Accessible" if available else "Unavailable"))
+    if engine == "Wine + Vulkan":
+        for folder in ("system32", "syswow64"):
+            files = prefix / "drive_c/windows" / folder
+            for dll in ("d3d11", "d3d12"):
+                file = files / (dll + ".dll")
+                linked = file.is_file() and file.resolve().is_relative_to("/usr/lib/sysvoid-games")
+                lines.append(f"{folder}/{dll} · " + ("sysVoid Vulkan library" if linked else "Not verified"))
+        lines.append("Run Gaming Center → Dependencies to test rendering.")
+    services = service_inventory(prefix / "system.reg")
+    lines.append(f"\nRegistered user-mode services ({len(services)}) · startup policy, not live state")
+    lines.extend(f"{key} · {services[key]}" for key in sorted(services, key=str.casefold))
+    return "\n".join(lines)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, epilog=WARNING)
     sub = parser.add_subparsers(dest="action", required=True)
     sub.add_parser("list")
+    sub.add_parser("inspect").add_argument("profile")
+    query = sub.add_parser("service", help="query a registered Wine user-mode service")
+    query.add_argument("profile")
+    query.add_argument("name")
     sub.add_parser("init").add_argument("profile")
     run = sub.add_parser("run")
     run.add_argument("profile")
@@ -246,6 +391,14 @@ def main():
         parser.error("Run as a normal desktop user")
     os.umask(0o077)
     try:
+        if opts.action == "service":
+            base = location(opts.profile)
+            service = service_name(base, opts.name)
+            return subprocess.run([BIN / "wine", "sc.exe", "query", service], cwd=base,
+                                  env=prepare(opts.profile)).returncode
+        if opts.action == "inspect":
+            print(profile_report(opts.profile))
+            return 0
         if opts.action == "list":
             root = location("default").parent
             if root.exists():
@@ -259,34 +412,24 @@ def main():
             return 0
         path = program(opts.file or dialog("--file-selection"))
         if opts.action == "open":
-            suggested = re.sub("[^a-z0-9]+", "-", path.stem.lower()).strip("-")[:48] or "app"
-            game = recommendation(path) if Path("/usr/bin/sysvoid-games").is_file() else None
-            for existing in path.parents:
-                if existing.name == "drive_c" and existing.parent.name == "prefix":
-                    candidate = existing.parent.parent
-                    if ID.fullmatch(candidate.name) and candidate == location(candidate.name):
-                        suggested = candidate.name
-                        game = None
-                        break
-            if game:
-                suggested = launcher_profile(game)
+            api = graphics_api(path)
+            suggested = suggested_profile(path, Path("/usr/bin/sysvoid-games").is_file(), api)
             hints = ", ".join(sorted(dependency_hints(path))) or "No known runtime imports detected"
             engine = "GE-Proton" if proton_profile(location(suggested)) and proton_available() else (
                 "Wine + Vulkan" if suggested.startswith("game-vulkan-") else "Wine")
             opts.profile = dialog("--entry", "--no-markup", "--ok-label=Run",
                                   "--entry-text=" + suggested,
-                                  "--text=" + f"{path}\n\n{WARNING}\n\nSuggested engine · {engine}\nRuntime hints · {hints}\n\nReuse the same profile for this app and its updates.\nFor a new game, use proton-my-game for GE-Proton or game-vulkan-my-game for Wine with Vulkan.\n\nWindows profile:")
+                                  "--text=" + f"{path}\n\n{WARNING}\n\nSuggested engine · {engine}  {api or ''}\nRuntime hints · {hints}\n\nReuse the same profile for this app and its updates.\nFor a new game, use proton-my-game for GE-Proton or game-vulkan-my-game for Wine with Vulkan.\n\nWindows profile:")
             opts.args = []
             base = location(opts.profile)
             if proton_profile(base) and (proton_available() or base.exists()):
                 return proton_run(base, path, [])
-            selected = re.fullmatch(r"game-(vulkan|wine)-([a-z0-9][a-z0-9_-]{0,35})", opts.profile)
             install_dependencies(path, opts.profile)
-            if selected and Path("/usr/bin/sysvoid-games").is_file():
-                return subprocess.run(["/usr/bin/sysvoid-games", "--renderer", selected[1],
-                                       "--profile", selected[2], path]).returncode
         if proton_profile(location(opts.profile)) and (proton_available() or location(opts.profile).exists()):
             return proton_run(location(opts.profile), path, opts.args)
+        game = game_command(opts.profile, path, opts.args)
+        if game and Path(game[0]).is_file():
+            return subprocess.run(game).returncode
         result = subprocess.run(command(path, opts.args), env=prepare(opts.profile), cwd=path.parent)
         sync_links(opts.profile)
         if result.returncode and opts.action == "open":

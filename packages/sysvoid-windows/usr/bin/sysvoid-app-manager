@@ -369,10 +369,13 @@ if __name__ == "__main__":
                 time.sleep(45)
         elif args.tools:
             name, tool = args.tools
-            if name not in profiles(ROOT) or tool not in ("regedit", "uninstaller", "winecfg", "backup"):
+            if name not in profiles(ROOT) or tool not in ("inspect", "regedit", "uninstaller", "winecfg", "backup"):
                 raise ValueError("Unknown profile or tool.")
             base = ROOT / name
-            if tool == "backup":
+            if tool == "inspect":
+                subprocess.run(["zenity", "--text-info", "--title=Windows profile", "--width=650",
+                                "--height=540"], input=app["profile_report"](name), text=True)
+            elif tool == "backup":
                 dest = ARCHIVE / str(time.time_ns()) / name
                 backup(base, dest)
                 dialog("--info", "--no-markup", "--text=Backup saved to " + str(dest))

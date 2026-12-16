@@ -158,7 +158,7 @@ def collect(page, Gio):
         for name in api["profiles"](api["ROOT"]):
             drive = api["ROOT"] / name / "prefix/drive_c"
             actions = [("C: drive", ["xdg-open", str(drive)])]
-            for label, key in (("Backup", "backup"), ("Registry", "regedit"), ("Settings", "winecfg"),
+            for label, key in (("Inspect", "inspect"), ("Backup", "backup"), ("Registry", "regedit"), ("Settings", "winecfg"),
                                ("Remove apps", "uninstaller")):
                 actions.append((label, ["sysvoid-app-manager", "--tools", name, key]))
             rows.append((name, "Close programs before backup. Back up before editing the registry.", actions))
