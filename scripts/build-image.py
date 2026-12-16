@@ -150,8 +150,18 @@ def stage_browser(files, chrome):
         files["curtin/browser/" + item.name] = item
 
 
+def check_steam_versions(desktop, steam):
+    # APT requires identical versions for co-installed Multi-Arch: same libraries.
+    for key, record in steam.items():
+        name, arch = key.rsplit("_", 1)
+        if arch in ("amd64", "i386") and name in desktop:
+            if record["Version"] != desktop[name]["Version"]:
+                raise ValueError(f"Refresh the Steam and desktop locks together: {key}")
+
+
 def stage_steam(files, pool):
     lock = json.loads((ROOT / "upstream/steam-runtime.json").read_text())
+    check_steam_versions(json.loads((ROOT / "upstream/desktop-updates.json").read_text())["packages"], lock)
     for name, record in lock.items():
         path = pool / (name + ".deb")
         algorithm = "sha256" if name.startswith("steam-") else "sha512"

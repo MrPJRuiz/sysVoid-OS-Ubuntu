@@ -295,9 +295,9 @@
     "SHA512": "9ef4f3e106885206b0dbb66f8b7be85db1256fe5bfbab5d7b3c64908edde9ba550877e245a8605034fef43dd0a0d4b582f616c683e73297ef3c058c3cbeff4da"
   },
   "libjxl0.11_i386": {
-    "Version": "0.11.2-5.1ubuntu1",
-    "Filename": "pool/main/j/jpeg-xl/libjxl0.11_0.11.2-5.1ubuntu1_i386.deb",
-    "SHA512": "c5375cdaec287c617bb5aa902ed69b2bac7c740fcc6944070911b1d18b416e2a46fa0c494a78f0c8232a3cb1a1b1b9bfbceb717140cb3713cea98091b74149cd"
+    "Version": "0.11.2-5.1ubuntu1.1",
+    "Filename": "pool/main/j/jpeg-xl/libjxl0.11_0.11.2-5.1ubuntu1.1_i386.deb",
+    "SHA512": "12563fed721385f1d65362095e20dbba959dac8b55d997087ee97a5005c51d093a8130cd8250ec197498f070f7b1643c72d81a262fa553ffed89c5d2b11c320b"
   },
   "liblcms2-2_i386": {
     "Version": "2.19.1-1",

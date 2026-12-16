@@ -16,6 +16,14 @@ spec.loader.exec_module(image)
 
 
 class ImageTests(unittest.TestCase):
+    def test_steam_and_desktop_versions(self):
+        desktop = json.loads((image.ROOT / "upstream/desktop-updates.json").read_text())["packages"]
+        steam = json.loads((image.ROOT / "upstream/steam-runtime.json").read_text())
+        image.check_steam_versions(desktop, steam)
+        steam["libjxl0.11_i386"]["Version"] = "obsolete"
+        with self.assertRaisesRegex(ValueError, "libjxl"):
+            image.check_steam_versions(desktop, steam)
+
     def test_driver_cleanup_requires_replacement(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

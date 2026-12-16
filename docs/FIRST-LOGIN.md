@@ -1,4 +1,4 @@
-# First setup • Build 47
+# First setup • Build 49
 
 ## Installing on a shared computer
 
@@ -17,6 +17,19 @@ The live installer hands off only the extra usernames. A one-time service asks A
 - Choose apps and desktop shortcuts. Steam is included. Its first launch can download updates. VLC, 7-Zip, GIMP, LibreOffice and OBS use system packages. An administrator must approve missing packages. Other users can choose their own shortcuts for existing packages. The 7-Zip shortcut lists archive contents.
 - Battle.net downloads a checksum-pinned Blizzard installer and starts it in the user's Windows profile. Complete the vendor prompts and sign in. The launcher must finish installing before a shortcut can appear. This does not install games or guarantee compatibility.
 - Reopen **Start → Finish setup → Choose applications** to retry. Existing personal shortcuts are preserved.
+
+## Offline installation
+
+Use Build 49 or newer for this setup flow. Builds 46 through 48 include a
+32-bit JPEG XL package incompatible with the 64-bit desktop update. The
+offline Steam step fails on those images. Use the corrected image for a
+fresh install. If installation has already failed on a disk containing
+personal files, back up those files before making further changes.
+
+The image builder checks matching desktop and Steam package versions.
+When refreshing the desktop lock, review the i386 candidates in the same
+signed repository snapshot. Include Steam in the offline APT simulations
+for both graphics configurations and test an actual offline installation.
 
 ## Validation checklist
 
