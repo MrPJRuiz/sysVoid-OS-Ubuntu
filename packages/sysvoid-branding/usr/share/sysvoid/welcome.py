@@ -56,10 +56,8 @@ def applications(window):
             window.close()
             return
         page.set_sensitive(False)
-        window.set_deletable(False)
         status.set_text("Installing apps… Complete any administrator or vendor prompts.")
         def finish(task):
-            window.set_deletable(True)
             page.set_sensitive(True)
             failed = selected if task.exception() else task.result()
             for key in choices:
@@ -78,7 +76,7 @@ def applications(window):
 
 def clock(window):
     page = page_for(window, "Check your date and time",
-                    "The live desktop uses this computer’s time zone for sunrise and night. Changing the system clock affects everyone.")
+                    "The desktop uses your time zone to switch between day and night. Changing the system clock affects everyone.")
     now = Gtk.Label(xalign=0)
     page.append(now)
     def refresh():
@@ -92,7 +90,12 @@ def clock(window):
 
 
 def consent(window):
+    services = Gio.Settings.new("org.gnome.system.location")
+    enabled_here = False
     def clear():
+        if enabled_here:
+            services.set_boolean("enabled", False)
+            Gio.Settings.sync()
         directory = Path("/usr/share/gnome-shell/extensions/rain@sysvoid.local/schemas")
         if (directory / "gschemas.compiled").exists():
             source = Gio.SettingsSchemaSource.new_from_directory(
@@ -108,10 +111,18 @@ def consent(window):
         clear()
         location(window)
     page = page_for(window, "Allow approximate location?",
-                    "Use your location once for local weather, wallpaper and matching colors. Location Services may use network providers. Open-Meteo receives rounded coordinates every 15 minutes. You can turn weather off in Theme Studio.")
+                    "Turn on Location Services for your account so apps can request your location. The wallpaper asks once and sends rounded coordinates to Open-Meteo every 15 minutes. Turn off weather in Theme Studio or manage location in Settings.")
     status = Gtk.Label(xalign=0, wrap=True)
     page.append(status)
+    page.append(Gtk.LinkButton.new_with_label("https://beacondb.net/privacy", "Location provider privacy policy"))
     def detect():
+        nonlocal enabled_here
+        if not services.get_boolean("enabled"):
+            if not services.set_boolean("enabled", True):
+                manual()
+                return
+            enabled_here = True
+            Gio.Settings.sync()
         allow.set_sensitive(False)
         status.set_text("Waiting for Location Services…")
         def query():
@@ -129,8 +140,7 @@ def consent(window):
             return False
         pool = ThreadPoolExecutor(max_workers=1)
         pool.submit(query).add_done_callback(lambda t: GLib.idle_add(done, t))
-    action(page, "Location Services settings", lambda: subprocess.Popen(["gnome-control-center", "privacy"]))
-    allow = action(page, "Allow approximate location", detect, True)
+    allow = action(page, "Allow · Turn on Location Services", detect, True)
     action(page, "Don’t allow · Enter ZIP or city instead", manual)
     action(page, "Use local time only", skip)
 

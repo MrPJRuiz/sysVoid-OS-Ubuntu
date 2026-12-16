@@ -60,6 +60,12 @@ The Ubuntu wizard opened on Continue. The VM disk was unencrypted.
 Encrypted unlock prompts, physical systems and subsequent kernel updates
 still require qualification.
 
+## First login in 0.2.1
+
+In existing-user mode, sysVoid handles the welcome and location pages.
+GNOME still handles reporting preferences. See [first setup](FIRST-LOGIN.md).
+During upgrades, review local changes to vendor.conf before adopting the new list.
+
 ## Setup artwork in 0.1.0-4
 
 The image profile supplies the language page logo through desktop-provision

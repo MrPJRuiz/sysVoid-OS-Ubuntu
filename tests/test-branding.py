@@ -58,7 +58,7 @@ class BrandingTests(unittest.TestCase):
             vendor = "/etc/gnome-initial-setup/vendor.conf"
             self.assertIn(vendor, (extracted / "DEBIAN/conffiles").read_text().splitlines())
             self.assertEqual((extracted / vendor[1:]).read_text().splitlines(),
-                             ["[pages]", "new_user_only=welcome;"])
+                             ["[pages]", "new_user_only=welcome;privacy;"])
             self.assertFalse((extracted / "etc/os-release").exists())
             self.assertFalse((extracted / "usr/lib/os-release").exists())
 

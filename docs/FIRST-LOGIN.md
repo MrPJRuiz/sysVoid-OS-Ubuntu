@@ -1,4 +1,4 @@
-# First setup • Build 49
+# First setup • Build 50
 
 ## Installing on a shared computer
 
@@ -12,7 +12,7 @@ The live installer hands off only the extra usernames. A one-time service asks A
 ## Each person's first login
 
 - Review date and time, then choose the desktop layout. Settings → Date & Time changes the computer's clock.
-- Choose **Allow approximate location** for a one-time city-level request through Location Services. A separate system permission prompt may appear. If unavailable, enter a ZIP or city and state. Search sends that text to Open-Meteo. Select the matching region before enabling weather.
+- Choose **Allow · Turn on Location Services** to enable system location requests for your account. The wallpaper requests a city-level location once. A separate system permission prompt may appear. If unavailable, enter a ZIP or city and state. Search sends that text to Open-Meteo. Select the matching region before enabling weather.
 - Choose **Use local time only** to keep the animated day cycle and matching colors without weather queries. Theme Studio controls these preferences for each account. The standard image includes no saved city. Weather consent does not enroll anyone in news or other services.
 - Choose apps and desktop shortcuts. Steam is included. Its first launch can download updates. VLC, 7-Zip, GIMP, LibreOffice and OBS use system packages. An administrator must approve missing packages. Other users can choose their own shortcuts for existing packages. The 7-Zip shortcut lists archive contents.
 - Battle.net downloads a checksum-pinned Blizzard installer and starts it in the user's Windows profile. Complete the vendor prompts and sign in. The launcher must finish installing before a shortcut can appear. This does not install games or guarantee compatibility.
@@ -20,7 +20,7 @@ The live installer hands off only the extra usernames. A one-time service asks A
 
 ## Offline installation
 
-Use Build 49 or newer for this setup flow. Builds 46 through 48 include a
+Build 49 fixes offline installation. Build 50 also consolidates the location prompts. Builds 46 through 48 include a
 32-bit JPEG XL package incompatible with the 64-bit desktop update. The
 offline Steam step fails on those images. Use the corrected image for a
 fresh install. If installation has already failed on a disk containing
