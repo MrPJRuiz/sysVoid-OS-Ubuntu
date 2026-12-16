@@ -140,6 +140,15 @@ def stage_windows(files, runtime, work, umu=None):
     files["curtin/windows/sysvoid-windows.deb"] = launcher
 
 
+def stage_browser(files, chrome):
+    lock = json.loads((ROOT / "upstream/chrome.json").read_text())
+    if digest(chrome) != lock["sha256"]:
+        raise ValueError("Chrome checksum mismatch")
+    files["curtin/browser/chrome.deb"] = chrome
+    for item in sorted((THEME / "browser").iterdir()):
+        files["curtin/browser/" + item.name] = item
+
+
 def stage_steam(files, pool):
     lock = json.loads((ROOT / "upstream/steam-runtime.json").read_text())
     for name, record in lock.items():
@@ -169,7 +178,7 @@ def stage_updates(files, pool, python_deb, work):
     files["curtin/additions"] = additions
 
 
-def build(iso, profile, out, work, installer=None, windows=None, games=None, updates=None, python_deb=None, steam=None, extras=None, umu=None):
+def build(iso, profile, out, work, installer=None, windows=None, games=None, updates=None, python_deb=None, steam=None, extras=None, umu=None, chrome=None):
     if digest(iso) != LOCK["sha256"]:
         raise ValueError("Input differs from pinned ISO")
     tree = work / "tree"
@@ -194,6 +203,8 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
     files = profile_files(profile, original)
     if bool(updates) != bool(python_deb) or (updates and ART not in files):
         raise ValueError("Offline upgrades require the sysVoid profile, --updates and --python-deb")
+    if chrome and ART not in files:
+        raise ValueError("Chrome requires the sysVoid desktop")
     if umu and not extras:
         raise ValueError("UMU requires GE-Proton in the extras package")
     if extras and not steam:
@@ -207,6 +218,8 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
         raise ValueError("Windows support requires the sysVoid profile")
     if ART in files:
         stage_branding(files, original, work)
+        if chrome:
+            stage_browser(files, chrome)
         if steam:
             stage_steam(files, steam)
             if extras:
@@ -227,7 +240,13 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
                     if dependency != package:
                         files[f"curtin/windows/{dependency.name}"] = dependency
         database = work / "sysvoid.db"
-        run("dconf", "compile", database, THEME / "defaults")
+        defaults = THEME / "defaults"
+        if chrome:
+            defaults = shutil.copytree(defaults, work / "defaults")
+            dock = defaults / "00-sysvoid"
+            dock.write_text(dock.read_text().replace("'firefox_firefox.desktop'",
+                            "'google-chrome.desktop','sysvoid-chatgpt.desktop'"))
+        run("dconf", "compile", database, defaults)
         if any(row.startswith("etc/dconf/db/sysvoid ") for row in original) or "etc/dconf/db/sysvoid" in files:
             raise ValueError("dconf database already exists")
         files["etc/dconf/db/sysvoid"] = database
@@ -378,7 +397,8 @@ if __name__ == "__main__":
     parser.add_argument("--steam", type=Path, help="verified Steam pool for private gaming images")
     parser.add_argument("--extras", type=Path, help="locally built developer tools and GE-Proton")
     parser.add_argument("--umu", type=Path, help="locked UMU launcher zipapp tar archive")
+    parser.add_argument("--chrome", type=Path, help="pinned Google Chrome Stable deb for private images")
     args = parser.parse_args()
     args.output.mkdir()
     with tempfile.TemporaryDirectory(dir=args.output.resolve().parent, prefix="sysvoid-") as tmp:
-        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer, args.windows, args.games, args.updates, args.python_deb, args.steam, args.extras, args.umu)
+        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer, args.windows, args.games, args.updates, args.python_deb, args.steam, args.extras, args.umu, args.chrome)

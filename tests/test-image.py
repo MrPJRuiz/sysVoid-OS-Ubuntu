@@ -15,6 +15,23 @@ spec.loader.exec_module(image)
 
 
 class ImageTests(unittest.TestCase):
+    def test_browser(self):
+        browser = image.THEME / "browser"
+        with self.assertRaisesRegex(ValueError, "Chrome checksum"):
+            image.stage_browser({}, browser / "start.html")
+        prefs = json.loads((browser / "initial_preferences").read_text())
+        self.assertEqual(prefs["homepage"], "file:///usr/share/sysvoid/start.html")
+        self.assertIn("user_color_theme_id", prefs["extensions"]["theme"].values())
+        parser = configparser.ConfigParser()
+        parser.read(browser / "sysvoid-chatgpt.desktop")
+        self.assertEqual(parser["Desktop Entry"]["Exec"],
+                         "/usr/bin/google-chrome-stable --app=https://chatgpt.com/")
+        parser.read(browser / "mimeapps.list")
+        for scheme in ("http", "https"):
+            self.assertEqual(parser["Default Applications"]["x-scheme-handler/" + scheme],
+                             "google-chrome.desktop")
+        subprocess.run(["sh", "-n", browser / "install.sh"], check=True)
+
     def test_runtime_candidate_drift(self):
         spec = importlib.util.spec_from_file_location("updates", image.ROOT / "scripts/desktop-updates.py")
         updates = importlib.util.module_from_spec(spec)

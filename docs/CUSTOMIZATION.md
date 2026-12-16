@@ -143,3 +143,18 @@ After booting without the ISO, verify the package and Plymouth selection
 as described in [BRANDING.md](BRANDING.md). Check that /curtin/curtin-hooks
 and /curtin/sysvoid-branding.deb are absent, log in and confirm that
 Continue opens the next eligible GNOME setup page.
+
+## Chrome and ChatGPT on the installed desktop
+
+For private builds, pass `--chrome /path/to/chrome.deb` to build-image.py
+with profiles/sysvoid. Use the Google Stable amd64 package pinned in
+upstream/chrome.json. Verify Google's signed InRelease, Packages hash and
+package SHA-256 before updating that lock. Chrome installs its APT update
+source. The target hook removes the transitional Firefox deb and schedules
+one removal of the Firefox snap after seeding. The upstream live environment
+retains its original snap seed. Existing installations are unaffected.
+
+Chrome reads initial_preferences on first run. Users can change the theme
+and home page. The ChatGPT dock entry opens https://chatgpt.com/ in a
+Chrome app window and requires internet access. No credentials, separate
+AI runtime or Microsoft redistributables are bundled.

@@ -1,0 +1,15 @@
+[Unit]
+Description=Finish sysVoid browser setup after Ubuntu snap seeding
+Requires=snapd.seeded.service
+After=snapd.seeded.service
+ConditionPathExists=!/var/lib/sysvoid/browser-configured
+
+[Service]
+Type=oneshot
+StateDirectory=sysvoid
+ExecStart=/usr/bin/snap remove firefox
+ExecStart=/usr/bin/touch /var/lib/sysvoid/browser-configured
+TimeoutStartSec=5min
+
+[Install]
+WantedBy=multi-user.target

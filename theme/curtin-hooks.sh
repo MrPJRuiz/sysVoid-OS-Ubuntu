@@ -29,5 +29,10 @@ if [ -f "$target/curtin/install-steam.sh" ]; then
     rm -- "$target/curtin/steam/"*.deb "$target/curtin/install-steam.sh"
     rmdir "$target/curtin/steam"
 fi
+if [ -f "$target/curtin/browser/install.sh" ]; then
+    curtin in-target --target="$target" -- /bin/sh /curtin/browser/install.sh
+    rm -- "$target/curtin/browser/"*
+    rmdir "$target/curtin/browser"
+fi
 rm -- "$target/curtin/sysvoid-branding.deb" "$target/curtin/curtin-hooks"
 rmdir --ignore-fail-on-non-empty "$target/curtin"

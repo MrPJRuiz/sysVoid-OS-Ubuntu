@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=ChatGPT
+Comment=Open the ChatGPT web app
+Exec=/usr/bin/google-chrome-stable --app=https://chatgpt.com/
+Icon=sysvoid-chat
+Categories=Network;Office;
+StartupWMClass=chatgpt.com

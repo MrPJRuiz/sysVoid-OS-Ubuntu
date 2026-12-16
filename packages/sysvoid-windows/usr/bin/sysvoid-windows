@@ -202,6 +202,8 @@ def install_dependencies(path, name):
     if not todo:
         return
     question = "This program references " + ", ".join(todo) + ". Download and run Microsoft setup first?"
+    if "DirectX June 2010" in todo:
+        question += "\n\nInstall runs Microsoft DirectX setup silently. Choose Skip to review the license in Gaming Center instead."
     answer = subprocess.run(["zenity", "--question", "--no-markup", "--text=" + question,
                              "--ok-label=Install", "--cancel-label=Skip"])
     if answer.returncode:
@@ -215,7 +217,7 @@ def install_dependencies(path, name):
                 args = ["/install", "/passive", "/norestart"]
             else:
                 installer = support["native_directx"](cache / "directx", Path(folder))
-                args = []
+                args = ["/silent"]
             subprocess.run(command(installer, args), env=env, cwd=folder, check=True)
     verified = verified_runtimes(arch, env)
     for hint in todo:

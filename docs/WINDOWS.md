@@ -144,3 +144,7 @@ creates two disposable profiles, checks the exit code 37 in both architectures,
 installs a local MSI, checks its file and HKCU entry and confirms separation.
 Also check desktop cancellation and a trusted GUI application. Keep guest
 credentials and Windows profile contents outside Git.
+
+Automatic Windows Apps setup uses DirectX's silent installer after the
+user chooses Install. To review the interactive setup, choose Skip and use
+Gaming Center instead. A successful check samples D3DX9 on each architecture.
