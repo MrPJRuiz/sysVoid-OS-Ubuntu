@@ -24,3 +24,28 @@ if reg "$id-clean" >/dev/null 2>&1; then exit 1; fi
 test -z "$(find "$base/$id-clean/prefix/drive_c" -name marker.txt -print -quit)"
 sysvoid-windows list | grep -Fx "$id"
 echo "PASS: EXE x64, EXE x86, MSI, registry and separate C drives"
+# Exercise App Manager on the disposable test product only. Bypass the two
+# interactive dialogs and leave the installed service implementation intact.
+python3 - "$base/$id" <<'PY'
+from pathlib import Path
+import runpy
+import sys
+
+base = Path(sys.argv[1])
+app = runpy.run_path("/usr/bin/sysvoid-windows")
+manager = runpy.run_path("/usr/bin/sysvoid-app-manager")
+service = manager["service_msi"]
+service.__globals__["dialog"] = lambda *args: None
+products = manager["msi_products"]
+product, = [key for key, title in products(base).items() if title == "sysVoid test"]
+marker, = (base / "prefix/drive_c").rglob("marker.txt")
+marker.unlink()
+service(base, app, "repair", product)
+if marker.read_text().strip() != "sysVoid MSI test":
+    raise SystemExit("MSI repair did not restore the marker")
+service(base, app, "msi", product)
+if marker.exists():
+    raise SystemExit("MSI uninstall left the marker")
+PY
+if reg "$id" >/dev/null 2>&1; then exit 1; fi
+echo "PASS: MSI repair, removal and registry cleanup"

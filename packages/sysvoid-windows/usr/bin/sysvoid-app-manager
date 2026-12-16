@@ -223,8 +223,11 @@ def service_msi(base, app, action, product=None):
     title = products[product]
     verb = "Uninstall" if action == "msi" else "Repair"
     dialog("--question", "--no-markup", "--default-cancel", "--text=" + verb + " " + title + "?")
-    mode = "/x" if action == "msi" else "/fomus"
-    args = [mode, product, "/passive", "/norestart"]
+    # Wine rejects /fomus with a product code. Request the same repair
+    # through the registered product and Windows Installer properties.
+    args = ["/x", product] if action == "msi" else [
+        "/i", product, "REINSTALL=ALL", "REINSTALLMODE=omus"]
+    args.extend(["/passive", "/norestart"])
     if (base / "umu").is_file():
         if app["proton_run"](base, base / "prefix/drive_c/windows/system32/msiexec.exe", args):
             raise ValueError("Windows Installer did not complete successfully.")

@@ -28,6 +28,11 @@ these profiles. Gaming Center's local presets target its Wine profiles.
 Use the same game profile for a launcher, its patches and its games. Select
 the launcher from the installed application's menu to install games in it.
 
+For Battle.net, copy the installer to Downloads before opening it. During
+VM testing the update agent stalled at 45% when started from a read-only
+DVD. A local copy in a fresh proton-battlenet-local profile completed
+installation. Keep any existing profile containing games or saves.
+
 Windows Apps scans the first 16 MiB of EXEs for common DLL names and can
 offer verified Microsoft Visual C++ v14 or legacy DirectX setup. These are
 hints. Packed executables, MSI dependencies, .NET and nested installers

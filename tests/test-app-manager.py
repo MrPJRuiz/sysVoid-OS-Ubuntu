@@ -65,6 +65,22 @@ class Manager(unittest.TestCase):
             path.write_text(path.read_text().replace(guid, "unsafe"))
             self.assertEqual(manager["msi_products"](self.base), {})
 
+    @patch("subprocess.run")
+    def test_msi_maintenance(self, run):
+        service = manager["service_msi"]
+        guid = "{323020A8-0868-4982-8608-122298945ACB}"
+        app = dict(launcher, prepare=lambda name: {})
+        with patch.dict(service.__globals__, msi_products=lambda base: {guid: "Demo"},
+                        dialog=lambda *args: None, refresh=lambda base: None):
+            service(self.base, app, "repair", guid)
+            self.assertEqual(run.call_args.args[0][2:], [
+                "/i", guid, "REINSTALL=ALL", "REINSTALLMODE=omus", "/passive", "/norestart"])
+            service(self.base, app, "msi", guid)
+            self.assertEqual(run.call_args.args[0][2:], ["/x", guid, "/passive", "/norestart"])
+            with self.assertRaises(ValueError):
+                service(self.base, app, "repair", "unknown")
+            self.assertEqual(run.call_count, 2)
+
     def test_backup_is_additive(self):
         destination = self.base.parent / "copy"
         (self.base / "link").symlink_to("ready")
