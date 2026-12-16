@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=sysVoid Search
-Icon=system-search
+Name=sysVoid Start
+Icon=/usr/share/pixmaps/sysvoid-mascot.svg
 Exec=/usr/bin/sysvoid-hub --search
 Categories=Utility;

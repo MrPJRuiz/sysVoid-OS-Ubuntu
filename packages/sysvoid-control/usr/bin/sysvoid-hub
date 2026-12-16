@@ -10,7 +10,29 @@ import threading
 
 BIN = Path("/usr/bin")
 DATA = Path.home() / ".local/share/sysvoid"
+SETUP = [
+    ("Personalize your desktop", "Choose a floating dock, a taskbar or a left dock. Set your colors and live wallpaper.", ["sysvoid-themes"]),
+    ("Choose applications", "Select office, media and creative software. Review packages before installing.", ["sysvoid-control", "Software"]),
+    ("Set up gaming", "Review graphics drivers, controllers, Steam and game launchers.", ["sysvoid-gaming-center"]),
+    ("Privacy and security", "Review location, screen lock, permissions and firewall settings.", ["sysvoid-control", "Security"]),
+    ("Import Windows files", "Copy personal folders from a mounted Windows account into a separate folder.", ["sysvoid-transfer", "migrate"]),
+    ("Check this computer", "Review device support, failed services, storage and graphics.", ["sysvoid-inspect"]),
+    ("Protect your installation", "Choose a snapshot destination. Back up personal files separately.", ["sysvoid-control", "Recovery"]),
+]
+START = [
+    ("Finish setup", "Personalize, import files and protect this PC", ["sysvoid-hub", "--setup"]),
+    ("Files", "Home, downloads and drives  ·  Super + E", ["nautilus", "--new-window", str(Path.home())]),
+    ("Apps and games", "Find installed programs, shortcuts and games", ["sysvoid-hub"]),
+    ("Settings", "Manage the computer, updates and recovery", ["sysvoid-control"]),
+    ("Fix a problem", "Check this PC and choose a repair", ["sysvoid-control", "Help"]),
+]
 TOOLS = [
+    ("Network shares", "Browse local servers and NAS storage", ["nautilus", "network:///"]),
+    ("Accessibility", "Text size, contrast, keyboard and reduced motion", ["gnome-control-center", "universal-access"]),
+    ("Bluetooth", "Pair controllers, headphones and other devices", ["gnome-control-center", "bluetooth"]),
+    ("Keyboard shortcuts", "View or change keyboard combinations", ["gnome-control-center", "keyboard"]),
+    ("Troubleshooting", "Diagnose problems and choose recovery actions", ["sysvoid-control", "Help"]),
+    ("Manage software", "Add or remove Windows and Linux applications", ["sysvoid-control", "Software"]),
     ("Offline Windows trial", "Try a trusted EXE or MSI in a temporary offline Wine session", ["sysvoid-trial"]),
     ("Game diagnostics", "Inspect a game executable for graphics and storage runtime hints", ["sysvoid-care", "game"]),
     ("Desktop reset", "Back up appearance settings before restoring desktop defaults", ["sysvoid-care", "desktop"]),
@@ -96,6 +118,8 @@ def local_files(home, limit=3000):
 
 def collect(page, Gio):
     rows = []
+    if page == "Setup":
+        return [(title, detail, [("Open", cmd)]) for title, detail, cmd in SETUP]
     console = page == "Console"
     if page == "Search":
         rows = collect("Library", Gio) + collect("Tools", Gio)
@@ -218,7 +242,7 @@ def main():
             getattr(root, "set_margin_" + side)(22)
         win.set_child(root)
         head = box()
-        head.append(label("sysVoid   /   App Center", "mast"))
+        head.append(label("sysVoid   /   Start" if "--search" in sys.argv else "sysVoid   /   App Center", "mast"))
         head.append(button("Install EXE", lambda: launch(["sysvoid-windows", "open"])))
         head.append(button("Linux software", lambda: launch(["sysvoid-control", "Software"])))
         root.append(head)
@@ -257,8 +281,15 @@ def main():
 
         def draw(*_):
             if page == "Search" and not query.get_text().strip():
-                scroll.set_child(None)
-                status.set_text("Search apps, settings and up to 3,000 personal files. Hidden files are excluded.")
+                pinned = box(True)
+                scroll.set_child(pinned)
+                for title, detail, cmd in START:
+                    row = box()
+                    row.add_css_class("tile")
+                    row.append(button(title, lambda cmd=cmd: launch(cmd)))
+                    row.append(label(detail, "sub"))
+                    pinned.append(row)
+                status.set_text("Type to find apps, settings and personal files. Press Esc to close.")
                 return
             rows = matches(items, query.get_text())
             content = box(True)
@@ -277,6 +308,9 @@ def main():
                         first = action
                     tile.append(action)
                 content.append(tile)
+            if page == "Setup":
+                status.set_text("All steps are optional. Close this window when finished. Reopen from Start.")
+                return
             if page == "Console" and first and not query.has_focus():
                 first.grab_focus()
             status.set_text(("Showing 120 of " if len(rows) > 120 else "") + str(len(rows)) +
@@ -320,13 +354,16 @@ def main():
                     GLib.idle_add(finish, [], str(exc))
             threading.Thread(target=worker, daemon=True).start()
 
-        for name in ("Library", "Search", "Drives", "Profiles", "Tools", "Console"):
+        for name in ("Setup", "Library", "Search", "Drives", "Profiles", "Tools", "Console"):
             pages[name] = button(name, lambda name=name: select(name))
             tabs.append(pages[name])
         tabs.append(button("Refresh", lambda: select(page)))
         query.connect("search-changed", draw)
         keys = Gtk.EventControllerKey()
         def keypress(_, key, code, flags):
+            if key == Gdk.KEY_Escape and page == "Search":
+                win.close()
+                return True
             if key == Gdk.KEY_Escape and page == "Console":
                 select("Library")
                 return True
@@ -375,7 +412,7 @@ def main():
         poll = None
         win.connect("close-request", stop)
         win.present()
-        select("Console" if "--console" in sys.argv else "Search" if "--search" in sys.argv else "Library")
+        select("Setup" if "--setup" in sys.argv else "Console" if "--console" in sys.argv else "Search" if "--search" in sys.argv else "Library")
     app.connect("activate", start)
     return app.run([sys.argv[0]])
 

@@ -18,7 +18,7 @@ clock-show-weekday=true
 
 [org/gnome/shell]
 enabled-extensions=['rain@sysvoid.local']
-favorite-apps=['org.gnome.Nautilus.desktop','firefox_firefox.desktop','org.gnome.Ptyxis.desktop','org.gnome.TextEditor.desktop','org.sysvoid.Hub.desktop','org.sysvoid.Control.desktop','org.gnome.Settings.desktop']
+favorite-apps=['org.sysvoid.Search.desktop','org.gnome.Nautilus.desktop','firefox_firefox.desktop','org.gnome.Ptyxis.desktop','org.gnome.TextEditor.desktop','org.sysvoid.Hub.desktop','org.sysvoid.Control.desktop','org.gnome.Settings.desktop']
 
 [org/gnome/shell/extensions/dash-to-dock]
 dock-position='BOTTOM'
@@ -39,3 +39,35 @@ default-zoom-level='medium'
 [org/gnome/nautilus/preferences]
 show-image-thumbnails='local-only'
 thumbnail-limit=uint64 10
+
+[org/gnome/desktop/wm/keybindings]
+activate-window-menu=['<Alt>F3']
+show-desktop=['<Super>d']
+
+[org/gnome/shell/keybindings]
+toggle-message-tray=['<Super>m']
+show-screenshot-ui=['Print','<Super><Shift>s']
+
+[org/gnome/settings-daemon/plugins/media-keys]
+home=['<Super>e']
+custom-keybindings=['/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid0/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid1/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid2/', '/org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid3/']
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid0]
+name='Start'
+binding='<Alt>space'
+command='sysvoid-hub --search'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid1]
+name='Clipboard'
+binding='<Super>v'
+command='sysvoid-clipboard'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid2]
+name='System activity'
+binding='<Control><Shift>Escape'
+command='sysvoid-control Performance'
+
+[org/gnome/settings-daemon/plugins/media-keys/custom-keybindings/sysvoid3]
+name='App search'
+binding='<Super>r'
+command='sysvoid-hub --search'

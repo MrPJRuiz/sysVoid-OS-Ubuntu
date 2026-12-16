@@ -99,6 +99,45 @@ def location(window):
     entry.grab_focus()
 
 
+def layout_choice(window):
+    source = Gio.SettingsSchemaSource.get_default()
+    schema = source.lookup("org.gnome.shell.extensions.dash-to-dock", True)
+    if not schema:
+        location(window)
+        return
+    page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    for edge in ("start", "end", "top", "bottom"):
+        getattr(page, "set_margin_" + edge)(30)
+    title = Gtk.Label(label="Choose a desktop layout", xalign=0)
+    title.add_css_class("intro")
+    page.append(title)
+    page.append(Gtk.Label(label="After setup, open Start with Alt + Space. Choose Finish setup for apps, games, file import and backups.", wrap=True, xalign=0, max_width_chars=64))
+    def choose(position, wide, size):
+        dock = Gio.Settings.new_full(schema, None, None)
+        dock.delay()
+        dock.set_string("dock-position", position)
+        dock.set_boolean("extend-height", wide)
+        dock.set_boolean("dock-fixed", True)
+        dock.set_int("dash-max-icon-size", size)
+        dock.apply()
+        Gio.Settings.sync()
+        location(window)
+    for text, pos, wide, size in (
+            ("sysVoid   ·   Compact floating dock", "BOTTOM", False, 44),
+            ("Taskbar   ·   Full width along the bottom", "BOTTOM", True, 38),
+            ("Large dock   ·   Larger icons centered below", "BOTTOM", False, 60),
+            ("Left   ·   Vertical dock for wide screens", "LEFT", False, 44)):
+        button = Gtk.Button(label=text)
+        button.connect("clicked", lambda _, p=pos, w=wide, n=size: choose(p, w, n))
+        page.append(button)
+    skip = Gtk.Button(label="Keep current layout")
+    skip.connect("clicked", lambda *_: location(window))
+    page.append(skip)
+    window.set_default_widget(None)
+    window.set_child(page)
+    skip.grab_focus()
+
+
 def activate(app):
     window = Gtk.ApplicationWindow(application=app, title="sysVoid OS")
     window.set_default_size(740, 420)
@@ -148,7 +187,7 @@ def activate(app):
     footer.append(copy)
     button = Gtk.Button(label="Continue", valign=Gtk.Align.CENTER)
     button.add_css_class("action")
-    button.connect("clicked", lambda *_: location(window))
+    button.connect("clicked", lambda *_: layout_choice(window))
     footer.append(button)
     layout.append(footer)
     window.set_child(layout)

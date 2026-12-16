@@ -18,7 +18,7 @@ CATALOG = {
     "7zip": ("7-Zip", "Create and extract compressed archives from the terminal."),
     "flatpak": ("Flatpak", "Run sandboxed Linux apps. Add an app source such as Flathub separately."),
 }
-SECTIONS = ("Overview", "Performance", "Recovery", "Updates", "Security", "Gaming", "Windows", "Desktop", "Software")
+SECTIONS = ("Overview", "Performance", "Recovery", "Updates", "Security", "Gaming", "Windows", "Desktop", "Software", "Network", "Storage", "Help")
 LOGS = Path.home() / ".local/state/sysvoid-control"
 
 
@@ -102,7 +102,9 @@ def main():
         rail.add_css_class("rail")
         rail.set_hexpand(False)
         rail.set_size_request(194, -1)
-        body.append(rail)
+        navigation = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER, min_content_width=212)
+        navigation.set_child(rail)
+        body.append(navigation)
         mascot = Gtk.Image.new_from_file("/usr/share/pixmaps/sysvoid-mascot.svg")
         mascot.set_pixel_size(76)
         rail.append(mascot)
@@ -316,6 +318,9 @@ def main():
                 tool("Access your Windows profile folders.", "Browse", "xdg-open",
                      str(Path.home() / ".local/share/sysvoid/windows"))
             elif section == "Desktop":
+                tool("Configure window snapping and desktop behavior.", "Tiling", "gnome-control-center", "ubuntu")
+                tool("Choose an alert sound or use a local WAV file.", "Sound theme", "sysvoid-care", "sounds")
+                tool("Open the CPU, memory and graphics activity widget.", "Widget", "sysvoid-widget")
                 tool("Share a saved preset without its wallpaper.", "Export", "sysvoid-transfer", "export")
                 tool("Add a portable preset to Theme Studio.", "Import", "sysvoid-transfer", "import")
                 tool("Create and save desktop themes, set the wallpaper and adjust live rain.", "Theme Studio", "sysvoid-themes")
@@ -326,7 +331,31 @@ def main():
                 folder = Path.home() / ".config/autostart"
                 folder.mkdir(exist_ok=True, parents=True)
                 tool("Manage personal startup entries.", "Startup folder", "xdg-open", str(folder))
+            elif section == "Network":
+                tool("Ethernet, VPN and wired connection details.", "Network", "gnome-control-center", "network")
+                tool("Choose a wireless network.", "Wi-Fi", "gnome-control-center", "wifi")
+                tool("Pair headphones, mice and controllers.", "Bluetooth", "gnome-control-center", "bluetooth")
+                tool("Browse shared drives and NAS devices.", "Servers", "nautilus", "network:///")
+            elif section == "Storage":
+                for title, folder in (("Home", Path.home()), ("Windows profiles", Path.home() / ".local/share/sysvoid/windows"),
+                                      ("Game backups", Path.home() / ".local/share/sysvoid/saved-games")):
+                    if folder.is_dir():
+                        tool(str(folder), title, "nautilus", str(folder))
+                tool("Inspect usage before removing large files.", "Disk usage", "baobab")
+                tool("Review NVMe volumes, partitions and device health.", "Disks", "gnome-disks")
+                tool("Copy a Windows user folder into a new import directory.", "Import files", "sysvoid-transfer", "migrate")
+            elif section == "Help":
+                page.append(label("Start with a local check. Choose a repair only after reviewing the results.", "brand"))
+                tool("Check packages, startup, crashes, storage and graphics. No automatic changes.", "Check this PC", "sysvoid-inspect")
+                tool("Windows app will not open? Select its profile to repair or restore it.", "Windows apps", "sysvoid-app-manager")
+                tool("Unexpected desktop colors or layout? Back up settings and review a reset.", "Desktop reset", "sysvoid-care", "desktop")
+                row("Graphics or game trouble? Test DirectX and review GPU drivers.", "Graphics", lambda: select("Gaming"))
+                row("Trouble after an update? Review snapshots and one-time kernel fallback.", "Recovery", lambda: select("Recovery"))
+                tool("Need larger text, more contrast or keyboard controls?", "Accessibility", "gnome-control-center", "universal-access")
+                page.append(label("Alt + Space opens Start. Super + E opens Files. Super + V opens clipboard options. Ctrl + Shift + Esc opens activity."))
             elif section == "Software":
+                tool("Review Windows shortcuts, repairs and vendor uninstallers.", "Windows programs", "sysvoid-app-manager")
+                tool("Review installed desktop applications and their permissions.", "Installed apps", "gnome-control-center", "applications")
                 page.append(label("Choose apps and tools to install from your package sources.", "brand"))
                 options = {}
                 for pkg, (name, detail) in CATALOG.items():
@@ -359,6 +388,18 @@ def main():
                 tool("Install an EXE or MSI.", "Windows Apps", "sysvoid-windows", "open")
                 tool("Steam and local games.", "Games", "sysvoid-gaming-center")
 
+        search = Gtk.SearchEntry(placeholder_text="Find a section")
+        rail.append(search)
+        def filter_sections(*_):
+            term = search.get_text().strip().casefold()
+            aliases = {"Help": "fix repair troubleshoot", "Network": "wifi wi-fi vpn bluetooth",
+                       "Storage": "disk files nas", "Desktop": "appearance wallpaper sound",
+                       "Gaming": "gpu directx games", "Recovery": "restore backup",
+                       "Software": "applications remove install", "Security": "privacy firewall",
+                       "Performance": "cpu ram memory", "Windows": "exe msi wine"}
+            for section, tab in tabs.items():
+                tab.set_visible(term in (section.casefold() + " " + aliases.get(section, "")))
+        search.connect("search-changed", filter_sections)
         for section in SECTIONS:
             tabs[section] = button(section, lambda name=section: select(name))
             rail.append(tabs[section])
