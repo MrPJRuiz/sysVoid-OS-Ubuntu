@@ -189,3 +189,22 @@ synchronization primitives. It does not establish that a specific process
 uses them or improve every workload. No custom kernel or Windows kernel
 drivers are installed. Current Call of Duty titles requiring RICOCHET still
 need a supported Windows installation. This build adds no cloud launcher.
+
+## Build 37 · Graphics detection and resource use
+
+When an EXE opens, sysVoid checks both its regular import table and its
+delay-load descriptors for Direct3D. An EXE that imports D3D11 immediately
+and D3D12 on demand will report D3D12. This is a suggestion for new profiles.
+The program can still choose a different API at runtime. Explicit profiles and
+existing C: drives keep their original settings.
+
+Runtime hints and the App Center game report scan at most the first 16 MiB
+in 256 KiB chunks with overlap. The open dialog reuses its dependency scan
+for the runtime setup prompt. The scanners read data without running the EXE.
+
+App Center → Tools → Performance widget shows the Linux 10-second average
+for memory stalls when available. This measures time when at least one task
+was waiting on memory pressure. Compare it with stutters during play.
+The sysvoid-benchmark JSON field memory_pressure_10s also includes full stalls
+when all non-idle tasks are waiting. Missing counters are reported as null.
+No background monitor is installed.

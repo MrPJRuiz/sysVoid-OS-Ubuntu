@@ -110,14 +110,23 @@ def sounds():
 def game_report(exe):
     if exe.suffix.lower() != ".exe" or not exe.is_file():
         raise ValueError("Choose a game EXE file.")
+    known = {"d3d12.dll": "Direct3D 12", "d3d11.dll": "Direct3D 11",
+             "dstorage.dll": "DirectStorage", "dstoragecore.dll": "DirectStorage core",
+             "vcruntime140.dll": "Visual C++ v14", "mscoree.dll": ".NET Framework"}
+    libs = {p.name.lower() for p in exe.parent.iterdir() if p.name.lower() in known and p.is_file()}
+    found = set(libs)
+    tail = b""
     with exe.open("rb") as src:
-        data = src.read(16 * 1024**2).lower()
-    libs = {p.name.lower() for p in exe.parent.iterdir() if p.is_file()}
+        for _ in range(64):
+            chunk = src.read(256 * 1024)
+            if not chunk or len(found) == len(known):
+                break
+            data = tail + chunk.lower()
+            found.update(name for name in known if name.encode() in data)
+            tail = data[-32:]
     lines = [exe.name, "Static hints only. A runtime test is still required."]
-    for name, title in (("d3d12.dll", "Direct3D 12"), ("d3d11.dll", "Direct3D 11"),
-                        ("dstorage.dll", "DirectStorage"), ("dstoragecore.dll", "DirectStorage core"),
-                        ("vcruntime140.dll", "Visual C++ v14"), ("mscoree.dll", ".NET Framework")):
-        if name.encode() in data or name in libs:
+    for name, title in known.items():
+        if name in found:
             lines.append(title + ("   ·   local DLL" if name in libs else "   ·   reference in EXE"))
     if len(lines) == 2:
         lines.append("No familiar imports detected. Launchers can load components dynamically.")

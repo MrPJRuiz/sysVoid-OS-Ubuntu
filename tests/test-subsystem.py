@@ -38,6 +38,43 @@ class Subsystem(TestCase):
         self.file.write_bytes(b"ordinary text about d3d12.dll")
         self.assertIsNone(app["graphics_api"](self.file))
 
+    def test_delay_imports(self):
+        for magic, offset, flags in ((0x10b, 96, 0), (0x10b, 96, 1), (0x20b, 112, 1)):
+            data = bytearray(1024)
+            data[:2] = b"MZ"
+            struct.pack_into("<I", data, 60, 128)
+            struct.pack_into("<4sHH", data, 128, b"PE\0\0", 0, 1)
+            struct.pack_into("<HHH", data, 148, 240, 0, magic)
+            struct.pack_into("<I", data, 180, 0x400000)
+            struct.pack_into("<I", data, 152 + offset - 4, 16)
+            struct.pack_into("<II", data, 152 + offset + 104, 4096, 64)
+            struct.pack_into("<III", data, 392 + 12, 4096, 512, 512)
+            struct.pack_into("<II", data, 512, flags, 4160 if flags else 0x401040)
+            data[576:586] = b"d3d12.dll\0"
+            self.file.write_bytes(data)
+            self.assertEqual(app["graphics_api"](self.file), "Direct3D 12")
+            struct.pack_into("<I", data, 512, 7)
+            self.file.write_bytes(data)
+            self.assertIsNone(app["graphics_api"](self.file))
+
+    def test_chunk_edges(self):
+        block = 256 * 1024
+        with self.file.open("wb") as stream:
+            stream.seek(block - 3)
+            stream.write(b"VCRUNTIME140_1.dll")
+            stream.seek(2 * block - 1)
+            stream.write(b"D3DX9_43.DLL")
+        self.assertEqual(app["dependency_hints"](self.file), {"Visual C++ v14", "DirectX June 2010"})
+
+    def test_pressure(self):
+        probe = runpy.run_path(str(Path(__file__).resolve().parents[1] /
+                              "packages/sysvoid-control/usr/bin/sysvoid-benchmark"))["pressure"]
+        self.assertIsNone(probe(self.file))
+        self.file.write_text("some avg10=1.3 avg60=0\nfull avg10=0.05\n")
+        self.assertEqual(probe(self.file), {"some": 1.3, "full": 0.05})
+        self.file.write_text("some avg10=NaN\nfull avg10=0\n")
+        self.assertIsNone(probe(self.file))
+
     def test_preserve_existing_profile(self):
         suggest = app["suggested_profile"]
         self.assertEqual(suggest(self.file, True, "Direct3D 11"), "game-vulkan-my-game")

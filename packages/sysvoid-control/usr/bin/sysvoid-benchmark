@@ -14,6 +14,23 @@ def sample():
     return sum(values), values[3] + values[4], mem["MemTotal"] - mem["MemAvailable"]
 
 
+def pressure(path=Path("/proc/pressure/memory")):
+    """Return the kernel's ten-second memory stall averages when available."""
+    try:
+        values = {}
+        for line in path.read_text().splitlines():
+            kind, *fields = line.split()
+            if kind in ("some", "full"):
+                average = float(dict(field.split("=", 1) for field in fields)["avg10"])
+                if 0 <= average <= 100:
+                    values[kind] = average
+        if len(values) == 2:
+            return values
+    except (OSError, ValueError, KeyError):
+        pass
+    return None
+
+
 def summarize(samples):
     ticks = samples[-1][0] - samples[0][0]
     idle = samples[-1][1] - samples[0][1]
@@ -34,6 +51,7 @@ def main():
         samples.append(sample())
     result = summarize(samples)
     result["seconds"] = args.seconds
+    result["memory_pressure_10s"] = pressure()
     result["virtualization"] = subprocess.run(["systemd-detect-virt"], capture_output=True, text=True).stdout.strip()
     result["boot"] = subprocess.run(["systemd-analyze", "time"], capture_output=True, text=True).stdout.strip()
     if args.window:

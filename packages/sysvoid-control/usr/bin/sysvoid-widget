@@ -25,6 +25,9 @@ def activate(app):
         data = tools["summarize"]([last, latest])
         last = latest
         lines = [f"CPU     {data['cpu_percent']:.1f}%", f"RAM     {latest[2] / 1024**2:.2f} GiB"]
+        stalls = tools["pressure"]()
+        if stalls is not None:
+            lines.append(f"Memory stalls · 10 s     {stalls['some']:.2f}%")
         for device in Path("/sys/class/drm").glob("card[0-9]*/device"):
             if "-" in device.parent.name:
                 continue
