@@ -1,9 +1,9 @@
 Package: sysvoid-branding
-Version: 0.1.0-9
+Version: 0.2.0-1
 Section: x11
 Priority: optional
 Architecture: all
 Maintainer: sysVoid OS <packages@sysvoid.invalid>
-Depends: plymouth, plymouth-theme-spinner, dracut, gdm3, dconf-cli, python3-gi, gir1.2-gtk-4.0, gnome-initial-setup
+Depends: accountsservice, gir1.2-geoclue-2.0, plymouth, plymouth-theme-spinner, dracut, gdm3, dconf-cli, python3-gi, gir1.2-gtk-4.0, gnome-initial-setup
 Description: sysVoid OS boot and login branding
  Provides a Plymouth alternative, GDM login logo and first-login welcome.

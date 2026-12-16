@@ -69,11 +69,6 @@ def main(page):
     elif page == "recovery":
         text = recovery()
         title, label, cmd = "Update recovery", "Recovery options", ["sysvoid-control", "Recovery"]
-    elif page == "display":
-        title, label, cmd = "Gaming displays", "Open Displays", ["gnome-control-center", "display"]
-        text = ("Choose Join Displays for independent resolutions and refresh rates. Arrange screens by dragging them, then select the primary display.\n\n"
-                "Choose each monitor’s native resolution and a refresh rate supported by the panel and cable. Use the display confirmation timer to revert an unreadable mode.\n\n"
-                "Enable adaptive sync on the monitor first. Select Variable Refresh Rate or HDR where offered. Availability depends on the GPU, driver, monitor and connection. Test each screen separately and calibrate HDR in supported games.")
     elif page == "desktop":
         title, label, cmd = "Desktop shortcuts", "Keyboard settings", ["gnome-control-center", "keyboard"]
         text = ("Super + Left or Right tiles a window. Drag it to an edge for layout suggestions. Super + Up maximizes. Super + Page Up or Page Down switches workspaces.\n\n"

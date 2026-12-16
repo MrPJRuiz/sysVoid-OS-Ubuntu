@@ -390,7 +390,7 @@ export default class Rain extends Extension {
             this.lastScene = cycle ? scene(now, current) : null;
             setScene(this.lastScene);
         }
-        matchColors(this.settings, city && this.settings.get_boolean('match-colors') ? this.lastScene : null);
+        matchColors(this.settings, cycle && this.settings.get_boolean('match-colors') ? this.lastScene : null);
         const density = this.settings.get_int('density');
 
         const dark = this.ui.get_string('color-scheme') === 'prefer-dark';

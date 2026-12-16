@@ -349,8 +349,6 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
             text = dock.read_text()
             if chrome:
                 text = text.replace("'firefox_firefox.desktop'", "'google-chrome.desktop','sysvoid-chatgpt.desktop'")
-            if not updates:
-                text = text.replace("'org.sysvoid.Control.desktop'", "'org.gnome.Rhythmbox3.desktop'")
             dock.write_text(text)
         run("dconf", "compile", database, defaults)
         if any(row.startswith("etc/dconf/db/sysvoid ") for row in original) or "etc/dconf/db/sysvoid" in files:

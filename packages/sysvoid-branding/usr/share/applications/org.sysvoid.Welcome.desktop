@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=sysVoid Setup
+Icon=sysvoid-mascot
+NoDisplay=true
+Exec=/usr/bin/python3 -I /usr/share/sysvoid/welcome.py
+X-Geoclue-Reason=Use your approximate location for live weather on this desktop.

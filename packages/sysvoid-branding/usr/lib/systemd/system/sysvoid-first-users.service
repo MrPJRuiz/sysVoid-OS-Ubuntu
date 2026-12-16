@@ -1,0 +1,10 @@
+[Unit]
+Description=Prepare additional local users for first sign-in
+ConditionPathExists=/var/lib/sysvoid/first-users
+After=accounts-daemon.service
+Wants=accounts-daemon.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I /usr/share/sysvoid/accounts.py provision
+TimeoutStartSec=180

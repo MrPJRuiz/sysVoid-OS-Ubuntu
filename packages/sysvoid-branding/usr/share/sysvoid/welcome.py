@@ -1,6 +1,9 @@
 """First-login introduction. Closing it continues upstream setup."""
 from pathlib import Path
 import json
+import subprocess
+import time
+import sys
 import runpy
 from concurrent.futures import ThreadPoolExecutor
 import gi
@@ -9,23 +12,147 @@ gi.require_version("Gtk", "4.0")
 from gi.repository import Gio, Gtk, Gdk, GLib
 
 
-def location(window):
+def page_for(window, title, description):
+    window.set_default_widget(None)
+    page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=12)
+    for edge in ("start", "end", "top", "bottom"):
+        getattr(page, "set_margin_" + edge)(24)
+    heading = Gtk.Label(label=title, xalign=0)
+    heading.add_css_class("intro")
+    page.append(heading)
+    page.append(Gtk.Label(label=description, wrap=True, xalign=0, max_width_chars=68))
+    window.set_child(page)
+    return page
+
+
+def action(page, text, callback, primary=False):
+    button = Gtk.Button(label=text)
+    if primary:
+        button.add_css_class("action")
+    button.connect("clicked", lambda *_: callback())
+    page.append(button)
+    return button
+
+
+def applications(window):
+    helper = Path(__file__).with_name("app_choices.py")
+    api = runpy.run_path(str(helper))
+    page = page_for(window, "Choose your apps",
+                    "Get desktop shortcuts for this account. System packages are shared and may need administrator approval. Downloads require a connection.")
+    choices = {}
+    for key, (title, detail, *_) in api["APPS"].items():
+        choice = Gtk.CheckButton(label=title + "  ·  " + detail)
+        page.append(choice)
+        choices[key] = choice
+    status = Gtk.Label(xalign=0, wrap=True, max_width_chars=70)
+    page.append(status)
+    buttons = Gtk.Box(spacing=12, halign=Gtk.Align.END)
+    page.append(buttons)
+    skip = action(buttons, "Skip", window.close)
+
+    def install():
+        selected = [k for k, v in choices.items() if v.get_active()]
+        if not selected:
+            window.close()
+            return
+        page.set_sensitive(False)
+        window.set_deletable(False)
+        status.set_text("Installing apps… Complete any administrator or vendor prompts.")
+        def finish(task):
+            window.set_deletable(True)
+            page.set_sensitive(True)
+            failed = selected if task.exception() else task.result()
+            for key in choices:
+                choices[key].set_active(key in failed)
+            if failed:
+                status.set_text("Could not finish " + ", ".join(api["APPS"][k][0] for k in failed)
+                                + ". Check your connection, permissions and desktop folder, then retry.")
+                skip.set_label("Finish later")
+            else:
+                window.close()
+            return False
+        pool = ThreadPoolExecutor(max_workers=1)
+        pool.submit(api["install"], selected).add_done_callback(lambda t: GLib.idle_add(finish, t))
+    action(buttons, "Install selected", install, True)
+
+
+def clock(window):
+    page = page_for(window, "Check your date and time",
+                    "The live desktop uses this computer’s time zone for sunrise and night. Changing the system clock affects everyone.")
+    now = Gtk.Label(xalign=0)
+    page.append(now)
+    def refresh():
+        time.tzset()
+        now.set_text(time.strftime("%A, %B %d, %Y   ·   %H:%M %Z  (UTC%z)"))
+        return window.get_child() == page
+    refresh()
+    GLib.timeout_add_seconds(2, refresh)
+    action(page, "Date & Time settings", lambda: subprocess.Popen(["gnome-control-center", "datetime"]))
+    action(page, "Continue", lambda: layout_choice(window), True)
+
+
+def consent(window):
+    def clear():
+        directory = Path("/usr/share/gnome-shell/extensions/rain@sysvoid.local/schemas")
+        if (directory / "gschemas.compiled").exists():
+            source = Gio.SettingsSchemaSource.new_from_directory(
+                str(directory), Gio.SettingsSchemaSource.get_default(), False)
+            settings = Gio.Settings.new_full(source.lookup("org.sysvoid.rain", False), None, None)
+            settings.set_boolean("personal-applied", True)
+            settings.set_string("city", "")
+            Gio.Settings.sync()
+    def skip():
+        clear()
+        applications(window)
+    def manual():
+        clear()
+        location(window)
+    page = page_for(window, "Allow approximate location?",
+                    "Use your location once for local weather, wallpaper and matching colors. Location Services may use network providers. Open-Meteo receives rounded coordinates every 15 minutes. You can turn weather off in Theme Studio.")
+    status = Gtk.Label(xalign=0, wrap=True)
+    page.append(status)
+    def detect():
+        allow.set_sensitive(False)
+        status.set_text("Waiting for Location Services…")
+        def query():
+            data = subprocess.check_output(["/usr/bin/python3", "-I", str(Path(__file__).with_name("locate.py"))],
+                                           timeout=20, stderr=subprocess.DEVNULL)
+            return json.loads(data)
+        def done(task):
+            if window.get_child() != page:
+                return False
+            if task.exception():
+                clear()
+                location(window, unavailable=True)
+            else:
+                location(window, detected=task.result())
+            return False
+        pool = ThreadPoolExecutor(max_workers=1)
+        pool.submit(query).add_done_callback(lambda t: GLib.idle_add(done, t))
+    action(page, "Location Services settings", lambda: subprocess.Popen(["gnome-control-center", "privacy"]))
+    allow = action(page, "Allow approximate location", detect, True)
+    action(page, "Don’t allow · Enter ZIP or city instead", manual)
+    action(page, "Use local time only", skip)
+
+
+def location(window, detected=None, unavailable=False):
     """Ask once in the installed user's session. Closing always skips."""
     helper = Path("/usr/bin/sysvoid-themes")
     directory = Path("/usr/share/gnome-shell/extensions/rain@sysvoid.local/schemas")
     if not helper.exists() or not (directory / "gschemas.compiled").exists():
-        window.close()
+        applications(window)
         return
     source = Gio.SettingsSchemaSource.new_from_directory(
         str(directory), Gio.SettingsSchemaSource.get_default(), False)
     settings = Gio.Settings.new_full(source.lookup("org.sysvoid.rain", False), None, None)
-    if settings.get_string("city"):
-        window.close()
+    if detected and settings.set_string("city", json.dumps(detected)):
+        Gio.Settings.sync()
+        applications(window)
         return
     page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
     for side in ("top", "bottom", "start", "end"):
         getattr(page, "set_margin_" + side)(32)
-    title = Gtk.Label(label="Use your city for live wallpaper?", xalign=0)
+    title = Gtk.Label(label="Choose a city for live weather", xalign=0)
     title.add_css_class("intro")
     page.append(title)
     for line in ("The wallpaper, light or dark mode and accents follow the sky. See moving clouds, rain and snow.",
@@ -36,7 +163,7 @@ def location(window):
         label.add_css_class("detail")
         page.append(label)
     row = Gtk.Box(spacing=12)
-    entry = Gtk.Entry(placeholder_text="City or nearby town", hexpand=True, max_length=80)
+    entry = Gtk.Entry(placeholder_text="ZIP code or City, State", hexpand=True, max_length=80)
     search = Gtk.Button(label="Search")
     row.append(entry)
     row.append(search)
@@ -46,11 +173,11 @@ def location(window):
         cell.set_property("max-width-chars", 55)
         cell.set_property("ellipsize", 3)
     page.append(choices)
-    hint = Gtk.Label(label="Locations by GeoNames", xalign=0, wrap=True)
+    hint = Gtk.Label(label="Location unavailable. Enter a ZIP or city." if unavailable else "Locations by GeoNames", xalign=0, wrap=True)
     page.append(hint)
     actions = Gtk.Box(spacing=12, halign=Gtk.Align.END)
     skip = Gtk.Button(label="Skip")
-    skip.connect("clicked", lambda *_: window.close())
+    skip.connect("clicked", lambda *_: applications(window))
     actions.append(skip)
     use = Gtk.Button(label="Enable live weather", sensitive=False)
     use.add_css_class("action")
@@ -73,7 +200,7 @@ def location(window):
     def lookup(*_):
         name = entry.get_text().strip()
         if len(name) < 2 or not search.get_sensitive():
-            hint.set_text("Enter at least two characters.")
+            hint.set_text("Enter a ZIP code or city name.")
             return
         choices.remove_all()
         entry.set_sensitive(False)
@@ -88,7 +215,7 @@ def location(window):
             return
         if settings.set_string("city", city):
             Gio.Settings.sync()
-            window.close()
+            applications(window)
         else:
             hint.set_text("Weather is unavailable on this account. Choose Skip to continue.")
 
@@ -106,7 +233,7 @@ def layout_choice(window):
     source = Gio.SettingsSchemaSource.get_default()
     schema = source.lookup("org.gnome.shell.extensions.dash-to-dock", True)
     if not schema:
-        location(window)
+        consent(window)
         return
     page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
     for edge in ("start", "end", "top", "bottom"):
@@ -124,7 +251,7 @@ def layout_choice(window):
         dock.set_int("dash-max-icon-size", size)
         dock.apply()
         Gio.Settings.sync()
-        location(window)
+        consent(window)
     for text, pos, wide, size in (
             ("sysVoid   ·   Compact floating dock", "BOTTOM", False, 44),
             ("Taskbar   ·   Full width along the bottom", "BOTTOM", True, 38),
@@ -134,7 +261,7 @@ def layout_choice(window):
         button.connect("clicked", lambda _, p=pos, w=wide, n=size: choose(p, w, n))
         page.append(button)
     skip = Gtk.Button(label="Keep current layout")
-    skip.connect("clicked", lambda *_: location(window))
+    skip.connect("clicked", lambda *_: consent(window))
     page.append(skip)
     window.set_default_widget(None)
     window.set_child(page)
@@ -143,8 +270,8 @@ def layout_choice(window):
 
 def activate(app):
     window = Gtk.ApplicationWindow(application=app, title="sysVoid OS")
-    window.set_default_size(740, 420)
-    window.set_resizable(False)
+    window.set_default_size(800, 540)
+    window.set_resizable(True)
     header = Gtk.HeaderBar()
     header.set_title_widget(Gtk.Label(label="Setup"))
     window.set_titlebar(header)
@@ -163,6 +290,10 @@ def activate(app):
     """)
     Gtk.StyleContext.add_provider_for_display(
         Gdk.Display.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    if sys.argv[1:] == ["--apps"]:
+        applications(window)
+        window.present()
+        return
     layout = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
     banner = Gtk.CenterBox()
     banner.add_css_class("banner")
@@ -190,7 +321,7 @@ def activate(app):
     footer.append(copy)
     button = Gtk.Button(label="Continue", valign=Gtk.Align.CENTER)
     button.add_css_class("action")
-    button.connect("clicked", lambda *_: layout_choice(window))
+    button.connect("clicked", lambda *_: clock(window))
     footer.append(button)
     layout.append(footer)
     window.set_child(layout)
@@ -203,4 +334,4 @@ if __name__ == "__main__":
     app = Gtk.Application(application_id="org.sysvoid.Welcome",
                           flags=Gio.ApplicationFlags.NON_UNIQUE)
     app.connect("activate", activate)
-    raise SystemExit(app.run(None))
+    raise SystemExit(app.run([sys.argv[0]]))

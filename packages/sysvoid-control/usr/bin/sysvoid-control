@@ -267,7 +267,7 @@ def main():
                     task("Direct3D 12", ["sysvoid-release-check", "--diagnostics", "--collect", "diagnostics", str(path)])
                 row("Test each GPU in a dedicated Wine profile. Open Logs for the JSON report.",
                     "Test DX12", test_gpu)
-                tool("Choose monitors, refresh rates, HDR and variable refresh.", "Display guide", "sysvoid-guide", "display")
+                tool("Choose monitors, refresh rates, HDR and variable refresh.", "Displays", "gnome-control-center", "display")
                 tool("Review driver recommendations for this GPU.", "Drivers", "sysvoid-guide", "drivers")
                 tool("Performance and battery settings.", "Power", "gnome-control-center", "power")
             elif section == "Windows":

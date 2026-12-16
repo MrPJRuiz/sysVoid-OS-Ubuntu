@@ -9,6 +9,9 @@ test -f "$target/curtin/sysvoid-branding.deb"
 # original rendered config and explicitly disable target hook discovery.
 curtin --config "${CONFIG:?Missing curtin config}" --set curthooks/mode=builtin curthooks
 curtin in-target --target="$target" -- dpkg --install /curtin/sysvoid-branding.deb
+if [ -f /run/sysvoid-setup/users ]; then
+    /usr/bin/python3 -I "$target/usr/share/sysvoid/accounts.py" stage
+fi
 if [ -d "$target/curtin/windows" ]; then
     curtin in-target --target="$target" -- dpkg --install --recursive /curtin/windows
     rm -- "$target/curtin/windows/"*.deb

@@ -2,6 +2,7 @@
 # Rebuild only the Dart UI for bootstrap 26.10.0.1 (amd64 snap 705).
 set -euo pipefail
 [[ $# = 1 ]] || { echo "Usage: bash scripts/build-installer.sh NEW_DIRECTORY" >&2; exit 2; }
+root=$(realpath "$(dirname "$0")/..")
 out=$(realpath -m "$1")
 mkdir -- "$out"
 work=$(mktemp -d)
@@ -17,6 +18,10 @@ git -C "$work" fetch -q --depth=1 https://github.com/canonical/ubuntu-desktop-pr
 git -C "$work" archive --format=tar.gz -o "$out/provision.tar.gz" "$src"
 tar -xzf "$out/provision.tar.gz" -C "$work"
 cd "$work/apps/ubuntu_bootstrap"
+cp "$root/theme/extra_users.dart" lib/app/
+sed -i "/^import 'package:collection/i import 'extra_users.dart';" lib/app/installation_step.dart
+sed -i '/^  identity(IdentityPage.new),$/a\  extraUsers(ExtraUsersPage.new, required: true),' lib/app/installation_step.dart
+grep -q 'extraUsers(ExtraUsersPage.new, required: true)' lib/app/installation_step.dart
 flutter pub get --enforce-lockfile
 # Keep the shared pub cache and enum identifiers intact.
 python3 - <<'PY'

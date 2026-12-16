@@ -4,4 +4,4 @@ Comment=Updates, restore points, apps and gaming settings
 Type=Application
 Icon=sysvoid-mascot
 Exec=/usr/bin/sysvoid-control
-Categories=Settings;System;
+Categories=Utility;

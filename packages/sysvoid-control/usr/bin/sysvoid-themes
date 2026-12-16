@@ -55,9 +55,23 @@ def request(url, **params):
 
 
 def cities(name):
-    data = request("https://geocoding-api.open-meteo.com/v1/search", name=name, count=8)
+    query, _, region = name.partition(",")
+    query = query.strip()
+    region = region.strip().casefold()
+    codes = "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC PR"
+    states = ("Alabama|Alaska|Arizona|Arkansas|California|Colorado|Connecticut|Delaware|Florida|Georgia|"
+              "Hawaii|Idaho|Illinois|Indiana|Iowa|Kansas|Kentucky|Louisiana|Maine|Maryland|Massachusetts|"
+              "Michigan|Minnesota|Mississippi|Missouri|Montana|Nebraska|Nevada|New Hampshire|New Jersey|"
+              "New Mexico|New York|North Carolina|North Dakota|Ohio|Oklahoma|Oregon|Pennsylvania|Rhode Island|"
+              "South Carolina|South Dakota|Tennessee|Texas|Utah|Vermont|Virginia|Washington|West Virginia|"
+              "Wisconsin|Wyoming|District of Columbia|Puerto Rico")
+    state = dict(zip(codes.lower().split(), states.lower().split("|"), strict=True)).get(region)
+    options = {"countryCode": "US"} if state or (query.isdigit() and len(query) == 5) else {}
+    data = request("https://geocoding-api.open-meteo.com/v1/search", name=query,
+                   count=100 if region else 8, language="en", **options)
     return [(", ".join(dict.fromkeys(filter(None, (r["name"], r.get("admin1"), r.get("country"))))),
-             round(r["latitude"], 2), round(r["longitude"], 2)) for r in data.get("results", [])]
+             round(r["latitude"], 2), round(r["longitude"], 2)) for r in data.get("results", [])
+            if not region or (r.get("admin1") or "").casefold() == (state or region)][:8]
 
 
 def forecast(city):
@@ -211,10 +225,10 @@ def main():
         weather = box(True, 6)
         left.append(weather)
         colors = Gtk.CheckButton(label="Match light mode and accents to the sky")
-        weather.append(colors)
+        left.append(colors)
         weather.append(label("Search sends the city name to Open-Meteo. Apply shares city coordinates every 15 minutes. No GPS."))
         search = box()
-        query = Gtk.Entry(placeholder_text="City name", max_length=80, hexpand=True)
+        query = Gtk.Entry(placeholder_text="ZIP or City, State", max_length=80, hexpand=True)
         search.append(query)
         find = btn("Search", lambda: lookup())
         search.append(find)
@@ -256,9 +270,10 @@ def main():
         def toggle(*_):
             weather.set_visible(auto.get_active())
             for key in ("dark", "accent"):
-                controls[key].set_sensitive(not (auto.get_active() and colors.get_active()))
+                controls[key].set_sensitive(not ((auto.get_active() or controls["effect"].get_active_id() == "Day cycle") and colors.get_active()))
             controls["effect"].set_sensitive(not auto.get_active())
 
+        controls["effect"].connect("changed", toggle)
         colors.connect("toggled", toggle)
         auto.connect("toggled", toggle)
         query.connect("activate", lambda *_: lookup())
@@ -392,7 +407,7 @@ def main():
                 shell.set_strv("disabled-extensions", [x for x in shell.get_strv("disabled-extensions") if x != UUID])
             variant = {"green": "olive", "teal": "prussiangreen", "pink": "magenta", "slate": "wartybrown"}.get(item["accent"], item["accent"])
             theme = "Yaru" + ("" if variant == "orange" else "-" + variant)
-            automatic = city and colors.get_active()
+            automatic = (bool(city) or item["effect"] == "Day cycle") and colors.get_active()
             rain.delay()
             results = [
                 rain.set_boolean("match-colors", colors.get_active()),
@@ -405,7 +420,7 @@ def main():
                 bar.set_string("dock-position", "LEFT" if item["dock"] == "Left" else "BOTTOM"),
                 bar.set_boolean("extend-height", item["dock"] == "Taskbar"),
                 rain.set_string("city", city), rain.set_string("effect", item["effect"]), rain.set_int("density", item["rain"]), rain.set_boolean("battery", item["battery"])]
-            if not (city and colors.get_active()):
+            if not automatic:
                 rain.set_strv("manual-colors", [])
             rain.apply()
             message = "Theme applied."
