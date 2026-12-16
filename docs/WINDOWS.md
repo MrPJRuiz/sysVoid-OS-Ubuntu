@@ -16,7 +16,9 @@ Names accept lowercase letters, digits, hyphens and underscores, beginning
 with a letter or digit. On first login sysVoid sets per-user file associations for supported types
 when no explicit preference was found in the standard user mimeapps files.
 Open With remains available. With the optional GE-Proton and UMU packages, Windows Apps suggests
-proton-battlenet or proton-gog for Battle.net and GOG Galaxy setup. Other
+proton-battlenet for Battle.net, proton-gog for GOG Galaxy and
+proton-ubisoft for Ubisoft Connect. For an existing Ubisoft installation
+in game-vulkan-ubisoft, enter that name to update it in place. Other
 recognized game launchers use a Vulkan profile. The first UMU run requires
 internet access to download and verify the Steam Linux Runtime. Allow time
 for this before setup opens. See launcher.log in the profile if it fails.

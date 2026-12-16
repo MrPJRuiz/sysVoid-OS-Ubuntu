@@ -86,6 +86,12 @@ LAUNCHERS = {"battlenet": "battlenet", "epicinstaller": "epic", "eaappinstaller"
              "ubisoftconnect": "ubisoft", "goggalaxy": "gog"}
 
 
+def launcher_profile(game):
+    if game in ("battlenet", "gog", "ubisoft") and proton_available():
+        return "proton-" + game
+    return "game-vulkan-" + game
+
+
 def recommendation(file):
     stem = re.sub("[^a-z0-9]", "", file.stem.lower())
     for prefix, profile in LAUNCHERS.items():
@@ -232,8 +238,7 @@ def main():
                         game = None
                         break
             if game:
-                suggested = ("proton-" if game in ("battlenet", "gog") and proton_available()
-                             else "game-vulkan-") + game
+                suggested = launcher_profile(game)
             opts.profile = dialog("--entry", "--no-markup", "--ok-label=Run",
                                   "--entry-text=" + suggested,
                                   "--text=" + f"{path}\n\n{WARNING}\n\nWindows profile (reuse the same name for this app):")

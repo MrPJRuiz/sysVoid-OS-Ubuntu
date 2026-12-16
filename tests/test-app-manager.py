@@ -95,6 +95,16 @@ class Manager(unittest.TestCase):
                            ("GOG_Galaxy.exe", "gog"), ("other.exe", None)]:
             self.assertEqual(launcher["recommendation"](Path(file)), name)
 
+    def test_launcher_profiles(self):
+        choose = launcher["launcher_profile"]
+        for available in (True, False):
+            with patch.dict(choose.__globals__, proton_available=lambda: available):
+                for game in ("battlenet", "gog", "ubisoft"):
+                    prefix = "proton-" if available else "game-vulkan-"
+                    self.assertEqual(choose(game), prefix + game)
+                for game in ("ea", "epic"):
+                    self.assertEqual(choose(game), "game-vulkan-" + game)
+
     def test_runtime_hints(self):
         exe = self.base / "test.exe"
         exe.write_bytes(b"MZ\0VCRUNTIME140_1.DLL\0d3dx9_43.dll")

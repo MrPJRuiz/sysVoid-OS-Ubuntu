@@ -14,7 +14,7 @@ if [[ $# == 2 ]]; then
     echo "eb590691841f7fad3fc3ad8fd5db4ccb87849fe7948e62b28ece7a4ee48cc851  $archive" | sha256sum -c -
     mkdir -p usr/lib/sysvoid-windows
     tar -xOf "$archive" umu/umu-run > usr/lib/sysvoid-windows/umu-run
-    sed -i 's/^Version: .*/Version: 0.3.0-1+umu1.4.4/' DEBIAN/control
+    sed -i '/^Version: /s/$/+umu1.4.4/' DEBIAN/control
 fi
 find . -type d -exec chmod 755 {} +
 find . -type f -exec chmod 644 {} +
