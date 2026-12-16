@@ -1,6 +1,0 @@
-[Desktop Entry]
-Name=sysVoid Software
-Type=Application
-Icon=system-software-install
-Exec=/usr/bin/sysvoid-control software
-Categories=System;PackageManager;

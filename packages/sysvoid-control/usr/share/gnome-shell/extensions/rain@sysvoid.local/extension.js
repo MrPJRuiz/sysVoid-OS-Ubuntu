@@ -305,6 +305,7 @@ export default class Rain extends Extension {
         watch(this.power, 'notify::on-battery');
         watch(Main.layoutManager, 'monitors-changed');
         watch(global.display, 'in-fullscreen-changed');
+        watch(Main.sessionMode, 'updated');
         watch(Main.overview, 'showing');
         watch(Main.overview, 'hidden');
         this.clock = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, 60, () => {
@@ -397,7 +398,7 @@ export default class Rain extends Extension {
         const mode = this.background.get_string('picture-options');
         const motion = density &&
             (!this.power.on_battery || this.settings.get_boolean('battery'));
-        if ((!motion && !current?.cloudy) || Main.overview.visible)
+        if (Main.sessionMode.isLocked || (!motion && !current?.cloudy) || Main.overview.visible)
             return;
         for (const monitor of Main.layoutManager.monitors) {
             if (global.display.get_monitor_in_fullscreen(monitor.index))
@@ -526,12 +527,17 @@ export default class Rain extends Extension {
         if (active)
             return;
         // Covered desktops need only a visibility check, not a running frame clock.
-        this.timeline.stop();
-        this.timeline.disconnect(this.frameSignal);
+        this.timeline?.stop();
+        this.timeline?.disconnect(this.frameSignal);
         this.timeline = null;
         this.timer = GLib.timeout_add(GLib.PRIORITY_LOW, 800, () => {
             this.timer = 0;
-            this.startFrames();
+            // Probe visibility without constructing another timeline while covered.
+            this.check = 0;
+            this.last = GLib.get_monotonic_time();
+            this.schedule(this.last);
+            if (!this.timer && this.layers.length)
+                this.startFrames();
             return GLib.SOURCE_REMOVE;
         });
     }

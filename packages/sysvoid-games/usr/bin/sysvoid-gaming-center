@@ -62,7 +62,7 @@ def command(path, profile, mode, hud, preset="standard", limit=0):
         raise ValueError("Choose a Windows EXE or MSI file.")
     if mode not in range(len(MODES)):
         raise ValueError("Unknown graphics setting.")
-    args = [LAUNCHER, "--profile", profile]
+    args = [LAUNCHER, "--check-runtimes", "--profile", profile]
     if preset not in PRESETS or (preset == "quiet" and mode == 2):
         raise ValueError("Choose Standard or Boost for Wine graphics.")
     if limit not in LIMITS or (limit and (mode == 2 or preset == "quiet")):
@@ -145,8 +145,17 @@ def main():
         button:hover { background: #8441bc; color: white; }
         button:focus-visible { outline: 2px solid #e0b0ff; }
         entry, popover contents { background: #322645; color: white; }
+        button:focus-visible, entry:focus-visible, checkbutton:focus-visible {outline:2px solid #bf95ff;outline-offset:2px;}
         """)
-        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, 600)
+        accessibility = Gio.Settings.new("org.gnome.desktop.a11y.interface")
+        def apply_contrast(*_):
+            if accessibility.get_boolean("high-contrast"):
+                Gtk.StyleContext.remove_provider_for_display(win.get_display(), css)
+            else:
+                Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, 600)
+        contrast_handler = accessibility.connect("changed::high-contrast", apply_contrast)
+        win.connect("destroy", lambda *_: accessibility.disconnect(contrast_handler))
+        apply_contrast()
         outer = box(True, 18)
         for edge in ("top", "bottom", "start", "end"):
             getattr(outer, "set_margin_" + edge)(24)
@@ -186,6 +195,8 @@ def main():
             content.append(label("Connect your controller over USB or pair it in Bluetooth settings. "
                                  "Linux detection does not guarantee support in every Windows game.",
                                  "muted", wrap=True))
+            content.append(button("Pair Bluetooth controller", lambda: launch(["gnome-control-center", "bluetooth"])))
+            content.append(button("Steam controller settings", lambda: launch(["xdg-open", "steam://open/settings/controller"])))
             content.append(button("Done", window.close, True))
             window.present()
             update()
@@ -657,6 +668,18 @@ def main():
             tuning.append(label("Overlay", "muted"))
             tuning.append(hud)
             page.append(tuning)
+            def choose_profile(kind):
+                preset.set_selected(PRESETS.index(kind))
+                if kind == "quiet":
+                    mode.set_selected(0)
+                limit.set_selected(0)
+                hud.set_selected(1 if kind == "boost" else 0)
+            quick = box()
+            quick.append(button("Balanced", lambda: choose_profile("standard")))
+            quick.append(button("Boost + FPS", lambda: choose_profile("boost")))
+            quick.append(button("Quiet · 40 FPS", lambda: choose_profile("quiet")))
+            page.append(quick)
+            page.append(label("Quick choices reset the manual cap. Quiet uses Vulkan. Save to keep this profile.", "muted", wrap=True))
             feedback = box()
             feedback.append(label("FPS cap", "muted"))
             feedback.append(limit)

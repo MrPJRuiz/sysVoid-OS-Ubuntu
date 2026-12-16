@@ -18,6 +18,13 @@ if [ -f "$target/curtin/apply-updates.sh" ]; then
     curtin in-target --target="$target" -- /bin/sh /curtin/apply-updates.sh
     curtin in-target --target="$target" -- dpkg --install /curtin/sysvoid-control.deb
     rm -- "$target/curtin/sysvoid-control.deb"
+    if [ -f "$target/curtin/shared-steam" ]; then
+        while IFS= read -r package; do
+            case "$package" in ""|*[!a-z0-9.+-]*) exit 1 ;; esac
+            ln "$target/curtin/updates/$package.deb" "$target/curtin/steam/${package}_amd64.deb"
+        done < "$target/curtin/shared-steam"
+        rm -- "$target/curtin/shared-steam"
+    fi
     rm -- "$target/curtin/updates/"*.deb
     rmdir "$target/curtin/updates"
     rm -- "$target/curtin/additions" "$target/curtin/apply-updates.sh"

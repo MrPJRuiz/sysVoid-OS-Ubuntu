@@ -1,0 +1,91 @@
+#!/usr/bin/python3 -I
+"""Read-only checks and native desktop handoffs for sysVoid Tools."""
+from pathlib import Path
+import os
+import re
+import subprocess
+import sys
+
+
+def capture(*cmd):
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=18,
+                                env=dict(os.environ, LC_ALL="C.UTF-8"))
+        if result.returncode == 0:
+            return result.stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        pass
+    return None
+
+
+def driver_advice(root=Path("/sys/bus/pci/devices"), run=capture):
+    cards = []
+    for device in root.glob("*"):
+        try:
+            if not (device / "class").read_text().startswith("0x03"):
+                continue
+            vendor = (device / "vendor").read_text().strip()
+            module = device / "driver"
+            cards.append((vendor, module.resolve().name if module.is_symlink() else "unbound"))
+        except OSError:
+            continue
+    if not cards:
+        return "No PCI display adapter detected. Check again on the physical desktop."
+    names = {"0x10de": "NVIDIA", "0x1002": "AMD", "0x8086": "Intel"}
+    lines = [names.get(v, v) + " · " + driver for v, driver in cards]
+    if any(v in ("0x1002", "0x8086") for v, _ in cards):
+        lines.append("Keep Mesa, firmware and the kernel current through Updates.")
+    if any(v == "0x10de" for v, _ in cards):
+        report = run("ubuntu-drivers", "list", "--recommended")
+        found = re.search(r"(?m)^\s*(nvidia-driver-\d+(?:-open)?)\b(?=\s|$)", report or "")
+        if found:
+            package = found[1]
+            installed = run("dpkg-query", "-W", "-f=${db:Status-Status}", package)
+            lines.append("Ubuntu recommends " + package + (" · installed" if installed == "installed"
+                         else " · check installed drivers before switching"))
+        else:
+            lines.append("No confirmed NVIDIA recommendation. Open Gaming Center and check the graphics report.")
+    return "\n".join(lines)
+
+
+def recovery():
+    audit = capture("dpkg", "--audit")
+    plan = capture("apt-get", "-s", "--no-remove", "--fix-broken", "install")
+    lines = ["Package check unavailable." if audit is None else audit[:800] or "No incomplete packages reported by dpkg."]
+    if plan is None:
+        lines.append("A repair without removals could not be confirmed. Review the update log before making changes.")
+    else:
+        changes = [s for s in plan.splitlines() if s.startswith(("Inst ", "Conf "))]
+        lines.append("Proposed package repair (simulation only)\n" + "\n".join(changes[:10])
+                     if changes else "No dependency repairs proposed.")
+    lines.append("If a new kernel fails, try the previous kernel once. For other regressions, back up personal files and review the pre-update snapshot in Timeshift. No changes were made by this check.")
+    return "\n\n".join(lines)
+
+
+def main(page):
+    if page == "drivers":
+        text = driver_advice()
+        title, label, cmd = "Graphics drivers", "Gaming Center", ["sysvoid-gaming-center"]
+    elif page == "recovery":
+        text = recovery()
+        title, label, cmd = "Update recovery", "Recovery options", ["sysvoid-control", "Recovery"]
+    elif page == "display":
+        title, label, cmd = "Gaming displays", "Open Displays", ["gnome-control-center", "display"]
+        text = ("Choose Join Displays for independent resolutions and refresh rates. Arrange screens by dragging them, then select the primary display.\n\n"
+                "Choose each monitor’s native resolution and a refresh rate supported by the panel and cable. Use the display confirmation timer to revert an unreadable mode.\n\n"
+                "Enable adaptive sync on the monitor first. Select Variable Refresh Rate or HDR where offered. Availability depends on the GPU, driver, monitor and connection. Test each screen separately and calibrate HDR in supported games.")
+    elif page == "desktop":
+        title, label, cmd = "Desktop shortcuts", "Keyboard settings", ["gnome-control-center", "keyboard"]
+        text = ("Super + Left or Right tiles a window. Drag it to an edge for layout suggestions. Super + Up maximizes. Super + Page Up or Page Down switches workspaces.\n\n"
+                "Super + S opens Quick Settings. Super + M opens notifications. The top bar shows supported tray icons. Scroll over the dock to switch workspaces or middle-click an app for another window.\n\n"
+                "Alt + Space opens Start. Super + E opens Files. Ctrl + Shift + Esc opens Resources. Shortcut assignments can be changed in Settings.")
+    else:
+        return 2
+    if not subprocess.call(["zenity", "--question", "--no-markup", "--width=540", "--title=" + title,
+                            "--text=" + text, "--ok-label=" + label, "--cancel-label=Close"]):
+        subprocess.Popen(cmd)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1] if len(sys.argv) == 2 else ""))

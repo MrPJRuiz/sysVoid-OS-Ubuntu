@@ -132,7 +132,7 @@ def game_report(exe):
         lines.append("No familiar imports detected. Launchers can load components dynamically.")
     disk = subprocess.run(["findmnt", "-nro", "SOURCE,FSTYPE", "-T", str(exe)], capture_output=True, text=True)
     lines.append("Installation volume   " + (disk.stdout.strip() or "Unavailable"))
-    lines.append("Check GPU translation in Control Center → Gaming → Test DX12.")
+    lines.append("Check GPU translation in sysVoid Tools → Gaming → Test DX12.")
     return "\n\n".join(lines)
 
 

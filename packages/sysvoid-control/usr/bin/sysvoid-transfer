@@ -9,10 +9,10 @@ import stat
 import subprocess
 import sys
 
-FOLDERS = ("Documents", "Pictures", "Music", "Videos", "Saved Games", "Favorites")
+FOLDERS = ("Desktop", "Downloads", "Documents", "Pictures", "Music", "Videos", "Saved Games", "Favorites")
 
 
-def migrate(source, dest, selected):
+def plan_copy(source, dest, selected):
     if not selected or not set(selected) <= set(FOLDERS) or dest.resolve().is_relative_to(source.resolve()):
         raise ValueError("Choose personal folders and a separate destination.")
     found = []
@@ -32,6 +32,13 @@ def migrate(source, dest, selected):
     required = sum(p.stat().st_size for p in found)
     if shutil.disk_usage(dest.parent).free < required + 1024**3:
         raise ValueError("Keep at least 1 GiB free after import.")
+    return found, required
+
+
+def migrate(source, dest, selected, confirm=None):
+    found, required = plan_copy(source, dest, selected)
+    if confirm:
+        confirm(len(found), required)
     dest.mkdir(mode=0o700)
     marker = dest / "INCOMPLETE"
     marker.touch()
@@ -117,9 +124,13 @@ def main(action):
         folders = ask("--list", "--checklist", "--column=Copy", "--column=Folder", *choices).split("|")
         parent = Path(ask("--file-selection", "--directory", "--title=Choose a destination for a new copy"))
         dest = parent / "Windows import"
-        ask("--question", "--default-cancel", "--text=Copy selected folders to " + str(dest) +
-            "? Links are skipped. Treat imported files as untrusted.")
-        return f"Copied {migrate(source, dest, folders)} files to {dest}"
+        if dest.exists():
+            raise ValueError("Windows import already exists. Choose another destination to keep both copies.")
+        def confirm(count, size):
+            ask("--question", "--default-cancel",
+                "--text=" + f"Copy {count:,} files ({size / 1024**3:.2f} GiB) to {dest}?\n"
+                "Links are skipped. Treat imported files as untrusted.")
+        return f"Copied {migrate(source, dest, folders, confirm)} files to {dest}"
     api = runpy.run_path("/usr/bin/sysvoid-themes")
     export = action == "export"
     if export:

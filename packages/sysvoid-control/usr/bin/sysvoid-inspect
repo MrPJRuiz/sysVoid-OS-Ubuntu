@@ -7,7 +7,7 @@ import runpy
 import sys
 
 HELP = {
-    "Packages": "Check pending updates and package configuration in Control Center before installing games.",
+    "Packages": "Check pending updates and package configuration in sysVoid Tools before installing games.",
     "Services": "Inspect failed units with systemctl --failed and review the journal.",
     "Browser": "Review the default browser in Settings.",
     "Secure Boot": "Review firmware state and installed driver signatures before changing GPU drivers.",

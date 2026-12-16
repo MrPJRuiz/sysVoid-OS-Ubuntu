@@ -243,7 +243,21 @@ def clean_media(tree, files, changes, work, out):
     copies = [n for n, p in files.items() if n.startswith("curtin/updates/") and digest(p) in installed]
     for name in copies:
         del files[name]
-    report = dict(removed=removed, bytes=sum((tree / n).stat().st_size for n in removed),
+    # Reuse identical amd64 packages at install time without changing the Steam plan.
+    shared = []
+    for name in list(files):
+        if not name.startswith("curtin/steam/") or not name.endswith("_amd64.deb"):
+            continue
+        package = Path(name).name.removesuffix("_amd64.deb")
+        update = f"curtin/updates/{package}.deb"
+        if update in files and digest(files[name]) == digest(files[update]):
+            shared.append(package)
+            del files[name]
+    if shared:
+        listing = work / "shared-steam"
+        listing.write_text("".join(name + "\n" for name in sorted(shared)))
+        files["curtin/shared-steam"] = listing
+    report = dict(steam_from_updates=sorted(shared), removed=removed, bytes=sum((tree / n).stat().st_size for n in removed),
                   duplicate_updates=copies)
     (out / "cleanup.json").write_text(json.dumps(report, indent=2) + "\n")
     return removed

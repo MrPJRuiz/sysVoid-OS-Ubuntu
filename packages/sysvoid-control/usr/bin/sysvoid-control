@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Control Center for the sysVoid desktop."""
+"""sysVoid Tools for the sysVoid desktop."""
 import os
 from pathlib import Path
 import platform
@@ -18,7 +18,7 @@ CATALOG = {
     "7zip": ("7-Zip", "Create and extract compressed archives from the terminal."),
     "flatpak": ("Flatpak", "Run sandboxed Linux apps. Add an app source such as Flathub separately."),
 }
-SECTIONS = ("Overview", "Performance", "Recovery", "Updates", "Security", "Gaming", "Windows", "Desktop", "Software", "Network", "Storage", "Help")
+SECTIONS = ("Overview", "Recovery", "Updates", "Security", "Gaming", "Windows", "Desktop", "Software", "Storage", "Help")
 LOGS = Path.home() / ".local/state/sysvoid-control"
 
 
@@ -52,6 +52,10 @@ def measurements(before, after):
 
 
 def main():
+    if sys.argv[1:] == ["Performance"]:
+        return subprocess.call(["resources"])
+    if sys.argv[1:] == ["Network"]:
+        return subprocess.call(["gnome-control-center", "network"])
     import gi
     gi.require_version("Gtk", "4.0")
     gi.require_version("Gdk", "4.0")
@@ -59,7 +63,7 @@ def main():
     app = Gtk.Application(application_id="org.sysvoid.Control", flags=Gio.ApplicationFlags.NON_UNIQUE)
 
     def activate(application):
-        win = Gtk.ApplicationWindow(application=application, title="sysVoid Control Center")
+        win = Gtk.ApplicationWindow(application=application, title="sysVoid Tools")
         win.set_default_size(920, 610)
         style = Gtk.CssProvider()
         style.load_from_data(b"""
@@ -79,8 +83,17 @@ def main():
         button:hover {background:#723ead;}
         button.active {background:#bbff36;color:#181024;font-weight:bold;}
         button:focus-visible {outline:2px solid #da94ff;}
+        button:focus-visible, entry:focus-visible, checkbutton:focus-visible {outline:2px solid #bf95ff;outline-offset:2px;}
         """)
-        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), style, 600)
+        accessibility = Gio.Settings.new("org.gnome.desktop.a11y.interface")
+        def apply_contrast(*_):
+            if accessibility.get_boolean("high-contrast"):
+                Gtk.StyleContext.remove_provider_for_display(win.get_display(), style)
+            else:
+                Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), style, 600)
+        contrast_handler = accessibility.connect("changed::high-contrast", apply_contrast)
+        win.connect("destroy", lambda *_: accessibility.disconnect(contrast_handler))
+        apply_contrast()
 
         def box(vertical=True, gap=12):
             return Gtk.Box(orientation=Gtk.Orientation.VERTICAL if vertical else Gtk.Orientation.HORIZONTAL,
@@ -163,6 +176,8 @@ def main():
                     LOGS.mkdir(parents=True, exist_ok=True)
                     with tempfile.NamedTemporaryFile(dir=LOGS, suffix=".log", delete=False) as stream:
                         result = subprocess.run(args, stdout=stream, stderr=subprocess.STDOUT)
+                    if result.returncode and len(args) >= 3 and args[1] == HELPER and args[2] in ("update", "driver") and result.returncode not in (126, 127):
+                        GLib.idle_add(launch, "sysvoid-guide", "recovery")
                     text = "Finished" if result.returncode == 0 else "Review results or cancellation"
                     GLib.idle_add(finish, name + " · " + text, stream.name)
                 except OSError as error:
@@ -172,28 +187,8 @@ def main():
         def maintenance(name, op, question=None, packages=()):
             task(name, ["pkexec", HELPER, op, *packages], question)
 
-        def layout(wide):
-            schema = "org.gnome.shell.extensions.dash-to-dock"
-            for key, value in (("dock-position", "BOTTOM"), ("extend-height", str(wide).lower()),
-                               ("dock-fixed", "true"), ("dash-max-icon-size", "38" if wide else "44")):
-                if subprocess.run(["gsettings", "set", schema, key, value]).returncode:
-                    status.set_text("Dock settings unavailable.")
-                    return
-            status.set_text("Desktop layout applied")
-
-        timer = None
-
-        def stop_monitor(*_):
-            nonlocal timer
-            if timer is not None:
-                GLib.source_remove(timer)
-                timer = None
-
-        win.connect("unmap", stop_monitor)
         tabs = {}
         def select(section):
-            nonlocal timer
-            stop_monitor()
             title.set_text(section)
             for key, obj in tabs.items():
                 (obj.add_css_class if section == key else obj.remove_css_class)("active")
@@ -213,7 +208,9 @@ def main():
                     row(description, name, lambda: launch(*args))
 
             if section == "Overview":
-                tool("Find Linux apps, Windows software and games.", "App Center", "sysvoid-hub")
+                tool("Devices, accounts, accessibility and appearance.", "Settings", "gnome-control-center")
+                tool("Applications, CPU, memory, drives and GPU activity.", "Resources", "resources")
+                tool("Search installed apps, games and Windows profiles.", "Library", "sysvoid-hub")
                 page.append(label("sysVoid OS   /   26.10    •    Kernel " + platform.release(), "brand"))
                 free = shutil.disk_usage("/").free // 1024**3
                 ram = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 1024**3
@@ -222,48 +219,6 @@ def main():
                 page.append(label("Gaming target   •   16 GB+ RAM, NVMe storage, recent CPU and Vulkan GPU"))
                 row(f"{free} GiB free on the system disk. Check installed software, Secure Boot and Vulkan.",
                     "Run checks", lambda: task("System report", ["sysvoid-report"]))
-                tool("Wi-Fi, wired connections and VPN", "Network", "gnome-control-center", "network")
-                tool("Volumes, partitions and disk health", "Disks", "gnome-disks")
-                tool("Users, privacy, audio and devices", "All settings", "gnome-control-center")
-            elif section == "Performance":
-                page.append(label("Live system activity   •   Updates every two seconds", "brand"))
-                cards = {}
-                for metric in ("CPU", "Memory", "Swap", "Disk activity"):
-                    card = box(gap=6)
-                    card.add_css_class("card")
-                    line = box(False)
-                    line.append(label(metric, "item"))
-                    value = label("Measuring…")
-                    value.set_xalign(1)
-                    line.append(value)
-                    card.append(line)
-                    bar = Gtk.ProgressBar() if metric != "Disk activity" else None
-                    if bar:
-                        card.append(bar)
-                    page.append(card)
-                    cards[metric] = value, bar
-                previous = None
-                def refresh():
-                    nonlocal previous
-                    try:
-                        current = sample()
-                        if previous:
-                            for name, (fraction, text) in measurements(previous, current).items():
-                                value, bar = cards[name]
-                                value.set_text(text)
-                                if bar:
-                                    bar.set_fraction(fraction)
-                        previous = current
-                    except (OSError, ValueError, KeyError, IndexError):
-                        for value, bar in cards.values():
-                            value.set_text("Unavailable")
-                        previous = None
-                    return True
-                refresh()
-                timer = GLib.timeout_add_seconds(2, refresh)
-                space = shutil.disk_usage("/")
-                page.append(label(f"System drive   •   {space.free / 2**30:.1f} GiB free of {space.total / 2**30:.1f} GiB"))
-                tool("Inspect individual processes and resource use.", "Processes", "gnome-system-monitor")
             elif section == "Security":
                 page.append(label("Network protection", "brand"))
                 if shutil.which("gufw"):
@@ -277,6 +232,7 @@ def main():
                 row("Try the prior installed kernel once. The next restart returns to the default kernel.",
                     "Previous kernel", lambda: maintenance("One-time recovery boot", "previous",
                     "Use the previous kernel at the next startup? This does not restart the machine now."))
+                tool("Check for incomplete updates and review recovery steps.", "Update recovery", "sysvoid-guide", "recovery")
                 page.append(label("System snapshots and personal backups are separate.", "brand"))
                 tool("Choose a snapshot disk, set a schedule or restore a previous system.", "Timeshift", "timeshift-launcher")
                 row("Create a system restore point. The first snapshot can take several gigabytes.",
@@ -285,6 +241,8 @@ def main():
                 tool("Schedule encrypted backups of your home folder to another drive.", "Backups", "deja-dup")
                 page.append(label("If startup fails, choose Advanced options in GRUB and try the previous kernel or recovery mode."))
             elif section == "Updates":
+                tool("Review native Ubuntu updates in Software Updater.", "Software Updater", "update-manager")
+                tool("Review APT, Snap, Flatpak and cached firmware updates.", "Check all sources", "sysvoid-care", "updates")
                 row("Refresh signed repositories and list available packages.", "Check", lambda:
                     maintenance("Available updates", "check"))
                 row("Create a restore point before upgrading APT packages. Review held packages in the log.",
@@ -309,7 +267,8 @@ def main():
                     task("Direct3D 12", ["sysvoid-release-check", "--diagnostics", "--collect", "diagnostics", str(path)])
                 row("Test each GPU in a dedicated Wine profile. Open Logs for the JSON report.",
                     "Test DX12", test_gpu)
-                tool("Resolution, refresh rate and supported display features.", "Displays", "gnome-control-center", "display")
+                tool("Choose monitors, refresh rates, HDR and variable refresh.", "Display guide", "sysvoid-guide", "display")
+                tool("Review driver recommendations for this GPU.", "Drivers", "sysvoid-guide", "drivers")
                 tool("Performance and battery settings.", "Power", "gnome-control-center", "power")
             elif section == "Windows":
                 (Path.home() / ".local/share/sysvoid/windows").mkdir(exist_ok=True, parents=True)
@@ -324,18 +283,10 @@ def main():
                 tool("Share a saved preset without its wallpaper.", "Export", "sysvoid-transfer", "export")
                 tool("Add a portable preset to Theme Studio.", "Import", "sysvoid-transfer", "import")
                 tool("Create and save desktop themes, set the wallpaper and adjust live rain.", "Theme Studio", "sysvoid-themes")
-                row("Compact floating dock with larger icons.", "sysVoid", lambda: layout(False))
-                row("Full-width taskbar pinned to the bottom edge.", "Taskbar", lambda: layout(True))
-                tool("Wallpaper, light and dark modes and accent colors.", "Appearance", "gnome-control-center", "background")
-                tool("Audio devices and alert sounds.", "Sound", "gnome-control-center", "sound")
+                tool("Dock, taskbar, tray and quick settings shortcuts.", "Desktop guide", "sysvoid-guide", "desktop")
                 folder = Path.home() / ".config/autostart"
                 folder.mkdir(exist_ok=True, parents=True)
                 tool("Manage personal startup entries.", "Startup folder", "xdg-open", str(folder))
-            elif section == "Network":
-                tool("Ethernet, VPN and wired connection details.", "Network", "gnome-control-center", "network")
-                tool("Choose a wireless network.", "Wi-Fi", "gnome-control-center", "wifi")
-                tool("Pair headphones, mice and controllers.", "Bluetooth", "gnome-control-center", "bluetooth")
-                tool("Browse shared drives and NAS devices.", "Servers", "nautilus", "network:///")
             elif section == "Storage":
                 for folder_label, folder in (("Home", Path.home()), ("Windows profiles", Path.home() / ".local/share/sysvoid/windows"),
                                       ("Game backups", Path.home() / ".local/share/sysvoid/saved-games")):
@@ -355,6 +306,9 @@ def main():
                 tool("Need larger text, more contrast or keyboard controls?", "Accessibility", "gnome-control-center", "universal-access")
                 page.append(label("Alt + Space opens Start. Super + E opens Files. Super + V opens clipboard options. Ctrl + Shift + Esc opens activity."))
             elif section == "Software":
+                if Path("/snap/bin/snap-store").exists():
+                    tool("Browse applications in Ubuntu App Center.", "App Center", "snap", "run", "snap-store")
+                row("Update software or review recovery options.", "Updates", lambda: select("Updates"))
                 tool("Browse installed Windows profiles, catalog apps and available stores together.", "Manage software", "sysvoid-hub", "--manage")
                 tool("Review Windows shortcuts, repairs and vendor uninstallers.", "Windows programs", "sysvoid-app-manager")
                 tool("Review installed desktop applications and their permissions.", "Installed apps", "gnome-control-center", "applications")
@@ -386,19 +340,19 @@ def main():
                 page.append(button("Install selected", install))
                 page.append(button("Remove selected", remove))
                 tool("Chat by voice, video or text with friends and gaming communities. Opens the Snap Store.", "Discord", "xdg-open", "snap://discord")
-                tool("Browse additional apps.", "App Center", "snap", "run", "snap-store")
                 tool("Install an EXE or MSI.", "Windows Apps", "sysvoid-windows", "open")
                 tool("Steam and local games.", "Games", "sysvoid-gaming-center")
 
         search = Gtk.SearchEntry(placeholder_text="Find a section")
+        search.update_property([Gtk.AccessibleProperty.LABEL], ["Find a tools section"])
         rail.append(search)
         def filter_sections(*_):
             term = search.get_text().strip().casefold()
-            aliases = {"Help": "fix repair troubleshoot", "Network": "wifi wi-fi vpn bluetooth",
+            aliases = {"Help": "fix repair troubleshoot", "Overview": "settings cpu ram memory processes resources",
                        "Storage": "disk files nas", "Desktop": "appearance wallpaper sound",
                        "Gaming": "gpu directx games", "Recovery": "restore backup",
                        "Software": "applications remove install", "Security": "privacy firewall",
-                       "Performance": "cpu ram memory", "Windows": "exe msi wine"}
+                       "Windows": "exe msi wine"}
             for section, tab in tabs.items():
                 tab.set_visible(term in (section.casefold() + " " + aliases.get(section, "")))
         search.connect("search-changed", filter_sections)

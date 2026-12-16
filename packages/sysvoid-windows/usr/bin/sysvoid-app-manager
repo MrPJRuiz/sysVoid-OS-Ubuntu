@@ -238,7 +238,15 @@ def utility(base, app, executable):
         app["proton_run"](base, base / "prefix/drive_c/windows/system32" / (executable + ".exe"), [])
     else:
         subprocess.run([app["BIN"] / "wine", executable], env=app["prepare"](base.name), cwd=base, check=True)
+    if executable == "uninstaller":
+        invalidate_runtime_checks(base)
     refresh(base)
+
+
+def invalidate_runtime_checks(base):
+    for title in ("Visual C++ v14", "DirectX June 2010"):
+        for arch in ("x86", "x64"):
+            (base / f"{title}-{arch}.verified").unlink(missing_ok=True)
 
 
 def service_msi(base, app, action, product=None):
@@ -261,6 +269,7 @@ def service_msi(base, app, action, product=None):
     else:
         subprocess.run([app["BIN"] / "wine", "msiexec.exe", *args],
                        env=app["prepare"](base.name), cwd=base, check=True)
+    invalidate_runtime_checks(base)
     refresh(base)
     dialog("--info", "--no-markup", "--text=" + verb + " completed for " + title)
 
@@ -325,7 +334,7 @@ if __name__ == "__main__":
     parser.add_argument("--sync")
     parser.add_argument("--tools", nargs=2, metavar=("PROFILE", "TOOL"))
     parser.add_argument("--login", action="store_true")
-    parser.add_argument("--watch", action="store_true")
+    parser.add_argument("--product", nargs=3, metavar=("PROFILE", "PRODUCT", "ACTION"))
     args = parser.parse_args()
     if os.geteuid() == 0:
         parser.error("Use a regular desktop account")
@@ -358,15 +367,16 @@ if __name__ == "__main__":
                 if not link.exists() and not link.is_symlink():
                     link.symlink_to(ge)
             desktop = desktop_dir()
-            while True:
-                for name in profiles(ROOT):
-                    try:
-                        sync(ROOT / name, Path.home() / ".local/share/applications", desktop)
-                    except (OSError, ValueError) as error:
-                        print(error, file=sys.stderr)
-                if not args.watch:
-                    break
-                time.sleep(45)
+            for name in profiles(ROOT):
+                try:
+                    sync(ROOT / name, Path.home() / ".local/share/applications", desktop)
+                except (OSError, ValueError) as error:
+                    print(error, file=sys.stderr)
+        elif args.product:
+            name, product, action = args.product
+            if name not in profiles(ROOT) or action not in ("repair", "msi") or not product:
+                raise ValueError("Unknown Windows product or action.")
+            service_msi(ROOT / name, app, action, product)
         elif args.tools:
             name, tool = args.tools
             if name not in profiles(ROOT) or tool not in ("inspect", "regedit", "uninstaller", "winecfg", "backup"):

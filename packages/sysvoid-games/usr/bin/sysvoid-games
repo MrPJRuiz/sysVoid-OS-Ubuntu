@@ -197,6 +197,7 @@ def main():
     parser.add_argument("--fps-limit", type=int, default=0, help="Vulkan frame cap, 20–500 FPS")
     parser.add_argument("--preset", choices=("standard", "boost", "quiet"), default="standard")
     parser.add_argument("--metrics", action="store_true", help="show MangoHud Vulkan performance metrics")
+    parser.add_argument("--check-runtimes", action="store_true", help="Offer detected runtime setup before launching")
     parser.add_argument("--hud", action="store_true", help="show DXVK device and frame rate")
     tasks = parser.add_mutually_exclusive_group()
     tasks.add_argument("--check", action="store_true", help="verify D3D12 and Windows runtimes in this profile")
@@ -268,6 +269,8 @@ def main():
             name = dialog("--entry", "--no-markup", "--ok-label=Play", "--entry-text=" + suggested,
                           "--text=" + f"sysVoid Games · {opt.renderer}\n{path}\n\n{app['WARNING']}\n\nGame profile (reuse the installer profile to play):")
         profile = profile_id(opt.renderer, name)
+        if not task and (gui or opt.check_runtimes):
+            app["install_dependencies"](path, profile, app["dependency_hints"](path))
         env = app["prepare"](profile)
         base = app["location"](profile)
         # Prefer installed/app-local VC++ v14 runtimes while retaining Wine fallback.

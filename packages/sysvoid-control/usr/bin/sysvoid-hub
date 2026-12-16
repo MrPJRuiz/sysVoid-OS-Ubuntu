@@ -2,6 +2,7 @@
 """A common application library using native desktop registrations and validated profiles."""
 from pathlib import Path
 import os
+import json
 import runpy
 import subprocess
 import sys
@@ -12,6 +13,9 @@ import threading
 BIN = Path("/usr/bin")
 DATA = Path.home() / ".local/share/sysvoid"
 SETUP = [
+    ("Accessibility", "Review text size, contrast, keyboard and pointer settings.", ["gnome-control-center", "universal-access"]),
+    ("Graphics drivers", "Check detected adapters and Ubuntu recommendations.", ["sysvoid-guide", "drivers"]),
+    ("Set up displays", "Refresh rate, HDR, VRR and multiple monitors.", ["sysvoid-guide", "display"]),
     ("Personalize your desktop", "Choose a floating dock, a taskbar or a left dock. Set your colors and live wallpaper.", ["sysvoid-themes"]),
     ("Choose applications", "Select office, media and creative software. Review packages before installing.", ["sysvoid-control", "Software"]),
     ("Set up gaming", "Review graphics drivers, controllers, Steam and game launchers.", ["sysvoid-gaming-center"]),
@@ -25,7 +29,8 @@ START = [
     ("Finish setup", "Personalize, import files and protect this PC", ["sysvoid-hub", "--setup"]),
     ("Files", "Home, downloads and drives  ·  Super + E", ["nautilus", "--new-window", str(Path.home())]),
     ("Apps and games", "Find installed programs, shortcuts and games", ["sysvoid-hub"]),
-    ("Settings", "Manage the computer, updates and recovery", ["sysvoid-control"]),
+    ("Settings", "Devices, accounts, accessibility and appearance", ["gnome-control-center"]),
+    ("sysVoid Tools", "Gaming, Windows, recovery and updates", ["sysvoid-control"]),
     ("Fix a problem", "Check this PC and choose a repair", ["sysvoid-control", "Help"]),
 ]
 TOOLS = [
@@ -35,7 +40,11 @@ TOOLS = [
     ("Bluetooth", "Pair controllers, headphones and other devices", ["gnome-control-center", "bluetooth"]),
     ("Keyboard shortcuts", "View or change keyboard combinations", ["gnome-control-center", "keyboard"]),
     ("Troubleshooting", "Diagnose problems and choose recovery actions", ["sysvoid-control", "Help"]),
-    ("Manage software", "Add or remove Windows and Linux applications", ["sysvoid-control", "Software"]),
+    ("Manage software", "Open installed Windows and Linux software", ["sysvoid-hub", "--manage"]),
+    ("Desktop shortcuts", "Snap windows, taskbar, quick settings, tray and notifications", ["sysvoid-guide", "desktop"]),
+    ("Graphics drivers", "AMD Intel NVIDIA recommendations", ["sysvoid-guide", "drivers"]),
+    ("Display guide", "HDR VRR multiple monitors and refresh rates", ["sysvoid-guide", "display"]),
+    ("Update recovery", "Review failed upgrades and package repairs", ["sysvoid-guide", "recovery"]),
     ("Offline Windows trial", "Try a trusted EXE or MSI in a temporary offline Wine session", ["sysvoid-trial"]),
     ("Game diagnostics", "Inspect a game executable for graphics and storage runtime hints", ["sysvoid-care", "game"]),
     ("Desktop reset", "Back up appearance settings before restoring desktop defaults", ["sysvoid-care", "desktop"]),
@@ -53,18 +62,19 @@ TOOLS = [
     ("Storage health", "Inspect SMART data and drive information", ["gnome-disks"]),
     ("Sound", "Select audio devices and alert sounds", ["gnome-control-center", "sound"]),
     ("Notifications", "Choose which apps can show banners", ["gnome-control-center", "notifications"]),
+    ("Multitasking", "Workspaces, hot corners and multiple displays", ["gnome-control-center", "multitasking"]),
     ("Window snapping", "Configure desktop tiling", ["gnome-control-center", "ubuntu"]),
     ("File search", "Search in Files with Ctrl + F", ["nautilus", "--new-window", str(Path.home())]),
     ("Windows installer", "Open a trusted EXE or MSI and review runtime hints", ["sysvoid-windows", "open"]),
-    ("Linux software", "Install applications from the software catalog", ["sysvoid-control", "Software"]),
+    ("Linux software", "Browse Ubuntu App Center", ["snap", "run", "snap-store"]),
     ("Windows programs", "Repair, pin, restore or remove installed software", ["sysvoid-app-manager"]),
     ("Gaming Center", "GPU, DirectX probes, controllers, runtimes and per-game settings", ["sysvoid-gaming-center"]),
     ("Steam Big Picture", "Controller interface for Steam games", ["xdg-open", "steam://open/bigpicture"]),
     ("Open a folder", "Browse your personal files", ["xdg-open", str(Path.home())]),
-    ("Default applications", "Choose handlers for web, mail and media", ["gnome-control-center", "default-apps"]),
+    ("Default applications", "Choose handlers for web, mail and media", ["gnome-control-center", "applications"]),
     ("App permissions", "Review application access and associations", ["gnome-control-center", "applications"]),
     ("Theme Studio", "Build, save and share desktop presets", ["sysvoid-themes"]),
-    ("System activity", "Monitor CPU, memory, swap and disk activity", ["sysvoid-control", "Performance"]),
+    ("System activity", "Monitor CPU, memory, swap and disk activity", ["resources"]),
     ("Display settings", "Configure supported refresh rates and display modes", ["gnome-control-center", "display"]),
     ("System updates", "Check packages and create a restore point before upgrades", ["sysvoid-control", "Updates"]),
     ("Recovery", "System snapshots and personal file backups", ["sysvoid-control", "Recovery"]),
@@ -92,9 +102,34 @@ def pad_action(value, kind, number):
     return None
 
 
+def completed(path):
+    try:
+        data = json.loads(path.read_text())
+        if isinstance(data, list):
+            return set(t for t, _, _ in SETUP if t in data)
+    except (OSError, ValueError):
+        pass
+    return set()
+
+
+def mark_step(path, title, checked):
+    steps = completed(path)
+    (steps.add if checked else steps.discard)(title)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    tmp = path.with_suffix(f".{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(sorted(steps)))
+    tmp.replace(path)
+    return steps
+
+
 def matches(items, query):
     words = query.casefold().split()
-    return [row for row in items if all(w in (row[0] + " " + row[1]).casefold() for w in words)]
+    rows = [row for row in items if all(w in (row[0] + " " + row[1]).casefold() for w in words)]
+    term = " ".join(words)
+    def rank(row):
+        title = row[0].casefold()
+        return (title != term, not title.startswith(term), term not in title)
+    return sorted(rows, key=rank) if term else rows
 
 
 def local_files(home, limit=3000):
@@ -125,9 +160,14 @@ def managed():
     manager = BIN / "sysvoid-app-manager"
     if manager.exists():
         api = runpy.run_path(str(manager))
-        for title, profile, engine, kind, _ in api["inventory"](api["ROOT"]):
-            rows.append((title, f"Windows  ·  {profile}  ·  {kind}  ·  {engine}",
-                         [("Manage", [str(manager)]), ("Uninstaller", [str(manager), "--tools", profile, "uninstaller"])]))
+        for title, profile, engine, kind, key in api["inventory"](api["ROOT"]):
+            if kind == "MSI":
+                actions = [("Repair", [str(manager), "--product", profile, key, "repair"]),
+                           ("Uninstall", [str(manager), "--product", profile, key, "msi"])]
+            else:
+                actions = [("Open", [str(manager), "--launch", profile, key]),
+                           ("Uninstaller", [str(manager), "--tools", profile, "uninstaller"])]
+            rows.append((title, f"Windows  ·  {profile}  ·  {kind}  ·  {engine}", actions))
     catalog = runpy.run_path(str(BIN / "sysvoid-control"))["CATALOG"]
     for command, store in [
             (["dpkg-query", "-W", "-f=${db:Status-Abbrev} ${Package}\n", *catalog], "Ubuntu"),
@@ -163,9 +203,10 @@ def collect(page, Gio):
         return [(title, detail, [("Open", cmd)]) for title, detail, cmd in SETUP]
     console = page == "Console"
     if page == "Search":
-        rows = collect("Library", Gio) + collect("Tools", Gio)
-        rows.extend(local_files(Path.home()))
-        for panel in ("network", "keyboard", "display", "mouse", "power", "sound", "printers", "bluetooth"):
+        rows = collect("Tools", Gio) + collect("Library", Gio)
+        preferred = [(title, detail, [("Open", cmd)]) for title, detail, cmd in START]
+        rows = preferred + rows
+        for panel in ("network", "keyboard", "display", "mouse", "power", "sound", "printers", "bluetooth", "wifi", "privacy", "users", "sharing", "search", "system", "background", "color", "datetime", "region"):
             rows.append((panel.title(), "System settings", [("Open", ["gnome-control-center", panel])]))
     if page in ("Library", "Console"):
         for app in Gio.AppInfo.get_all():
@@ -239,6 +280,18 @@ def collect(page, Gio):
             return [(active, "Active until restored. Changes made afterwards take precedence.",
                      [("Restore", ["sysvoid-session", "Restore"])])]
         return [(k, v, [("Apply", ["sysvoid-session", k])]) for k, v in DESCRIPTIONS.items()]
+    if page == "Search":
+        unique = {}
+        for row in rows:
+            action = row[2][0][1]
+            if isinstance(action, list):
+                key = tuple(map(str, action))
+                if key == ("gnome-control-center", "applications"):
+                    key += (row[0],)
+            else:
+                key = ("desktop", action.get_id() or row[0])
+            unique.setdefault(key, row)
+        rows = unique.values()
     return sorted(rows, key=lambda item: item[0].casefold())
 
 
@@ -249,7 +302,7 @@ def main():
     app = Gtk.Application(application_id="org.sysvoid.Hub", flags=Gio.ApplicationFlags.NON_UNIQUE)
 
     def start(app):
-        win = Gtk.ApplicationWindow(application=app, title="sysVoid App Center", default_width=1024, default_height=690)
+        win = Gtk.ApplicationWindow(application=app, title="sysVoid Start" if "--search" in sys.argv else "sysVoid Library", default_width=1024, default_height=690)
         css = Gtk.CssProvider()
         css.load_from_data(b"""
         window.hub {background:#100d19;color:white;}
@@ -260,8 +313,17 @@ def main():
         .hub button:focus,.hub button:hover,.hub button.on {background:#bcff39;color:#130e19;}
         .tile {background:#211a30;padding:14px;border-radius:12px;}
         .game {font-size:22px;padding:16px;}
+        button:focus-visible, entry:focus-visible, checkbutton:focus-visible {outline:2px solid #bf95ff;outline-offset:2px;}
         """)
-        Gtk.StyleContext.add_provider_for_display(win.get_display(), css, 600)
+        accessibility = Gio.Settings.new("org.gnome.desktop.a11y.interface")
+        def apply_contrast(*_):
+            if accessibility.get_boolean("high-contrast"):
+                Gtk.StyleContext.remove_provider_for_display(win.get_display(), css)
+            else:
+                Gtk.StyleContext.add_provider_for_display(win.get_display(), css, 600)
+        contrast_handler = accessibility.connect("changed::high-contrast", apply_contrast)
+        win.connect("destroy", lambda *_: accessibility.disconnect(contrast_handler))
+        apply_contrast()
         win.add_css_class("hub")
 
         def box(vertical=False):
@@ -283,13 +345,16 @@ def main():
             getattr(root, "set_margin_" + side)(22)
         win.set_child(root)
         head = box()
-        head.append(label("sysVoid   /   Start" if "--search" in sys.argv else "sysVoid   /   App Center", "mast"))
+        head.append(label("sysVoid   /   Start" if "--search" in sys.argv else "sysVoid   /   Library", "mast"))
         head.append(button("Install EXE", lambda: launch(["sysvoid-windows", "open"])))
-        head.append(button("Linux software", lambda: launch(["sysvoid-control", "Software"])))
+        head.append(button("App Center", lambda: launch(["snap", "run", "snap-store"])))
+        head.append(button("Updates", lambda: launch(["sysvoid-control", "Updates"])))
         root.append(head)
         tabs = box()
-        root.append(tabs)
+        root.append(Gtk.ScrolledWindow(child=tabs, vscrollbar_policy=Gtk.PolicyType.NEVER,
+                                        hscrollbar_policy=Gtk.PolicyType.AUTOMATIC, min_content_height=60))
         query = Gtk.SearchEntry(placeholder_text="Search by title, platform or profile")
+        query.update_property([Gtk.AccessibleProperty.LABEL], ["Search the current section"])
         root.append(query)
         scroll = Gtk.ScrolledWindow(vexpand=True)
         root.append(scroll)
@@ -315,12 +380,25 @@ def main():
                     select("Profiles")
                     subprocess.Popen(["zenity", "--info", "--no-markup", "--text=" + result.stdout + result.stderr])
                     return
+                if cmd == ["snap", "run", "snap-store"] and not Path("/snap/bin/snap-store").exists():
+                    cmd = ["sysvoid-control", "Software"]
                 subprocess.Popen(cmd)
                 status.set_text("Launch requested. Refresh after installing or removing software.")
             except (GLib.Error, OSError) as e:
                 status.set_text(str(e))
 
+        progress = DATA / "setup.json"
+        best = None
+        def toggle_step(check, title):
+            try:
+                done = mark_step(progress, title, check.get_active())
+                status.set_text(f"{len(done)} of {len(SETUP)} reviewed. You can return later.")
+            except OSError as exc:
+                status.set_text(str(exc))
+
         def draw(*_):
+            nonlocal best
+            best = None
             if page == "Search" and not query.get_text().strip():
                 pinned = box(True)
                 scroll.set_child(pinned)
@@ -336,29 +414,36 @@ def main():
             content = box(True)
             scroll.set_child(content)
             first = None
+            done = completed(progress) if page == "Setup" else set()
             for title, detail, actions in rows[:120]:
                 tile = box()
                 tile.add_css_class("tile")
                 info = box(True)
                 info.append(label(title, "game" if page == "Console" else "tag"))
                 info.append(label(detail, "sub"))
+                if page == "Setup":
+                    check = Gtk.CheckButton(label="Reviewed", active=title in done)
+                    check.connect("toggled", toggle_step, title)
+                    tile.append(check)
                 tile.append(info)
                 for name, cmd in actions:
                     action = button(name, lambda cmd=cmd: launch(cmd))
                     if first is None:
                         first = action
+                        best = action
                     tile.append(action)
                 content.append(tile)
             if page == "Manage":
                 status.set_text("Windows profiles, curated Ubuntu packages and available stores. Use Refresh after changes.")
                 return
             if page == "Setup":
-                status.set_text("All steps are optional. Close this window when finished. Reopen from Start.")
+                status.set_text(f"{len(done)} of {len(SETUP)} reviewed. Steps are optional. Check Reviewed to save progress.")
                 return
             if page == "Console" and first and not query.has_focus():
                 first.grab_focus()
             status.set_text(("Showing 120 of " if len(rows) > 120 else "") + str(len(rows)) +
-                            " entries   •   Esc leaves console" if rows else "No entries. Try Tools or clear your search.")
+                            (" entries   •   Esc leaves console" if page == "Console" else " entries")
+                            if rows else "No entries. Try Tools or clear your search.")
 
         def select(name):
             nonlocal page, generation, poll
@@ -386,6 +471,8 @@ def main():
                 query.grab_focus()
             scroll.set_child(None)
             status.set_text("Reading library…")
+            if name == "Search":
+                draw()
 
             def finish(rows, error):
                 if request == generation:
@@ -397,18 +484,36 @@ def main():
 
             def worker():
                 try:
-                    GLib.idle_add(finish, collect(name, Gio), "")
+                    rows = collect(name, Gio)
+                    if name == "Setup" and (BIN / "sysvoid-guide").exists():
+                        advice = runpy.run_path(str(BIN / "sysvoid-guide"))["driver_advice"]()
+                        rows = [(t, advice if t == "Graphics drivers" else d, a) for t, d, a in rows]
+                    if name == "Search":
+                        GLib.idle_add(finish, rows, "")
+                        rows = list(local_files(Path.home()))
+                    GLib.idle_add(finish, rows, "")
                 except Exception as exc:
                     GLib.idle_add(finish, [], str(exc))
             threading.Thread(target=worker, daemon=True).start()
 
-        for name in ("Setup", "Library", "Search", "Drives", "Profiles", "Tools", "Console"):
+        for name in ("Search", "Library", "Manage", "Drives", "Profiles", "Setup", "Tools", "Console"):
             pages[name] = button(name, lambda name=name: select(name))
             tabs.append(pages[name])
         tabs.append(button("Refresh", lambda: select(page)))
         query.connect("search-changed", draw)
+        def activate_result(*_):
+            draw()
+            if best and query.get_text().strip() and page == "Search":
+                best.activate()
+        query.connect("activate", activate_result)
         keys = Gtk.EventControllerKey()
         def keypress(_, key, code, flags):
+            if flags & Gdk.ModifierType.CONTROL_MASK and key == Gdk.KEY_f:
+                query.grab_focus()
+                return True
+            if key == Gdk.KEY_Escape and query.get_text():
+                query.set_text("")
+                return True
             if key == Gdk.KEY_Escape and page == "Search":
                 win.close()
                 return True
@@ -429,7 +534,14 @@ def main():
                 return True
             try:
                 if pad is None:
-                    pad = os.open("/dev/input/js0", os.O_RDONLY | os.O_NONBLOCK)
+                    for device in sorted(Path("/dev/input").glob("js[0-9]*")):
+                        try:
+                            pad = os.open(device, os.O_RDONLY | os.O_NONBLOCK)
+                            break
+                        except OSError:
+                            continue
+                    if pad is None:
+                        return True
                 for _ in range(48):
                     data = os.read(pad, 8)
                     if len(data) != 8:

@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=sysVoid App Center
+Name=sysVoid Library
 Icon=applications-other
 Exec=/usr/bin/sysvoid-hub
 Categories=Utility;

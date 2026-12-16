@@ -81,3 +81,27 @@ if cmp -s "$js.a.png" "$js.b.png"; then
     exit 1
 fi
 echo "PASS distinct steam frames"
+
+# Exercise the real suspend/resume path with a virtual monitor and no compositor.
+echo 'const layer = {' > "$js"
+sed -n '/^    schedule(now) {/,/^    }$/p' packages/sysvoid-control/usr/share/gnome-shell/extensions/rain*/extension.js >> "$js"
+cat >> "$js" <<'JS'
+};
+let covered = true, resumed = 0, pending, stopped = 0;
+const monitor = {x:0, y:0, width:1920, height:1080};
+const actor = {visible:true};
+const global = {get_window_actors: () => covered ? [{visible:true, meta_window:{
+    showing_on_its_workspace:()=>true, is_skip_taskbar:()=>false, get_frame_rect:()=>monitor
+}}] : []};
+const GLib = {get_monotonic_time:()=>100, timeout_add:(_,ms,fn)=>{pending=fn;return 1;}};
+Object.assign(layer, {last:0, check:0, layers:[{actor, monitor, drops:[]}],
+    timeline:{stop(){stopped++;}, disconnect(){}}, startFrames(){resumed++;}});
+layer.schedule(100);
+for (let i=0; i<20; i++) pending();
+if (stopped !== 1 || resumed || actor.visible) throw Error("covered wallpaper kept running");
+covered = false;
+pending();
+if (!actor.visible || resumed !== 1) throw Error("wallpaper failed to resume");
+print("PASS covered wallpaper stays suspended and resumes once");
+JS
+gjs -m "$js"

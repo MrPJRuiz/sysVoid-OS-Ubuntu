@@ -164,9 +164,9 @@ def dependency_hints(file):
             if not chunk:
                 break
             data = tail + chunk.lower()
-            if re.search(rb"(?:vcruntime140|msvcp140)(?:_\d)?\.dll", data):
+            if re.search(rb"(?:vcruntime140|msvcp140|concrt140|vcomp140|vccorlib140)(?:_\d|_atomic_wait|_codecvt_ids)?\.dll", data):
                 found.add("Visual C++ v14")
-            if re.search(rb"(?:d3dx(?:9|10|11)_\d{1,3}|xinput1_3|xaudio2_7)\.dll", data):
+            if re.search(rb"(?:d3dx(?:9|10|11)_\d{1,3}|xinput1_3|xaudio2_7|x3daudio1_7|d3dcompiler_43|xapofx1_5)\.dll", data):
                 found.add("DirectX June 2010")
             if len(found) == 2:
                 break
@@ -208,6 +208,13 @@ def install_dependencies(path, name, hints):
     todo = [h for h in sorted(hints) if not markers[h].exists()]
     if not todo:
         return
+    if (base / "ready").is_file():
+        present = verified_runtimes(arch, prepare(name))
+        for hint in set(todo) & present:
+            markers[hint].touch()
+        todo = sorted(set(todo) - present)
+        if not todo:
+            return
     question = "This program references " + ", ".join(todo) + ". Download and run Microsoft setup first?"
     if "DirectX June 2010" in todo:
         question += "\n\nInstall runs Microsoft DirectX setup silently. Choose Skip to review the license in Gaming Center instead."
@@ -225,7 +232,9 @@ def install_dependencies(path, name, hints):
             else:
                 installer = support["native_directx"](cache / "directx", Path(folder))
                 args = ["/silent"]
-            subprocess.run(command(installer, args), env=env, cwd=folder, check=True)
+            result = subprocess.run(command(installer, args), env=env, cwd=folder)
+            if result.returncode and hint not in verified_runtimes(arch, env):
+                raise ValueError(f"{hint} setup could not be verified (exit {result.returncode}). Review Dependencies in Gaming Center.")
     verified = verified_runtimes(arch, env)
     for hint in todo:
         if hint in verified:

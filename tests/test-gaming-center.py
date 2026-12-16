@@ -53,9 +53,9 @@ class Center(unittest.TestCase):
 
     def test_per_game_graphics(self):
         self.assertEqual(center["command"](self.game, "demo", 1, True),
-                         [center["LAUNCHER"], "--profile", "demo", "--choose-gpu", "--hud", str(self.game)])
+                         [center["LAUNCHER"], "--check-runtimes", "--profile", "demo", "--choose-gpu", "--hud", str(self.game)])
         self.assertEqual(center["command"](self.game, "demo", 2, True),
-                         [center["LAUNCHER"], "--profile", "demo", "--renderer", "wine", str(self.game)])
+                         [center["LAUNCHER"], "--check-runtimes", "--profile", "demo", "--renderer", "wine", str(self.game)])
 
     def test_performance_profile(self):
         db = center["library"](self.root)
@@ -67,7 +67,7 @@ class Center(unittest.TestCase):
         self.assertEqual(row["preset"], "boost")
         self.assertEqual(row["hud"], 2)
         self.assertEqual(center["command"](self.game, "demo", 0, 2, "boost"),
-                         [center["LAUNCHER"], "--profile", "demo", "--preset", "boost",
+                         [center["LAUNCHER"], "--check-runtimes", "--profile", "demo", "--preset", "boost",
                           "--metrics", str(self.game)])
         with self.assertRaises(ValueError):
             center["command"](self.game, "demo", 2, 0, "quiet")
