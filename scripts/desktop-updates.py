@@ -16,7 +16,10 @@ LOCK = Path(__file__).resolve().parents[1] / "upstream/desktop-updates.json"
 EXTRA = {"libmpdec4", "libtk8.6", "libxss1"}
 
 
-MEDIA = ("openjdk-27-jdk", "ffmpeg", "libavcodec-extra", "libavformat-extra",
+MEDIA = ("libheif-plugins-all", "libheif-examples", "heif-gdk-pixbuf", "heif-thumbnailer",
+         "webp", "webp-pixbuf-loader", "libjxl-tools", "libavif-bin", "libjpeg-turbo-progs",
+         "libtiff-tools", "libopenjp2-tools", "imagemagick", "libraw-bin",
+         "openjdk-27-jdk", "ffmpeg", "libavcodec-extra", "libavformat-extra",
          "libavfilter-extra", "gstreamer1.0-plugins-base", "gstreamer1.0-plugins-good",
          "gstreamer1.0-plugins-bad", "gstreamer1.0-plugins-ugly", "gstreamer1.0-plugins-extra",
          "gstreamer1.0-libav", "gstreamer1.0-tools", "libdvdnav4", "libdvdread8t64",

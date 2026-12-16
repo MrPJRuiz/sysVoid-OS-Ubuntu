@@ -161,7 +161,7 @@ class ImageTests(unittest.TestCase):
         config = (provision / "whitelabel.yaml").read_text()
         self.assertIn("app-name: sysVoid OS", config)
         for page in ("locale", "try-or-install", "refresh", "done"):
-            self.assertIn(f"  {page}:\n    image: sysvoid.png\n    image-dark: sysvoid.png", config)
+            self.assertIn(f"  {page}:\n    image: install.svg\n    image-dark: install.svg", config)
         live = image.profile_files(image.THEME / "live", set())
         hook = live["usr/share/sysvoid-installer/activate.sh"]
         subprocess.run(["sh", "-n", hook], check=True)

@@ -184,7 +184,7 @@ def stage_updates(files, pool, python_deb, work):
     files["curtin/additions"] = additions
 
 
-def build(iso, profile, out, work, installer=None, windows=None, games=None, updates=None, python_deb=None, steam=None, extras=None, umu=None, chrome=None):
+def build(iso, profile, out, work, installer=None, windows=None, games=None, updates=None, python_deb=None, steam=None, extras=None, umu=None, chrome=None, rust=None):
     if digest(iso) != LOCK["sha256"]:
         raise ValueError("Input differs from pinned ISO")
     tree = work / "tree"
@@ -218,6 +218,12 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
         raise ValueError("Offline upgrades require the sysVoid profile, --updates and --python-deb")
     if chrome and ART not in files:
         raise ValueError("Chrome requires the sysVoid desktop")
+    if rust:
+        if not extras or not updates:
+            raise ValueError("Rust requires the developer tools and offline upgrades")
+        for field, expected in (("Package", "sysvoid-rust"), ("Version", "1.100.1-1"), ("Architecture", "amd64")):
+            if subprocess.check_output(["dpkg-deb", "-f", rust, field], text=True).strip() != expected:
+                raise ValueError("Unexpected Rust build")
     if umu and not extras:
         raise ValueError("UMU requires GE-Proton in the extras package")
     if extras and not steam:
@@ -231,6 +237,8 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
         raise ValueError("Windows support requires the sysVoid profile")
     if ART in files:
         stage_branding(files, original, work)
+        if rust:
+            files["curtin/sysvoid-rust.deb"] = rust
         if chrome:
             stage_browser(files, chrome)
         if steam:
@@ -420,7 +428,8 @@ if __name__ == "__main__":
     parser.add_argument("--extras", type=Path, help="locally built developer tools and GE-Proton")
     parser.add_argument("--umu", type=Path, help="locked UMU launcher zipapp tar archive")
     parser.add_argument("--chrome", type=Path, help="pinned Google Chrome Stable deb for private images")
+    parser.add_argument("--rust", type=Path, help="trusted local sysVoid Rust package")
     args = parser.parse_args()
     args.output.mkdir()
     with tempfile.TemporaryDirectory(dir=args.output.resolve().parent, prefix="sysvoid-") as tmp:
-        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer, args.windows, args.games, args.updates, args.python_deb, args.steam, args.extras, args.umu, args.chrome)
+        build(args.iso.resolve(), args.profile, args.output, Path(tmp), args.installer, args.windows, args.games, args.updates, args.python_deb, args.steam, args.extras, args.umu, args.chrome, args.rust)

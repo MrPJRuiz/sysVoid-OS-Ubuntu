@@ -1,0 +1,9 @@
+# Only whole local, non-rotating, non-removable disks with a supported scheduler.
+ACTION!="add", GOTO="sysvoid_ssd_end"
+SUBSYSTEM!="block", GOTO="sysvoid_ssd_end"
+ENV{DEVTYPE}!="disk", GOTO="sysvoid_ssd_end"
+ATTR{removable}!="0", GOTO="sysvoid_ssd_end"
+ATTR{queue/rotational}!="0", GOTO="sysvoid_ssd_end"
+KERNEL=="nvme[0-9]*n[0-9]*", ATTRS{transport}=="pcie", ATTR{queue/scheduler}=="*none*", ATTR{queue/scheduler}="none"
+KERNEL=="sd[a-z]*", ENV{ID_BUS}=="ata", ATTR{queue/scheduler}=="*mq-deadline*", ATTR{queue/scheduler}="mq-deadline"
+LABEL="sysvoid_ssd_end"

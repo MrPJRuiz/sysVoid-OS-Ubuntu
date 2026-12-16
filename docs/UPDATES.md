@@ -164,3 +164,47 @@ Chrome starts with background mode disabled in new profiles. These are
 user preferences. Re-enable animations under Accessibility if desired.
 Measure idle memory and launch times on identical hardware before
 claiming a speedup.
+
+## Workstation tools in development image 27
+
+The Ubuntu 7.3.0-15-generic kernel has CONFIG_RUST=y and was compiled with
+Rust 1.97.1. Keep the signed kernel, shim and GRUB packages under Ubuntu
+maintenance. The separate Rust 1.100.1 package supplies rustc, rustdoc,
+Cargo and the native standard library. Login sessions append its bin
+directory to PATH. Existing user toolchains have priority. Use the
+sysvoid-rustc and sysvoid-cargo commands for explicit selection.
+
+For the next refresh verify the stable channel manifest and detached
+signature at https://static.rust-lang.org/dist/ using the Rust signing key
+108F66205EAEB0AAA8DD5E1C85AB96E6FA1BE5FE. Compare each xz_url and xz_hash
+in upstream/rust.json with the corresponding x86_64-unknown-linux-gnu
+component. Update the version checks and tests together. Use a new directory
+for each set of inputs and outputs.
+
+```bash
+mkdir rust-input
+python3 - <<'PY'
+from pathlib import Path
+import json, subprocess
+for name, spec in json.loads(Path('upstream/rust.json').read_text()).items():
+    subprocess.run(['curl', '-fsSL', spec['xz_url'], '-o', f'rust-input/{name}.tar.xz'], check=True)
+PY
+bash scripts/build-rust.sh rust-input rust-output
+```
+
+Pass --rust rust-output/sysvoid-rust.deb alongside --extras and --updates.
+In a fresh desktop session run bash tests/workstation-smoke.sh. It builds
+a local release binary for the guest CPU, checks image conversion and
+reads the memory and storage settings. Use target-cpu=native only for
+binaries staying on their build machine. Distributed packages retain
+their normal x86-64 compatibility.
+
+The customized udev rule selects none on local PCIe NVMe and mq-deadline
+on SATA SSDs if available. It skips rotating and removable disks. Leave
+the existing periodic TRIM timer in place. The memory policy starts
+background reclaim earlier and limits swap readahead to two pages.
+These settings are workload dependent. To compare with Ubuntu defaults
+move the two 65-sysvoid files out of /etc/sysctl.d and /etc/udev/rules.d
+on a disposable machine and reboot. Measure latency, throughput and memory
+pressure on the same workload. Control Center samples CPU, available RAM,
+swap and whole-device sector counters every two seconds on Performance.

@@ -1,17 +1,17 @@
 app-name: sysVoid OS
 pages:
   locale:
-    image: sysvoid.png
-    image-dark: sysvoid.png
+    image: install.svg
+    image-dark: install.svg
   try-or-install:
-    image: sysvoid.png
-    image-dark: sysvoid.png
+    image: install.svg
+    image-dark: install.svg
   done:
-    image: sysvoid.png
-    image-dark: sysvoid.png
+    image: install.svg
+    image-dark: install.svg
   refresh:
-    image: sysvoid.png
-    image-dark: sysvoid.png
+    image: install.svg
+    image-dark: install.svg
   storage-icon:
     image: mascot.png
     image-dark: mascot.png

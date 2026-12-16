@@ -49,7 +49,7 @@ class BrandingTests(unittest.TestCase):
             provision = profile / "usr/share/desktop-provision"
             config = (provision / "whitelabel.yaml").read_text()
             for key in ("image", "image-dark"):
-                self.assertIn(f"{key}: sysvoid.png", config)
+                self.assertIn(f"{key}: install.svg", config)
             for target, source in (
                 ("sysvoid/setup.png", provision / "images/sysvoid.png"),
                 ("plymouth/themes/sysvoid/sysvoid.png", profile / "usr/share/grub/sysvoid.png"),

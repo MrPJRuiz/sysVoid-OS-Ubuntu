@@ -15,7 +15,7 @@ report = runpy.run_path(str(USR / "bin/sysvoid-report"))
 class Control(unittest.TestCase):
     @patch("subprocess.run")
     def test_catalog(self, run):
-        self.assertEqual(set(control["CATALOG"]), admin["APPS"])
+        self.assertEqual(set(control["CATALOG"]) | {"gufw"}, admin["APPS"])
         for args in [("install", []), ("install", ["--help"]), ("update", ["vlc"]),
                      ("install", ["/tmp/foo.deb"]), ("other", [])]:
             with self.assertRaises(ValueError):
@@ -23,6 +23,23 @@ class Control(unittest.TestCase):
         run.assert_not_called()
         admin["perform"]("install", ["gimp"])
         self.assertEqual(run.call_args.args[0][-2:], ("install", "gimp"))
+
+    def test_catalog_descriptions(self):
+        self.assertNotIn("gufw", control["CATALOG"])
+        self.assertIn("Security", control["SECTIONS"])
+        for title, description in control["CATALOG"].values():
+            self.assertTrue(title and len(description.split()) >= 6)
+
+    def test_resource_rates(self):
+        mem = {"MemTotal": 1024, "MemAvailable": 256, "SwapTotal": 0, "SwapFree": 0}
+        first = (10, 100, 20, mem, {"vda": (2, 5), "sda": (30, 50)})
+        second = (12, 200, 60, mem, {"vda": (4098, 8197), "sdb": (900, 550)})
+        result = control["measurements"](first, second)
+        self.assertAlmostEqual(result["CPU"][0], 0.6)
+        self.assertEqual(result["Memory"][0], 0.75)
+        self.assertEqual(result["Swap"][1], "Disabled")
+        self.assertEqual(result["Disk activity"][1], "Read 1.0 MiB/s   •   Write 2.0 MiB/s")
+        self.assertEqual(control["measurements"](first, first)["CPU"][0], 0)
 
     @patch("subprocess.run")
     def test_failure_stops_changes(self, run):

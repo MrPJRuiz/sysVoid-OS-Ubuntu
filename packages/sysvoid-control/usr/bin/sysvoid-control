@@ -10,11 +10,45 @@ import threading
 import time
 
 HELPER = "/usr/lib/sysvoid/maintenance"
-CATALOG = {"vlc": "VLC media player", "obs-studio": "OBS Studio", "libreoffice": "LibreOffice",
-           "gimp": "GIMP image editor", "7zip": "7-Zip command line", "flatpak": "Flatpak",
-           "gufw": "Firewall settings"}
-SECTIONS = ("Overview", "Recovery", "Updates", "Gaming", "Windows", "Desktop", "Software")
+CATALOG = {
+    "vlc": ("VLC media player", "Play video files, audio, DVDs and network streams."),
+    "obs-studio": ("OBS Studio", "Record your screen or stream gameplay with microphone and camera overlays."),
+    "libreoffice": ("LibreOffice", "Write documents, edit spreadsheets and create presentations offline."),
+    "gimp": ("GIMP", "Retouch photos and edit images with layers and masks."),
+    "7zip": ("7-Zip", "Create and extract compressed archives from the terminal."),
+    "flatpak": ("Flatpak", "Run sandboxed Linux apps. Add an app source such as Flathub separately."),
+}
+SECTIONS = ("Overview", "Performance", "Recovery", "Updates", "Security", "Gaming", "Windows", "Desktop", "Software")
 LOGS = Path.home() / ".local/state/sysvoid-control"
+
+
+def sample(proc=Path("/proc"), block=Path("/sys/block")):
+    ticks = list(map(int, (proc / "stat").read_text().splitlines()[0].split()[1:9]))
+    memory = {line.split(":")[0]: int(line.split()[1]) for line in
+              (proc / "meminfo").read_text().splitlines() if ":" in line}
+    disks = {}
+    for line in (proc / "diskstats").read_text().splitlines():
+        fields = line.split()
+        if len(fields) >= 10 and (block / fields[2] / "device").is_dir():
+            disks[fields[2]] = (int(fields[5]), int(fields[9]))
+    return time.monotonic(), sum(ticks), sum(ticks[3:5]), memory, disks
+
+
+def measurements(before, after):
+    stamp, ticks, idle, mem, disks = after
+    elapsed = max(stamp - before[0], 0.001)
+    total = ticks - before[1]
+    cpu = 1 - (idle - before[2]) / total if total > 0 else 0
+    def usage(size, available):
+        capacity = mem[size]
+        used = capacity - mem[available]
+        return (used / capacity if capacity else 0,
+                f"{used / 2**20:.1f} of {capacity / 2**20:.1f} GiB" if capacity else "Disabled")
+    rates = [sum(max(0, disks[k][i] - before[4][k][i]) for k in disks.keys() & before[4].keys())
+             / (2048 * elapsed) for i in range(2)]
+    return {"CPU": (max(0, min(cpu, 1)), f"{max(0, min(cpu, 1)):.0%}"),
+            "Memory": usage("MemTotal", "MemAvailable"), "Swap": usage("SwapTotal", "SwapFree"),
+            "Disk activity": (None, f"Read {rates[0]:.1f} MiB/s   •   Write {rates[1]:.1f} MiB/s")}
 
 
 def main():
@@ -30,7 +64,13 @@ def main():
         style = Gtk.CssProvider()
         style.load_from_data(b"""
         window {background:#110d1a;color:#faf7ff;}
-        .rail {background:#1c1629;padding:22px;}
+        .rail {background:#1c1629;padding:16px;}
+        .rail button {padding:6px 12px;min-height:25px;}
+        .choice {background:#221b31;border-radius:10px;padding:10px 14px;}
+        .choice:hover {background:#302542;}
+        .item {font-weight:700;color:#faf7ff;}
+        progressbar progress {background:#bbff36;min-height:8px;}
+        progressbar trough {background:#453653;min-height:8px;}
         .heading {font-size:28px;font-weight:800;}
         .brand {color:#bbff36;font-weight:800;font-size:15px;}
         .note {color:#cbbede;}
@@ -58,15 +98,17 @@ def main():
 
         body = box(False, 0)
         win.set_child(body)
-        rail = box()
+        rail = box(gap=7)
         rail.add_css_class("rail")
         rail.set_hexpand(False)
         rail.set_size_request(194, -1)
         body.append(rail)
         mascot = Gtk.Image.new_from_file("/usr/share/pixmaps/sysvoid-mascot.svg")
-        mascot.set_pixel_size(88)
+        mascot.set_pixel_size(76)
         rail.append(mascot)
-        rail.append(label("sysVoid OS", "brand"))
+        brand = label("sysVoid OS", "brand")
+        brand.set_xalign(0.5)
+        rail.append(brand)
         panel = box()
         for edge in ("top", "bottom", "start", "end"):
             getattr(panel, "set_margin_" + edge)(24)
@@ -137,13 +179,25 @@ def main():
                     return
             status.set_text("Desktop layout applied")
 
+        timer = None
+
+        def stop_monitor(*_):
+            nonlocal timer
+            if timer is not None:
+                GLib.source_remove(timer)
+                timer = None
+
+        win.connect("unmap", stop_monitor)
         tabs = {}
         def select(section):
+            nonlocal timer
+            stop_monitor()
             title.set_text(section)
             for key, obj in tabs.items():
                 (obj.add_css_class if section == key else obj.remove_css_class)("active")
             page = box()
             scroll.set_child(page)
+            scroll.get_vadjustment().set_value(0)
 
             def row(description, name, callback):
                 card = box(False)
@@ -164,6 +218,54 @@ def main():
                 tool("Wi-Fi, wired connections and VPN", "Network", "gnome-control-center", "network")
                 tool("Volumes, partitions and disk health", "Disks", "gnome-disks")
                 tool("Users, privacy, audio and devices", "All settings", "gnome-control-center")
+            elif section == "Performance":
+                page.append(label("Live system activity   •   Updates every two seconds", "brand"))
+                cards = {}
+                for metric in ("CPU", "Memory", "Swap", "Disk activity"):
+                    card = box(gap=6)
+                    card.add_css_class("card")
+                    line = box(False)
+                    line.append(label(metric, "item"))
+                    value = label("Measuring…")
+                    value.set_xalign(1)
+                    line.append(value)
+                    card.append(line)
+                    bar = Gtk.ProgressBar() if metric != "Disk activity" else None
+                    if bar:
+                        card.append(bar)
+                    page.append(card)
+                    cards[metric] = value, bar
+                previous = None
+                def refresh():
+                    nonlocal previous
+                    try:
+                        current = sample()
+                        if previous:
+                            for name, (fraction, text) in measurements(previous, current).items():
+                                value, bar = cards[name]
+                                value.set_text(text)
+                                if bar:
+                                    bar.set_fraction(fraction)
+                        previous = current
+                    except (OSError, ValueError, KeyError, IndexError):
+                        for value, bar in cards.values():
+                            value.set_text("Unavailable")
+                        previous = None
+                    return True
+                refresh()
+                timer = GLib.timeout_add_seconds(2, refresh)
+                space = shutil.disk_usage("/")
+                page.append(label(f"System drive   •   {space.free / 2**30:.1f} GiB free of {space.total / 2**30:.1f} GiB"))
+                tool("Inspect individual processes and resource use.", "Processes", "gnome-system-monitor")
+            elif section == "Security":
+                page.append(label("Network protection", "brand"))
+                if shutil.which("gufw"):
+                    tool("Review UFW status and manage incoming and outgoing connections.", "Open GUFW", "gufw")
+                else:
+                    row("GUFW is a graphical editor for the UFW firewall. Use it to control which network connections are allowed. Installing the editor alone does not enable the firewall or apply rules.",
+                        "Install GUFW", lambda: maintenance("GUFW installation", "install",
+                        "Install gufw and its dependencies? Review firewall settings in GUFW after installation.", ["gufw"]))
+                tool("Control location access, screen locking and file history.", "Privacy", "gnome-control-center", "privacy")
             elif section == "Recovery":
                 page.append(label("System snapshots and personal backups are separate.", "brand"))
                 tool("Choose a snapshot disk, set a schedule or restore a previous system.", "Timeshift", "timeshift-launcher")
@@ -206,10 +308,16 @@ def main():
                 folder.mkdir(exist_ok=True, parents=True)
                 tool("Manage personal startup entries.", "Startup folder", "xdg-open", str(folder))
             elif section == "Software":
-                page.append(label("Select Ubuntu applications to install from your package sources.", "brand"))
+                page.append(label("Choose apps and tools to install from your package sources.", "brand"))
                 options = {}
-                for pkg, name in CATALOG.items():
-                    options[pkg] = Gtk.CheckButton(label=name)
+                for pkg, (name, detail) in CATALOG.items():
+                    options[pkg] = Gtk.CheckButton()
+                    options[pkg].add_css_class("choice")
+                    content = box(gap=3)
+                    content.set_margin_start(10)
+                    content.append(label(name + "  ·  " + pkg if pkg != name.lower() else name, "item"))
+                    content.append(label(detail))
+                    options[pkg].set_child(content)
                     page.append(options[pkg])
                 def install():
                     selected = [key for key, obj in options.items() if obj.get_active()]
@@ -219,7 +327,7 @@ def main():
                     maintenance("Software installation", "install",
                                 "Install these packages and their dependencies? " + ", ".join(selected), selected)
                 page.append(button("Install selected", install))
-                tool("Get Discord from the Snap Store.", "Discord", "xdg-open", "snap://discord")
+                tool("Chat by voice, video or text with friends and gaming communities. Opens the Snap Store.", "Discord", "xdg-open", "snap://discord")
                 tool("Browse additional apps.", "App Center", "snap", "run", "snap-store")
                 tool("Install an EXE or MSI.", "Windows Apps", "sysvoid-windows", "open")
                 tool("Steam and local games.", "Games", "sysvoid-gaming-center")
