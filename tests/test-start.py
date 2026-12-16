@@ -19,6 +19,24 @@ class Start(unittest.TestCase):
                 self.assertIn(command[1], control["SECTIONS"])
         self.assertTrue(hub["matches"](rows, "import windows"))
 
+    def test_concurrent_bookmarks(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "gtk-3.0/bookmarks"
+
+            def create(_):
+                target.parent.mkdir(exist_ok=True)
+                target.write_text("file:///custom")
+                return None
+
+            glib = SimpleNamespace(get_user_config_dir=lambda: tmp, get_user_special_dir=create,
+                                   UserDirectory=SimpleNamespace(**{"DIRECTORY_" + k: k for k in
+                                   "DESKTOP DOCUMENTS DOWNLOAD PICTURES MUSIC VIDEOS".split()}))
+            with patch.dict("sys.modules", {"gi.repository": SimpleNamespace(GLib=glib)}):
+                runpy.run_path(str(BIN / "sysvoid-files"))["bookmarks"]()
+            self.assertEqual(target.read_text(), "file:///custom")
+
     def test_files(self):
         files = runpy.run_path(str(BIN / "sysvoid-files"))
         with tempfile.TemporaryDirectory() as tmp:

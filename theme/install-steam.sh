@@ -31,3 +31,5 @@ apt-get -y --no-remove --no-install-recommends \
     install "$PWD"/steam/*.deb
 xargs -r apt-mark auto < "$state/automatic" >/dev/null
 test -x /usr/bin/steam
+# Our first-login chooser offers Steam. Suppress only the duplicate installer notice.
+rm -f -- /var/lib/update-notifier/user.d/steam-install-notify

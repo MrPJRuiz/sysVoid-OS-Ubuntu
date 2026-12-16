@@ -101,7 +101,12 @@ def bookmarks():
             links.append(Path(directory).as_uri())
     links.append("file:/// File System")
     target.parent.mkdir(parents=True, exist_ok=True)
-    with target.open("x", encoding="utf8") as stream:
+    # GNOME may create the file while we enumerate the user's directories.
+    try:
+        stream = target.open("x", encoding="utf8")
+    except FileExistsError:
+        return
+    with stream:
         stream.writelines(uri + "\n" for uri in dict.fromkeys(links))
 
 

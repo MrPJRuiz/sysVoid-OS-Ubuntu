@@ -1,6 +1,8 @@
 #!/bin/bash
 # Run as the desktop user in a disposable, freshly installed development VM.
 set -euo pipefail
+# Prevent FFmpeg terminal reads from suspending a timed test.
+exec </dev/null
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 cd "$work"

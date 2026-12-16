@@ -1,6 +1,8 @@
 #!/bin/bash
 # Exercise installed software codecs without a network, GPU or external samples.
 set -euo pipefail
+# Prevent FFmpeg terminal reads from suspending a timed test.
+exec </dev/null
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
 cd "$work"
