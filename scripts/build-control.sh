@@ -8,6 +8,7 @@ trap 'rm -rf -- "$tmp"' EXIT
 cp -R packages/sysvoid-control "$tmp/control"
 install -m755 scripts/release-check.py "$tmp/control/usr/bin/sysvoid-release-check"
 cd "$tmp/control"
+glib-compile-schemas --strict usr/share/gnome-shell/extensions/rain@sysvoid.local/schemas
 find . -type d -exec chmod 755 {} +
 find . -type f -exec chmod 644 {} +
 chmod 755 usr/bin/* usr/lib/sysvoid/*

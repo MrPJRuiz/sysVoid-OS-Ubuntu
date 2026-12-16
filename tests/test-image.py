@@ -16,6 +16,14 @@ spec.loader.exec_module(image)
 
 
 class ImageTests(unittest.TestCase):
+    def test_driver_cleanup_requires_replacement(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            with self.assertRaisesRegex(ValueError, "Missing replacement"):
+                image.clean_media(root, {}, {}, root, root)
+            self.assertFalse(list(root.iterdir()))
+
+
     def test_optical_shutdown(self):
         script = image.THEME / "live/usr/share/sysvoid-installer/check-optical.sh"
         with tempfile.TemporaryDirectory() as tmp:

@@ -1,0 +1,7 @@
+{
+    "uuid": "rain@sysvoid.local",
+    "name": "sysVoid Rain",
+    "description": "Ambient desktop rain controlled by sysVoid Theme Studio",
+    "shell-version": ["51"],
+    "settings-schema": "org.sysvoid.rain"
+}

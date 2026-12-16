@@ -13,6 +13,23 @@ report = runpy.run_path(str(USR / "bin/sysvoid-report"))
 
 
 class Control(unittest.TestCase):
+    def test_studio_presets(self):
+        studio = runpy.run_path(str(USR / "bin/sysvoid-themes"))
+        default = studio["DEFAULT"]
+        for invalid in (dict(rain=True), dict(rain=4), dict(wall="~/wall"),
+                        dict(command="run"), dict(accent="unknown")):
+            with self.assertRaises(ValueError):
+                studio["validate"](default | invalid)
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "config/themes.json"
+            studio["save"](path, "Night", default)
+            saved = path.read_bytes()
+            for name in ("Night", "", "sysVoid OS"):
+                with self.assertRaises(ValueError):
+                    studio["save"](path, name, default | dict(rain=0))
+            self.assertEqual(saved, path.read_bytes())
+
+
     @patch("subprocess.run")
     def test_catalog(self, run):
         self.assertEqual(set(control["CATALOG"]) | {"gufw"}, admin["APPS"])

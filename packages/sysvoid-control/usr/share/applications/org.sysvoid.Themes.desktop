@@ -1,0 +1,7 @@
+[Desktop Entry]
+Name=sysVoid Theme Studio
+Comment=Design desktop themes and control live rain
+Type=Application
+Icon=preferences-desktop-theme
+Exec=/usr/bin/sysvoid-themes
+Categories=Settings;DesktopSettings;

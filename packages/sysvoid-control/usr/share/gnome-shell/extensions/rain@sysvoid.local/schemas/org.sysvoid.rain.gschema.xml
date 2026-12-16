@@ -1,0 +1,6 @@
+<schemalist>
+  <schema id="org.sysvoid.rain" path="/org/sysvoid/rain/">
+    <key name="density" type="i"><range min="0" max="3"/><default>1</default></key>
+    <key name="battery" type="b"><default>false</default></key>
+  </schema>
+</schemalist>

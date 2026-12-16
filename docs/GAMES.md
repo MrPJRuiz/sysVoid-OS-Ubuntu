@@ -294,3 +294,17 @@ render12 probes return 40 or 41 after successful rendering at 11.0 or 11.1.
 Other errors identify stages in tests/games/render12.c. Runtime probes
 use stages 1–8 for missing exports or failed calls and codes 17–23 for a
 bitmask of Wine replacements.
+
+## Modern PC target
+
+Target 16 GB or more of RAM, NVMe storage, a recent x86-64 processor and a
+Vulkan-capable GPU. Control Center → Overview reports usable memory and NVMe
+namespaces. This is guidance, so small test VMs and recovery boots still work.
+
+Open trusted EXE and MSI installers from Files. Keep the suggested profile for
+known launchers. For a new game you can name a fresh profile proton-my-game
+for GE-Proton or game-vulkan-my-game for Wine with Vulkan. Reuse that profile
+for patches. Use Control Center → Windows → Manage for installed programs.
+Profiles separate settings but programs can still access your files.
+Windows kernel drivers, some anti-cheat systems and some DRM remain compatibility
+limits. Verify each game and its launcher before claiming support.

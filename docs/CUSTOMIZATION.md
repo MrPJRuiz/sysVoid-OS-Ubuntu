@@ -158,3 +158,33 @@ Chrome reads initial_preferences on first run. Users can change the theme
 and home page. The ChatGPT dock entry opens https://chatgpt.com/ in a
 Chrome app window and requires internet access. No credentials, separate
 AI runtime or Microsoft redistributables are bundled.
+
+## Theme Studio and live rain
+
+Open Control Center → Desktop → Theme Studio. Choose a local picture, accent,
+icons, light or dark appearance, dock position, animations and rain density.
+Save copy creates a named preset. Apply theme changes the current desktop.
+Select sysVoid OS, Load and Apply theme to restore the shipped appearance.
+Keep source pictures in place. Presets store paths and settings in
+`~/.config/sysvoid/themes.json` and contain no executable code.
+
+The GNOME 51 extension rain@sysvoid.local draws at most 180 moving streaks
+per output over the wallpaper. It targets 20 updates per second when visible,
+skips fullscreen monitors and pauses under covering windows. Battery rain is
+opt-in. Choose Off for a static desktop. Verify layer order and fullscreen
+handling again after GNOME upgrades because the background group is private.
+
+## Full offline media
+
+Full builds also require libglib2.0-bin, gpg and gpgv. With both the installer
+and offline updates enabled, the builder checks for the locked NVIDIA 620 open
+driver and module metapackage. It removes superseded 580 and 615 packages and
+their old kernel signature package from the pinned restricted pool. The live
+kernel, recovery support, shared graphics libraries and Broadcom package remain.
+The Windows stage installs shared byte-identical libraries before the updates
+stage. See cleanup.json for the exact inventory.
+
+The builder regenerates the restricted package lists and signs the disc Release
+with an ephemeral key. The public key is pinned only in the disc source. The installer
+handles that source during setup. No signing secret ships. The signature checks internal consistency.
+Authenticate the whole ISO separately. Expect different digests across builds.

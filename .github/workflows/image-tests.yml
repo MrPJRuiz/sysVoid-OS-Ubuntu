@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update
-          sudo apt-get install -y restic dconf-cli qemu-utils clang lld mingw-w64-i686-dev mingw-w64-x86-64-dev
+          sudo apt-get install -y restic libglib2.0-bin dconf-cli qemu-utils clang lld mingw-w64-i686-dev mingw-w64-x86-64-dev
           dconf compile "$RUNNER_TEMP/sysvoid" theme/defaults
       - run: python3 tests/test-image.py
       - run: python3 tests/test-control.py

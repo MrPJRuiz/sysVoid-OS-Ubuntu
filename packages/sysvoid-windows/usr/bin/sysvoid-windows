@@ -272,7 +272,7 @@ def main():
                 suggested = launcher_profile(game)
             opts.profile = dialog("--entry", "--no-markup", "--ok-label=Run",
                                   "--entry-text=" + suggested,
-                                  "--text=" + f"{path}\n\n{WARNING}\n\nWindows profile (reuse the same name for this app):")
+                                  "--text=" + f"{path}\n\n{WARNING}\n\nReuse the same profile for this app and its updates.\nFor a new game, use proton-my-game for GE-Proton or game-vulkan-my-game for Wine with Vulkan.\n\nWindows profile:")
             opts.args = []
             base = location(opts.profile)
             if proton_profile(base) and (proton_available() or base.exists()):

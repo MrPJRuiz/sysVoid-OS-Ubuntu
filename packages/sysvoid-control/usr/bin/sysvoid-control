@@ -213,6 +213,10 @@ def main():
             if section == "Overview":
                 page.append(label("sysVoid OS   /   26.10    •    Kernel " + platform.release(), "brand"))
                 free = shutil.disk_usage("/").free // 1024**3
+                ram = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") / 1024**3
+                disks = len(list(Path("/sys/block").glob("nvme*n*")))
+                page.append(label(f"{ram:.1f} GiB usable RAM   •   {disks} NVMe volumes detected"))
+                page.append(label("Gaming target   •   16 GB+ RAM, NVMe storage, recent CPU and Vulkan GPU"))
                 row(f"{free} GiB free on the system disk. Check installed software, Secure Boot and Vulkan.",
                     "Run checks", lambda: task("System report", ["sysvoid-report"]))
                 tool("Wi-Fi, wired connections and VPN", "Network", "gnome-control-center", "network")
@@ -300,6 +304,7 @@ def main():
                 tool("Access your Windows profile folders.", "Browse", "xdg-open",
                      str(Path.home() / ".local/share/sysvoid/windows"))
             elif section == "Desktop":
+                tool("Create and save desktop themes, set the wallpaper and adjust live rain.", "Theme Studio", "sysvoid-themes")
                 row("Compact floating dock with larger icons.", "sysVoid", lambda: layout(False))
                 row("Full-width taskbar pinned to the bottom edge.", "Taskbar", lambda: layout(True))
                 tool("Wallpaper, light and dark modes and accent colors.", "Appearance", "gnome-control-center", "background")

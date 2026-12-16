@@ -2,6 +2,7 @@
 """Rootless additive image builder for the pinned Ubuntu 26.10 desktop ISO."""
 import argparse
 import base64
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -184,6 +185,70 @@ def stage_updates(files, pool, python_deb, work):
     files["curtin/additions"] = additions
 
 
+def clean_media(tree, files, changes, work, out):
+    """Retire only superseded branches on the pinned desktop disc."""
+    for package in ("nvidia-driver-620-open", "linux-modules-nvidia-620-open-generic"):
+        if f"curtin/updates/{package}.deb" not in files:
+            raise ValueError("Missing replacement " + package)
+    base = "dists/stonking/"
+    index = "restricted/binary-amd64/Packages"
+    removed, retained = [], []
+    for block in (tree / (base + index)).read_text().strip().split("\n\n"):
+        name = re.search(r"^Filename: (.+)$", block, re.M)[1]
+        if not name.startswith("pool/restricted/") or ".." in Path(name).parts:
+            raise ValueError(name)
+        if name.startswith("pool/restricted/l/linux-restricted-signatures/linux-signatures-nvidia-7.3.0-9-") or re.search(r"nvidia.*-(580|615)(?:[-_])", Path(name).name):
+            removed.append(name)
+        else:
+            retained.append(block)
+    if len(removed) != 36 or len(retained) != 1:
+        raise ValueError("Unexpected restricted driver inventory")
+    raw = work / "Packages"
+    raw.write_text("\n\n".join(retained) + "\n\n")
+    zipped = work / "Packages.gz"
+    zipped.write_bytes(gzip.compress(raw.read_bytes(), mtime=0))
+    changes[base + index] = raw
+    changes[base + index + ".gz"] = zipped
+    release = work / "Release"
+    header = (tree / (base + "Release")).read_text().split("SHA256:")[0]
+    with release.open("w") as stream:
+        print(header.replace("Ubuntu", "sysVoid OS") + "SHA256:", file=stream)
+        for component in ("main", "restricted"):
+            for suffix in ("", ".gz"):
+                rel = f"{component}/binary-amd64/Packages{suffix}"
+                data = changes.get(base + rel, tree / base / rel)
+                print(f" {digest(data)} {data.stat().st_size:16} {rel}", file=stream)
+    signature = work / "Release.gpg"
+    public = work / "sysvoid-media.gpg"
+    with tempfile.TemporaryDirectory() as home:
+        gpg = ["gpg", "--homedir", home, "--batch", "--pinentry-mode", "loopback", "--passphrase", ""]
+        run(*gpg, "--quick-generate-key", "sysVoid OS installation media", "ed25519", "sign", "0")
+        run(*gpg, "--output", public, "--export")
+        armor = subprocess.check_output([*gpg, "--armor", "--export"], text=True)
+        run(*gpg, "--output", signature, "--armor", "--detach-sign", release)
+    run("gpgv", "--keyring", public.resolve(), signature, release)
+    # Subiquity copies the embedded key in cdrom.sources. Scope it to this disc.
+    source = "etc/apt/sources.list.d/cdrom.sources"
+    pinned = subprocess.check_output(["unsquashfs", "-cat", tree / BASE, source], text=True)
+    header, marker, _ = pinned.partition("Signed-By:\n")
+    if not marker or "URIs: file:///cdrom\n" not in header:
+        raise ValueError("Unexpected disc signing policy")
+    files[source] = work / "cdrom.sources"
+    files[source].write_text(header + marker + "".join(" " + (line or ".") + "\n"
+                                                       for line in armor.splitlines()))
+    changes[base + "Release"] = release
+    changes[base + "Release.gpg"] = signature
+    # The Windows layer is always installed before the offline update pass.
+    installed = {digest(p) for n, p in files.items() if n.startswith("curtin/windows/")}
+    copies = [n for n, p in files.items() if n.startswith("curtin/updates/") and digest(p) in installed]
+    for name in copies:
+        del files[name]
+    report = dict(removed=removed, bytes=sum((tree / n).stat().st_size for n in removed),
+                  duplicate_updates=copies)
+    (out / "cleanup.json").write_text(json.dumps(report, indent=2) + "\n")
+    return removed
+
+
 def build(iso, profile, out, work, installer=None, windows=None, games=None, updates=None, python_deb=None, steam=None, extras=None, umu=None, chrome=None, rust=None):
     if digest(iso) != LOCK["sha256"]:
         raise ValueError("Input differs from pinned ISO")
@@ -277,7 +342,23 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
         if any(row.startswith("etc/dconf/db/sysvoid ") for row in original) or "etc/dconf/db/sysvoid" in files:
             raise ValueError("dconf database already exists")
         files["etc/dconf/db/sysvoid"] = database
-    changes = {BASE: add_layer(base, original, files, work)}
+    changes = {}
+    removed = clean_media(tree, files, changes, work, out) if installer and updates else []
+    if removed:
+        # Offsets in the pseudo file are relative to the data marker.
+        source = "etc/apt/sources.list.d/cdrom.sources R "
+        old, = (row for row in original if row.startswith(source))
+        original.remove(old)
+        filtered = work / "minimal-filtered"
+        with base.open("rb") as stream, filtered.open("wb") as output:
+            for line in stream:
+                if not line.startswith(source.encode()):
+                    output.write(line)
+                if line == b"#\n":
+                    shutil.copyfileobj(stream, output, 1024 * 1024)
+                    break
+        base = filtered
+    changes[BASE] = add_layer(base, original, files, work)
     if installer:
         live = work / Path(LIVE).stem
         rows = set(records(live, full=True))
@@ -307,7 +388,7 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
         key = "casper/minimal.standard.live.size"
         changes[key] = folder / "size"
         changes[key].write_text(str(int((tree / key).read_text()) + layer_size(additions)) + "\n")
-    remaster(iso, tree, changes, files, out, work)
+    remaster(iso, tree, changes, files, out, work, removed)
 
 
 def add_layer(base, original, files, work):
@@ -345,7 +426,7 @@ def layer_size(files):
     return sum(((p.stat().st_size + 4095) // 4096 + 1) * 4096 for p in files.values())
 
 
-def remaster(iso, tree, changes, files, out, work):
+def remaster(iso, tree, changes, files, out, work, removed):
     extra = layer_size(files)
     if "curtin/sysvoid-extras.deb" in files:
         # Allow for the expanded developer tools while the package is still staged.
@@ -384,6 +465,8 @@ export theme"""))
     with sums.open("w") as output:
         for line in (tree / sums.name).read_text().splitlines():
             checksum, name = line.split("  ./", 1)
+            if name in removed:
+                continue
             if name in changes:
                 checksum = digest(changes[name], "md5")
             print(f"{checksum}  ./{name}", file=output)
@@ -392,7 +475,7 @@ export theme"""))
                 print(f"{digest(data, 'md5')}  ./{name}", file=output)
     changes[sums.name] = sums
     image = out / "sysvoid-26.10-dev-amd64.iso"
-    args = []
+    args = ["-rm", *("/" + n for n in removed), "--"] if removed else []
     for name, data in changes.items():
         args.extend(["-map", data, "/" + name])
     run("xorriso", "-indev", iso, "-outdev", image, "-overwrite", "on",
@@ -400,6 +483,8 @@ export theme"""))
     verify = work / "verify"
     run("xorriso", "-osirrox", "on", "-indev", image, "-extract", "/", verify)
     subprocess.run(["md5sum", "--quiet", "-c", "md5sum.txt"], cwd=verify, check=True)
+    if any((verify / name).exists() for name in removed):
+        raise ValueError("Superseded installer payload retained")
     if (verify / ".disk/info").read_bytes() != (tree / ".disk/info").read_bytes():
         raise ValueError("Installer media identity changed")
     for name, data in changes.items():

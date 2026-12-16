@@ -1,0 +1,297 @@
+#!/usr/bin/python3 -I
+"""Local, data-only desktop presets for sysVoid."""
+import json
+import os
+from pathlib import Path
+import tempfile
+from urllib.parse import unquote, urlparse
+
+WALL = "/usr/share/backgrounds/sysvoid.png"
+UUID = "rain@sysvoid.local"
+LIBRARY = Path.home() / ".config/sysvoid/themes.json"
+ACCENTS = {"purple": "#bf77ff", "green": "#39c684", "blue": "#6caaff", "teal": "#37c8be",
+           "pink": "#f47caa", "orange": "#ff9735", "red": "#ff635c", "yellow": "#edc33b", "slate": "#92a7bb"}
+DEFAULT = dict(wall=WALL, accent="purple", dark=True, dock="Floating", rain=1, battery=False,
+               icons="sysVoid", animations=False)
+DOCK = "org.gnome.shell.extensions.dash-to-dock"
+
+
+def validate(item):
+    if not isinstance(item, dict) or set(item) != set(DEFAULT):
+        raise ValueError("Incomplete theme")
+    if any(type(item[k]) is not type(v) for k, v in DEFAULT.items()):
+        raise ValueError("Invalid theme value")
+    if (item["accent"] not in ACCENTS or item["dock"] not in ("Floating", "Taskbar", "Left")
+            or item["icons"] not in ("sysVoid", "Yaru", "Adwaita") or item["rain"] not in range(4)
+            or not Path(item["wall"]).is_absolute()):
+        raise ValueError("Unsupported theme setting")
+    return item
+
+
+def save(path, name, item):
+    name = name.strip()
+    if not name or len(name) > 48 or name == "sysVoid OS":
+        raise ValueError("Choose a new name of up to 48 characters.")
+    themes = json.loads(path.read_text()) if path.exists() else {}
+    if name in themes:
+        raise ValueError("That theme already exists. Choose another name.")
+    themes[name] = validate(item)
+    path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", dir=path.parent, delete=False) as stream:
+        json.dump(themes, stream, indent=2)
+    os.replace(stream.name, path)
+    return name
+
+
+def main():
+    import gi
+    gi.require_version("Gtk", "4.0")
+    from gi.repository import Gtk, Gio, Gdk, GLib
+    app = Gtk.Application(application_id="org.sysvoid.Themes")
+
+    def activate(application):
+        if application.get_active_window():
+            application.get_active_window().present()
+            return
+        win = Gtk.ApplicationWindow(application=application, title="sysVoid Theme Studio",
+                                    default_width=920, default_height=610)
+        css = Gtk.CssProvider()
+        css.load_from_data(b"""
+        window.studio {background:#100d19;color:#f6f0ff;}
+        .hero {font-size:27px;font-weight:800;}
+        .eyebrow {font-size:12px;font-weight:bold;color:#bcff39;letter-spacing:1px;}
+        .sub {color:#d2c3e6;}
+        .tools {background:#20192f;padding:20px;border-radius:15px;}
+        .studio button,.studio entry {background:#352847;color:white;padding:8px 12px;border-radius:8px;}
+        .studio button:hover {background:#604486;}
+        button.go {background:#bbff36;color:#161022;font-weight:bold;}
+        .mini {padding:6px 12px;border-radius:10px;}
+        """)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), css, 610)
+        win.add_css_class("studio")
+        def box(vertical=False, gap=12):
+            return Gtk.Box(orientation=Gtk.Orientation.VERTICAL if vertical else Gtk.Orientation.HORIZONTAL,
+                           spacing=gap)
+        def label(text, style="sub"):
+            obj = Gtk.Label(label=text, xalign=0, wrap=True)
+            obj.add_css_class(style)
+            return obj
+        def btn(text, action):
+            obj = Gtk.Button(label=text)
+            obj.connect("clicked", lambda *_: action())
+            return obj
+        root = box(True, 16)
+        for side in ("top", "bottom", "start", "end"):
+            getattr(root, "set_margin_" + side)(24)
+        win.set_child(root)
+        root.append(label("SYSVOID   /   PERSONALIZATION", "eyebrow"))
+        header = box()
+        heading = label("Theme Studio", "hero")
+        heading.set_hexpand(True)
+        header.append(heading)
+        picker = Gtk.ComboBoxText()
+        picker.append_text("sysVoid OS")
+        header.append(picker)
+        header.append(btn("Load", lambda: load(picker.get_active_text())))
+        root.append(header)
+        body = box(False, 20)
+        root.append(body)
+        left = box(True)
+        left.set_hexpand(True)
+        body.append(left)
+        frame = Gtk.Frame()
+        left.append(frame)
+        overlay = Gtk.Overlay()
+        frame.set_child(overlay)
+        picture = Gtk.Picture(can_shrink=True, content_fit=Gtk.ContentFit.CONTAIN)
+        picture.set_size_request(350, 260)
+        overlay.set_child(picture)
+        dock = Gtk.Label(label="  ●    ▣    ◉    ▪    ◆  ")
+        dock.add_css_class("mini")
+        dock.set_margin_bottom(12)
+        dock.set_margin_start(12)
+        overlay.add_overlay(dock)
+        preview_css = Gtk.CssProvider()
+        dock.get_style_context().add_provider(preview_css, 700)
+        left.append(btn("Choose wallpaper…", lambda: choose()))
+        left.append(label("Wallpaper and dock preview. Keep the source image in place."))
+        left.append(label("MY THEMES", "eyebrow"))
+        storage = box()
+        entry = Gtk.Entry(placeholder_text="New theme name", hexpand=True, max_length=48)
+        storage.append(entry)
+        storage.append(btn("Save copy", lambda: store()))
+        left.append(storage)
+        both = box(True, 11)
+        both.add_css_class("tools")
+        both.set_size_request(325, -1)
+        body.append(both)
+        controls = {}
+        def option(key, text, items=None):
+            row = box()
+            lbl = label(text)
+            lbl.set_hexpand(True)
+            row.append(lbl)
+            if items:
+                obj = Gtk.ComboBoxText()
+                for k, v in items.items():
+                    obj.append(k, v)
+                obj.connect("changed", lambda *_: preview())
+            else:
+                obj = Gtk.Switch(valign=Gtk.Align.CENTER)
+                obj.connect("notify::active", lambda *_: preview())
+            controls[key] = obj
+            row.append(obj)
+            both.append(row)
+        both.append(label("APPEARANCE", "eyebrow"))
+        option("dark", "Dark mode")
+        option("accent", "Accent", {k: k.title() for k in ACCENTS})
+        option("icons", "Icons", {k: k for k in ("sysVoid", "Yaru", "Adwaita")})
+        option("dock", "Dock", {k: k for k in ("Floating", "Taskbar", "Left")})
+        option("animations", "Desktop animations")
+        both.append(label("LIVE WALLPAPER", "eyebrow"))
+        option("rain", "Rain", dict(zip("0123", ("Off", "Light", "Steady", "Heavy"))))
+        option("battery", "Rain on battery")
+        both.append(label("Rain pauses during full-screen games."))
+        foot = box()
+        status = label("Save a copy to keep a preset. Apply changes the desktop.")
+        status.set_hexpand(True)
+        foot.append(status)
+        foot.append(btn("Reset preview", lambda: load("sysVoid OS")))
+        apply_btn = btn("Apply theme", lambda: apply())
+        apply_btn.add_css_class("go")
+        foot.append(apply_btn)
+        root.append(foot)
+        root.set_valign(Gtk.Align.CENTER)
+        ui = Gio.Settings.new("org.gnome.desktop.interface")
+        bg = Gio.Settings.new("org.gnome.desktop.background")
+        bar = Gio.Settings.new(DOCK)
+        shell = Gio.Settings.new("org.gnome.shell")
+        schema = Gio.SettingsSchemaSource.new_from_directory(
+            "/usr/share/gnome-shell/extensions/" + UUID + "/schemas",
+            Gio.SettingsSchemaSource.get_default(), False)
+        rain = Gio.Settings.new_full(schema.lookup("org.sysvoid.rain", False), None, None)
+        wall = WALL
+
+        def values():
+            item = {k: (obj.get_active_id() if isinstance(obj, Gtk.ComboBoxText) else obj.get_active())
+                    for k, obj in controls.items()}
+            item["rain"] = int(item["rain"] or 0)
+            return dict(item, wall=wall)
+
+        def preview():
+            val = values()
+            pos = val["dock"]
+            dock.set_halign({"Left": Gtk.Align.START, "Taskbar": Gtk.Align.FILL}.get(pos, Gtk.Align.CENTER))
+            dock.set_valign(Gtk.Align.CENTER if pos == "Left" else Gtk.Align.END)
+            dock.set_text("●\n▣\n◉\n▪\n◆" if pos == "Left" else "●    ▣    ◉    ▪    ◆")
+            color = ACCENTS.get(val["accent"], "#c69aff")
+            panel = "#191328" if val["dark"] else "#f9f4ff"
+            preview_css.load_from_data(f".mini {{ background:{panel}; color:{color}; }}".encode())
+
+        def set_image(path):
+            nonlocal wall
+            texture = Gdk.Texture.new_from_filename(path)
+            picture.set_paintable(texture)
+            wall = path
+
+        def choose():
+            chooser = Gtk.FileChooserNative(title="Choose wallpaper", transient_for=win,
+                                             action=Gtk.FileChooserAction.OPEN)
+            images = Gtk.FileFilter()
+            images.add_mime_type("image/*")
+            chooser.add_filter(images)
+            def response(dialog, result):
+                if result == Gtk.ResponseType.ACCEPT:
+                    try:
+                        set_image(dialog.get_file().get_path())
+                        status.set_text("Wallpaper ready. Apply to see it on your desktop.")
+                    except (TypeError, GLib.Error):
+                        status.set_text("Choose a readable local image.")
+                dialog.destroy()
+            chooser.connect("response", response)
+            chooser.show()
+
+        def display(item):
+            set_image(item["wall"])
+            for key, obj in controls.items():
+                if isinstance(obj, Gtk.ComboBoxText):
+                    obj.set_active_id(str(item[key]))
+                else:
+                    obj.set_active(item[key])
+            preview()
+
+        library = {"sysVoid OS": DEFAULT}
+        if LIBRARY.exists():
+            try:
+                for name, item in json.loads(LIBRARY.read_text()).items():
+                    if name != "sysVoid OS":
+                        library[name] = validate(item)
+                        picker.append_text(name)
+            except (OSError, ValueError, AttributeError):
+                status.set_text("A saved preset could not be read.")
+        picker.set_active(0)
+
+        def load(name):
+            try:
+                display(library[name])
+                status.set_text(name + " loaded into preview.")
+            except (GLib.Error, OSError):
+                status.set_text("Wallpaper unavailable. Choose another image.")
+
+        def store():
+            try:
+                item = values()
+                name = save(LIBRARY, entry.get_text(), item)
+                library[name] = item
+                picker.append_text(name)
+                picker.set_active(len(library) - 1)
+                entry.set_text("")
+                status.set_text("Saved " + name)
+            except (ValueError, OSError) as exc:
+                status.set_text(str(exc))
+
+        def apply():
+            item = validate(values())
+            if not Path(wall).is_file():
+                status.set_text("Choose a wallpaper that still exists.")
+                return
+            uri = Path(wall).as_uri()
+            enabled = shell.get_strv("enabled-extensions")
+            if item["rain"] and UUID not in enabled:
+                shell.set_strv("enabled-extensions", [*enabled, UUID])
+            if item["rain"] and UUID in shell.get_strv("disabled-extensions"):
+                shell.set_strv("disabled-extensions", [x for x in shell.get_strv("disabled-extensions") if x != UUID])
+            variant = {"green": "olive", "teal": "prussiangreen", "pink": "magenta", "slate": "wartybrown"}.get(item["accent"], item["accent"])
+            theme = "Yaru" + ("" if variant == "orange" else "-" + variant)
+            results = [
+                bg.set_string("picture-uri", uri), bg.set_string("picture-uri-dark", uri),
+                ui.set_string("color-scheme", "prefer-dark" if item["dark"] else "default"),
+                ui.set_string("accent-color", item["accent"]),
+                ui.set_string("gtk-theme", theme + ("-dark" if item["dark"] else "")),
+                ui.set_string("icon-theme", item["icons"]),
+                ui.set_boolean("enable-animations", item["animations"]),
+                bar.set_string("dock-position", "LEFT" if item["dock"] == "Left" else "BOTTOM"),
+                bar.set_boolean("extend-height", item["dock"] == "Taskbar"),
+                rain.set_int("density", item["rain"]), rain.set_boolean("battery", item["battery"])]
+            status.set_text("Theme applied." if all(results) else "Some settings are managed by the system.")
+            if item["rain"] and shell.get_boolean("disable-user-extensions"):
+                status.set_text("Theme applied. Turn on GNOME extensions to see rain.")
+
+        current = dict(DEFAULT, dark=ui.get_string("color-scheme") == "prefer-dark",
+                       accent=ui.get_string("accent-color"), icons=ui.get_string("icon-theme"),
+                       dock="Left" if bar.get_string("dock-position") == "LEFT" else
+                       ("Taskbar" if bar.get_boolean("extend-height") else "Floating"),
+                       animations=ui.get_boolean("enable-animations"),
+                       rain=rain.get_int("density"), battery=rain.get_boolean("battery"))
+        current["wall"] = unquote(urlparse(bg.get_string("picture-uri-dark" if current["dark"] else "picture-uri")).path)
+        try:
+            display(validate(current))
+        except (GLib.Error, ValueError):
+            display(DEFAULT)
+        win.present()
+    app.connect("activate", activate)
+    return app.run()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
