@@ -1,3 +1,4 @@
+import Cairo from 'cairo';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
@@ -11,7 +12,7 @@ function scene(now, weather) {
             return 'dawn';
         if (weather.sunset && Math.abs(now - weather.sunset) < 3600)
             return 'sunset';
-        return weather.day ? 'day' : 'night';
+        return weather.day ? (weather.sunny ? 'sun' : 'day') : 'night';
     }
     const hour = new Date(now * 1000).getHours();
     if (hour < 6 || hour >= 20)
@@ -32,6 +33,119 @@ function setScene(name) {
     }
 }
 
+const palettes = {
+    dawn: ['default', 'pink', 'Yaru-magenta'],
+    day: ['default', 'blue', 'Yaru-blue'],
+    sun: ['default', 'teal', 'Yaru-prussiangreen'],
+    sunset: ['prefer-dark', 'orange', 'Yaru-dark'],
+    night: ['prefer-dark', 'purple', 'Yaru-purple-dark'],
+};
+
+function matchColors(settings, name) {
+    const keys = ['color-scheme', 'accent-color', 'gtk-theme'];
+    const ui = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+    const saved = settings.get_strv('manual-colors');
+    if (name && !saved.length)
+        settings.set_strv('manual-colors', keys.map(k => ui.get_string(k)));
+    const values = palettes[name] ?? saved;
+    values.forEach((v, i) => {
+        if (i < keys.length && ui.get_string(keys[i]) !== v)
+            ui.set_string(keys[i], v);
+    });
+    if (!name && saved.length)
+        settings.set_strv('manual-colors', []);
+}
+
+// Small reusable textures keep sky motion independent of desktop resolution.
+function sprite(parent, width, height, paint) {
+    const area = new St.DrawingArea({reactive: false});
+    area.set_size(width, height);
+    area.connect('repaint', a => {
+        const cr = a.get_context();
+        try {
+            paint(cr);
+        } finally {
+            cr.$dispose();
+        }
+    });
+    parent.add_child(area);
+    return area;
+}
+
+function skyMotion(actor, m, name, wet) {
+    let clock = 0;
+    const clouds = [];
+    if (name !== 'sun' && (name !== 'night' || wet)) {
+        for (let i = 0; i < 3; i++) {
+            const cloud = sprite(actor, 440, 110, cr => {
+                cr.scale(1, 0.32);
+                for (const [x, y, r] of [[110, 215, 105], [190, 155, 150],
+                    [270, 180, 120], [340, 210, 96]]) {
+                    const g = new Cairo.RadialGradient(x, y, 0, x, y, r);
+                    g.addColorStopRGBA(0, 1, 0.95, 1, wet ? 0.15 : 0.24);
+                    g.addColorStopRGBA(1, 0.86, 0.87, 1, 0);
+                    cr.setSource(g);
+                    cr.paint();
+                }
+            });
+            clouds.push(cloud);
+        }
+    }
+    const bat = name === 'night';
+    const flock = [];
+    let delay = 12 + Math.random() * 24;
+    if (!wet && (bat || name === 'sun')) {
+        for (let i = 0; i < 3; i++) {
+            const animal = sprite(actor, 40, 32, cr => {
+                const wing = Math.sin(clock * (bat ? 29 : 14) + i * 2);
+                cr.translate(20, 16);
+                cr.setSourceRGBA(0.055, 0.035, 0.12, 0.92);
+                for (const sign of [-1, 1]) {
+                    cr.save();
+                    cr.scale(sign, 1);
+                    cr.moveTo(0, 0);
+                    cr.curveTo(5, -5, 10, -5 + wing * 8, 18, wing * 12);
+                    if (bat) {
+                        cr.curveTo(13, wing * 8, 12, 3, 11, 5);
+                        cr.curveTo(8, 2, 6, 4, 5, 6);
+                    }
+                    cr.curveTo(6, wing * 2, 3, 1, 0, 4);
+                    cr.fill();
+                    cr.restore();
+                }
+            });
+            animal.hide();
+            flock.push(animal);
+        }
+    }
+    return dt => {
+        clock += dt;
+        clouds.forEach((c, i) => c.set_position(
+            Math.round(((m.width + 440) * (i + 0.5) / 3 + clock * (6 + i * 4)) % (m.width + 440)) - 440,
+            Math.round(m.height * (0.02 + i * 0.068))));
+        if (!flock.length)
+            return;
+        delay -= dt;
+        if (delay > 0)
+            return;
+        const duration = bat ? 8 : 13;
+        if (-delay > duration) {
+            flock.forEach(a => a.hide());
+            delay = 60 + Math.random() * 90;
+            return;
+        }
+        flock.forEach((a, i) => {
+            a.show();
+            const x = -50 - delay / duration * (m.width + 240) - i * 62;
+            const y = m.height * (0.15 + i * 0.026) +
+                Math.sin(clock * (bat ? 3 : 0.8) + i) * (bat ? 25 : 10);
+            a.set_position(Math.round(x), Math.round(y));
+            a.queue_repaint();
+        });
+        return true;
+    };
+}
+
 export default class Rain extends Extension {
     enable() {
         this.settings = this.getSettings();
@@ -41,7 +155,8 @@ export default class Rain extends Extension {
         const watch = (object, signal) => {
             this.signals.push([object, object.connect(signal, () => this.reset())]);
         };
-        watch(this.settings, 'changed');
+        for (const key of ['city', 'density', 'battery', 'effect', 'match-colors'])
+            watch(this.settings, 'changed::' + key);
         watch(this.power, 'notify::on-battery');
         watch(Main.layoutManager, 'monitors-changed');
         watch(global.display, 'in-fullscreen-changed');
@@ -116,10 +231,11 @@ export default class Rain extends Extension {
             this.lastScene = city ? scene(now, current) : null;
             setScene(this.lastScene);
         }
+        matchColors(this.settings, this.settings.get_boolean('match-colors') ? this.lastScene : null);
         const density = this.settings.get_int('density');
         // Prefer static art on guests without a DRM render node. A manual density wins.
         const software = !GLib.file_test('/dev/dri/renderD128', GLib.FileTest.EXISTS);
-        const motion = density && this.effect !== 'Still' &&
+        const motion = density && (current || this.effect !== 'Still') &&
             !(software && !this.settings.get_user_value('density')) &&
             (!this.power.on_battery || this.settings.get_boolean('battery'));
         if ((!motion && !current?.cloudy) || Main.overview.visible)
@@ -143,7 +259,8 @@ export default class Rain extends Extension {
                 this.layers.push({actor, drops, monitor});
                 continue;
             }
-            const count = Math.min(180, Math.round(monitor.width * monitor.height / 27000) * density);
+            const sky = current ? skyMotion(actor, monitor, this.lastScene, current.cloudy) : null;
+            const count = this.effect === 'Still' ? 0 : Math.min(180, Math.round(monitor.width * monitor.height / 27000) * density);
             for (let i = 0; i < count; i++) {
                 const rain = this.effect === 'Rain';
                 const glow = this.effect === 'Fireflies';
@@ -157,7 +274,7 @@ export default class Rain extends Extension {
                 drops.push({streak, speed, x: Math.random() * monitor.width,
                     y: Math.random() * monitor.height});
             }
-            this.layers.push({actor, drops, monitor});
+            this.layers.push({actor, drops, monitor, sky});
         }
         if (!motion || !this.layers.length)
             return;
@@ -168,7 +285,8 @@ export default class Rain extends Extension {
 
     schedule() {
         const now = GLib.get_monotonic_time();
-        const dt = Math.min(0.1, (now - this.last) / 1e6);
+        const elapsed = (now - this.last) / 1e6;
+        const dt = Math.min(0.1, elapsed);
         this.last = now;
         if (now >= this.check) {
             this.check = now + 750000;
@@ -185,10 +303,13 @@ export default class Rain extends Extension {
             }
         }
         let active = false;
-        for (const {actor, drops, monitor: m} of this.layers) {
+        let flying = false;
+        for (const {actor, drops, sky, monitor: m} of this.layers) {
             if (!actor.visible)
                 continue;
             active = true;
+            if (sky?.(this.effect === 'Still' ? Math.min(1, elapsed) : dt))
+                flying = true;
             for (const d of drops) {
                 if (this.effect === 'Fireflies') {
                     d.y -= d.speed * dt * 0.4;
@@ -209,7 +330,9 @@ export default class Rain extends Extension {
                 d.streak.set_position(Math.round(d.x), Math.round(d.y));
             }
         }
-        this.timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, active ? 50 : 800, () => {
+        const interval = !active ? 800 : flying || this.effect !== 'Still' ? 50 :
+            ['sun', 'night'].includes(this.lastScene) ? 750 : 125;
+        this.timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, interval, () => {
             this.timer = 0;
             this.schedule();
             return GLib.SOURCE_REMOVE;
@@ -221,6 +344,7 @@ export default class Rain extends Extension {
             obj.disconnect(id);
         this.clear();
         this.stopWeather();
+        matchColors(this.settings, null);
         this.settings = null;
         this.power = null;
     }

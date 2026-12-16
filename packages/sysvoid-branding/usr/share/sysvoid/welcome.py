@@ -22,7 +22,7 @@ def location(window):
     title = Gtk.Label(label="Use your city for live wallpaper?", xalign=0)
     title.add_css_class("intro")
     page.append(title)
-    for line in ("See dawn, day, sunset and night, with rain or snow as the weather changes.",
+    for line in ("The wallpaper, light or dark mode and accents follow the sky. See moving clouds, rain and snow.",
                  "Search sends your city name to Open-Meteo. If you enable weather, your desktop "
                  "sends the city's approximate coordinates every 15 minutes. No GPS needed.",
                  "Skip to keep your wallpaper. You can change this later in Theme Studio."):

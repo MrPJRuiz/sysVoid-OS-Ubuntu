@@ -14,8 +14,8 @@ cd ~/sysvoid-ubuntu
 python3 tests/test-branding.py
 bash scripts/build-branding.sh ~/sysvoid-pkg-05
 cd ~/sysvoid-pkg-05
-sha256sum -c sysvoid-branding_0.1.0-6_all.deb.sha256
-dpkg-deb --info sysvoid-branding_0.1.0-6_all.deb
+sha256sum -c sysvoid-branding_0.1.0-7_all.deb.sha256
+dpkg-deb --info sysvoid-branding_0.1.0-7_all.deb
 ```
 
 Use only trusted artifacts. The sidecar checksum checks transfer integrity.
@@ -28,7 +28,7 @@ package to the guest or attach it as read-only media. Run these commands
 in the guest from the directory containing the package.
 
 ```bash
-sudo apt install ./sysvoid-branding_0.1.0-6_all.deb
+sudo apt install ./sysvoid-branding_0.1.0-7_all.deb
 sudo dpkg --verify sysvoid-branding
 readlink -f /etc/alternatives/default.plymouth
 sudo lsinitrd | grep sysvoid

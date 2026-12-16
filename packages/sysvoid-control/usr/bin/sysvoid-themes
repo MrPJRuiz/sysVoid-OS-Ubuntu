@@ -76,7 +76,7 @@ def forecast(city):
         effect = "Rain"
     else:
         effect = "Still"
-    return dict(effect=effect, day=bool(c["is_day"]), cloudy=code >= 3, time=c["time"],
+    return dict(effect=effect, day=bool(c["is_day"]), sunny=code == 0, cloudy=code >= 3, time=c["time"],
                 sunrise=daily.get("sunrise", [None])[0], sunset=daily.get("sunset", [None])[0])
 
 
@@ -201,6 +201,8 @@ def main():
         left.append(auto)
         weather = box(True, 6)
         left.append(weather)
+        colors = Gtk.CheckButton(label="Match light mode and accents to the sky")
+        weather.append(colors)
         weather.append(label("Search sends the city name to Open-Meteo. Apply shares city coordinates every 15 minutes. No GPS."))
         search = box()
         query = Gtk.Entry(placeholder_text="City name", max_length=80, hexpand=True)
@@ -244,8 +246,11 @@ def main():
 
         def toggle(*_):
             weather.set_visible(auto.get_active())
+            for key in ("dark", "accent"):
+                controls[key].set_sensitive(not (auto.get_active() and colors.get_active()))
             controls["effect"].set_sensitive(not auto.get_active())
 
+        colors.connect("toggled", toggle)
         auto.connect("toggled", toggle)
         query.connect("activate", lambda *_: lookup())
         toggle()
@@ -270,6 +275,7 @@ def main():
             "/usr/share/gnome-shell/extensions/" + UUID + "/schemas",
             Gio.SettingsSchemaSource.get_default(), False)
         rain = Gio.Settings.new_full(schema.lookup("org.sysvoid.rain", False), None, None)
+        colors.set_active(rain.get_boolean("match-colors"))
         city = rain.get_string("city")
         if city:
             try:
@@ -377,16 +383,22 @@ def main():
                 shell.set_strv("disabled-extensions", [x for x in shell.get_strv("disabled-extensions") if x != UUID])
             variant = {"green": "olive", "teal": "prussiangreen", "pink": "magenta", "slate": "wartybrown"}.get(item["accent"], item["accent"])
             theme = "Yaru" + ("" if variant == "orange" else "-" + variant)
+            automatic = city and colors.get_active()
+            rain.delay()
             results = [
+                rain.set_boolean("match-colors", colors.get_active()),
                 bg.set_string("picture-uri", uri), bg.set_string("picture-uri-dark", uri),
-                ui.set_string("color-scheme", "prefer-dark" if item["dark"] else "default"),
-                ui.set_string("accent-color", item["accent"]),
-                ui.set_string("gtk-theme", theme + ("-dark" if item["dark"] else "")),
+                automatic or ui.set_string("color-scheme", "prefer-dark" if item["dark"] else "default"),
+                automatic or ui.set_string("accent-color", item["accent"]),
+                automatic or ui.set_string("gtk-theme", theme + ("-dark" if item["dark"] else "")),
                 ui.set_string("icon-theme", item["icons"]),
                 ui.set_boolean("enable-animations", item["animations"]),
                 bar.set_string("dock-position", "LEFT" if item["dock"] == "Left" else "BOTTOM"),
                 bar.set_boolean("extend-height", item["dock"] == "Taskbar"),
                 rain.set_string("city", city), rain.set_string("effect", item["effect"]), rain.set_int("density", item["rain"]), rain.set_boolean("battery", item["battery"])]
+            if not (city and colors.get_active()):
+                rain.set_strv("manual-colors", [])
+            rain.apply()
             message = "Theme applied."
             if city:
                 message = "Weather enabled for " + locations.get_active_text() + "."
@@ -403,6 +415,9 @@ def main():
                        animations=ui.get_boolean("enable-animations"),
                        effect=rain.get_string("effect"), rain=(0 if rain.get_user_value("density") is None and not Path("/dev/dri/renderD128").exists()
                              else rain.get_int("density")), battery=rain.get_boolean("battery"))
+        manual = rain.get_strv("manual-colors")
+        if len(manual) == 3:
+            current.update(dark=manual[0] == "prefer-dark", accent=manual[1])
         current["wall"] = unquote(urlparse(bg.get_string("picture-uri-dark" if current["dark"] else "picture-uri")).path)
         try:
             display(validate(current))

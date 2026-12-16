@@ -4,5 +4,7 @@
     <key name="density" type="i"><range min="0" max="3"/><default>1</default></key>
     <key name="battery" type="b"><default>false</default></key>
     <key name="city" type="s"><default>''</default></key>
+    <key name="match-colors" type="b"><default>true</default></key>
+    <key name="manual-colors" type="as"><default>[]</default></key>
   </schema>
 </schemalist>

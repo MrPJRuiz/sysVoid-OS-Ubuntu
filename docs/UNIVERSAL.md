@@ -45,7 +45,9 @@ First-login setup offers a city search after Continue. Skip or close to keep the
 
 In Theme Studio, turn on **Match daylight, rain and snow to a city**, search for a city,
 check its region and choose **Apply theme**. Choose **Off** under Density for
-lighting alone. Four rooftop images follow local sunrise and sunset, with dawn and sunset shown within an hour of each event. Cloud cover adds a cool tint. Custom wallpapers keep their own image.
+lighting alone. Five rooftop images follow local sunrise and sunset, with dawn and sunset shown within an hour of each event. Clear daytime uses the full-sun image. A separate translucent cloud layer drifts over the cloudy, dawn and sunset scenes. Birds occasionally cross the sunny sky and bats cross the clear night sky. Rain and snow suppress wildlife. Density Off stops sky motion.
+
+**Match light mode and accents to the sky** follows the selected city. Dawn uses pink, clear day teal, cloudy day blue, sunset orange and night purple. Sunset and night request dark mode. Turn this off and apply to return to manual colors. Apps with their own themes may ignore these preferences. Cloud cover adds a cool tint. Custom wallpapers keep their own image.
 Rain and snow use the existing particle effects. Full-screen games suspend
 the overlay on that monitor. Animation on battery remains optional.
 
