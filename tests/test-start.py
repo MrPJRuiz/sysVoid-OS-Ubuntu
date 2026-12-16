@@ -57,6 +57,9 @@ class Start(unittest.TestCase):
         for shortcut in ("<Super>e", "<Super>v", "<Alt>space", "<Control><Shift>Escape"):
             self.assertEqual(data.count(shortcut), 1)
         self.assertIn("org.sysvoid.Search.desktop", data)
+        self.assertIn("org.sysvoid.Explorer.desktop", data)
+        self.assertIn("home=@as []", data)
+        self.assertIn("binding='<Super>e'\ncommand='sysvoid-explorer'", data)
 
 
 if __name__ == "__main__":
