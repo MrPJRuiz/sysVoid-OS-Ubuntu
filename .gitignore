@@ -6,3 +6,9 @@
 *.qcow2
 __pycache__/
 *.pyc
+
+personal-city.json
+personal.json
+*.deb
+*.bundle
+*.log

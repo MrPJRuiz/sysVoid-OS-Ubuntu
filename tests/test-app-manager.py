@@ -29,6 +29,7 @@ class Manager(unittest.TestCase):
             manager["sync"](self.base, self.menu, self.desktop)
         for folder in (self.menu, self.desktop):
             path, = folder.glob("*.desktop")
+            self.assertEqual(path.stat().st_mode & 0o777, 0o700)
             command, = [s for s in path.read_text().splitlines() if s.startswith("Exec=")]
             self.assertRegex(command, r"^Exec=/usr/bin/sysvoid-app-manager --launch test [0-9a-f]{24}$")
         self.assertEqual(proc.call_count, 1)

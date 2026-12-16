@@ -35,6 +35,24 @@ def plan_copy(source, dest, selected):
     return found, required
 
 
+def open_source(source, relative):
+    # Recheck each directory after confirmation, including the selected root.
+    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_DIRECTORY
+    directory = os.open(source, flags)
+    try:
+        for part in relative.parts[:-1]:
+            child = os.open(part, flags, dir_fd=directory)
+            os.close(directory)
+            directory = child
+        fd = os.open(relative.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=directory)
+    finally:
+        os.close(directory)
+    if not stat.S_ISREG(os.fstat(fd).st_mode):
+        os.close(fd)
+        raise ValueError("Source file changed during import.")
+    return os.fdopen(fd, "rb")
+
+
 def migrate(source, dest, selected, confirm=None):
     found, required = plan_copy(source, dest, selected)
     if confirm:
@@ -45,7 +63,8 @@ def migrate(source, dest, selected, confirm=None):
     for path in found:
         target = dest / path.relative_to(source)
         target.parent.mkdir(parents=True, exist_ok=True)
-        with os.fdopen(os.open(path, os.O_RDONLY | os.O_NOFOLLOW), "rb") as src, target.open("xb") as dst:
+        with open_source(source, path.relative_to(source)) as src, target.open("xb") as dst:
+            os.fchmod(dst.fileno(), 0o600)
             shutil.copyfileobj(src, dst, 1024**2)
     marker.unlink()
     return len(found)

@@ -316,6 +316,11 @@
       "SHA512": "74e0a41621283b7f04dff7b7adbfaa6da5a090e2f0dbe21add9ae92f588fdbd4caef864d7a6cce197beeacc570b94fbec1d9e1bc1bf3b15bf990abe78fd335fe",
       "Version": "3.3.3ubuntu0.2"
     },
+    "avahi-daemon": {
+      "Filename": "pool/main/a/avahi/avahi-daemon_0.8-18ubuntu1.1.26.10.1_amd64.deb",
+      "SHA512": "fcd88dc25c36668eb1d168e0023a55d2c0635712b088172db8911be04001134e3d86047e3dbc9502bd3d3f16c3e5273e05d1cbf12d4df4ab56ffc1175ff30b6f",
+      "Version": "0.8-18ubuntu1.1.26.10.1"
+    },
     "base-files": {
       "Filename": "pool/main/b/base-files/base-files_14.2ubuntu2.1_amd64.deb",
       "SHA512": "d790f96f9a4ff6faa3cdac8a45a422a56e033fc51f6d3e8c68f381c7c723a6108fd68ac9120b2c190545cd9b0a1bbe6faa86e53e446901d555f6dfd9a43fb752",
@@ -672,14 +677,14 @@
       "Version": "1.28.7-1ubuntu0.3"
     },
     "hplip": {
-      "Filename": "pool/main/h/hplip/hplip_3.24.4+dfsg0-0ubuntu10.3_amd64.deb",
-      "SHA512": "94f6dd1931c829646aefce3396785574d5c0b6f8f7f30cf7ed413fcc005809af4e28d5c82c3f436079598cd15eee487483e49a9d6b66745028aceb5bf22ff26b",
-      "Version": "3.24.4+dfsg0-0ubuntu10.3"
+      "Filename": "pool/main/h/hplip/hplip_3.24.4+dfsg0-0ubuntu10.4_amd64.deb",
+      "SHA512": "7b0991f90afe0e1cd5a05cec5f97f577ad4588aca4cf851bb0d7169047d1deac4c3cfb7c42c36e2f14a58e27f8924a86dd53be311b25b6001efe20f625666be4",
+      "Version": "3.24.4+dfsg0-0ubuntu10.4"
     },
     "hplip-data": {
-      "Filename": "pool/main/h/hplip/hplip-data_3.24.4+dfsg0-0ubuntu10.3_all.deb",
-      "SHA512": "ba2013d495589f1f3cb59dfc7aa3d8ad68fa0d3347662ea1dacac388b20878bb52c7f56f85b8ed29a83d42aeac5d78e6961df61940c205d034c6243ba3006507",
-      "Version": "3.24.4+dfsg0-0ubuntu10.3"
+      "Filename": "pool/main/h/hplip/hplip-data_3.24.4+dfsg0-0ubuntu10.4_all.deb",
+      "SHA512": "bf3501916c919fe4022ba247bdd7122072253204498cdc48bb78b106ba99cd5fabc50efc24b182f41d69650b8f2d07323d5df5aad8b731f02df3ca8f69a72d41",
+      "Version": "3.24.4+dfsg0-0ubuntu10.4"
     },
     "ibus": {
       "Filename": "pool/main/i/ibus/ibus_1.5.34-1ubuntu3.1_amd64.deb",
@@ -785,6 +790,31 @@
       "Filename": "pool/main/a/alsa-lib/libatopology2t64_1.2.16.1-1ubuntu0.1_amd64.deb",
       "SHA512": "4dd83cc4d4feba42f684e0b94861b6b55ede36c0a0f8e0deb0b1bcb868a647ff5779781cac4a49b7505f1672d65b5f5178a17ddc170b37aa46e15cd60376755f",
       "Version": "1.2.16.1-1ubuntu0.1"
+    },
+    "libavahi-client3": {
+      "Filename": "pool/main/a/avahi/libavahi-client3_0.8-18ubuntu1.1.26.10.1_amd64.deb",
+      "SHA512": "3b0f6023c6025a5a3aee28fa4b0d7ace66e1b4eac3e9c869081857e4a5ac67fcb9bb7471437f979ae5d1dd5499031365ec79a39045d6265eca3f12cf23d76d23",
+      "Version": "0.8-18ubuntu1.1.26.10.1"
+    },
+    "libavahi-common-data": {
+      "Filename": "pool/main/a/avahi/libavahi-common-data_0.8-18ubuntu1.1.26.10.1_amd64.deb",
+      "SHA512": "abd5ce2c3649ab98dbc4ee46fd8e6a7aba461895a99cce698a360ccc91a6e5df2bfd67a54e28091f28b4ce8d7916d989495030cb59567caef8d6e31fdd8f6a44",
+      "Version": "0.8-18ubuntu1.1.26.10.1"
+    },
+    "libavahi-common3": {
+      "Filename": "pool/main/a/avahi/libavahi-common3_0.8-18ubuntu1.1.26.10.1_amd64.deb",
+      "SHA512": "5933ce90b8d8f549fee80fb78502460a97afacacbe66374e94d57fb266b2d1db326804b61cd37a867d84bd473da0868a3acf58d3675dff8b896ea4a448434f7f",
+      "Version": "0.8-18ubuntu1.1.26.10.1"
+    },
+    "libavahi-core7": {
+      "Filename": "pool/main/a/avahi/libavahi-core7_0.8-18ubuntu1.1.26.10.1_amd64.deb",
+      "SHA512": "ed4ce8a7b6f473eef42eeee07cba50502fe6f35cdb43dfc7ca4f92ca5deac316c621f830571d932d4767a4a33bd42d29c98720a5f08b3f59f110199867c13013",
+      "Version": "0.8-18ubuntu1.1.26.10.1"
+    },
+    "libavahi-glib1": {
+      "Filename": "pool/main/a/avahi/libavahi-glib1_0.8-18ubuntu1.1.26.10.1_amd64.deb",
+      "SHA512": "f63ad4d383d1f317ddbacabf82f2c68f04a01f1ed5887882be1b504963a552e11225f90e91cfd13cc3e44a0e2472ef81c55fb6a6ca7aca2926ff8f2e86342a96",
+      "Version": "0.8-18ubuntu1.1.26.10.1"
     },
     "libavc1394-0": {
       "Filename": "pool/universe/liba/libavc1394/libavc1394-0_0.5.4-6_amd64.deb",
@@ -1202,9 +1232,9 @@
       "Version": "1.23.4-1"
     },
     "libhpmud0": {
-      "Filename": "pool/main/h/hplip/libhpmud0_3.24.4+dfsg0-0ubuntu10.3_amd64.deb",
-      "SHA512": "a81bb2bf8ffd7f0f3a95ef9462e07202ba287bf43a5d23fcf1fdd8350044607da76aa7ab73cc6e485579129c388777a06b55ae43f3513cd45f3d6fe1e66d6287",
-      "Version": "3.24.4+dfsg0-0ubuntu10.3"
+      "Filename": "pool/main/h/hplip/libhpmud0_3.24.4+dfsg0-0ubuntu10.4_amd64.deb",
+      "SHA512": "8dcf857f66a455387a24aa3ecd3dee583a0115470e3e274e7787064c33d8e967f9278e82336137fe88e76debc08f29fcf20924bedf951aaca969aafa37a3a3fa",
+      "Version": "3.24.4+dfsg0-0ubuntu10.4"
     },
     "libhwasan0": {
       "Filename": "pool/main/g/gcc-16/libhwasan0_16.2.0-3ubuntu1_amd64.deb",
@@ -1261,10 +1291,20 @@
       "SHA512": "6e8830937d43ad0fe3831e7bb2c21009d3b488f3078226f76e83c23b8585925320c7be88e10e5786f1e7552daa3e76405e65d2e17b241a097c73130704c0429d",
       "Version": "1:3.1.3-4ubuntu2"
     },
+    "libjxl-gdk-pixbuf": {
+      "Filename": "pool/main/j/jpeg-xl/libjxl-gdk-pixbuf_0.11.2-5.1ubuntu1.1_amd64.deb",
+      "SHA512": "0b91af0f6332cda0337a2bab46a673e9f622745e52b6989bbc025c25aa4b11ed415d52c3bc45fe4f38c5c81bfbe65e6eb9dc2ed0025fb319c91e1a33e2e6906d",
+      "Version": "0.11.2-5.1ubuntu1.1"
+    },
     "libjxl-tools": {
-      "Filename": "pool/universe/j/jpeg-xl/libjxl-tools_0.11.2-5.1ubuntu1_amd64.deb",
-      "SHA512": "bf62a4bbb72ff52c2e782b1b90637c40bedb93a2e3194082e4adf9d0e2e0098f917e7a6c34b3f7063e4487cec8689812de068448e3241d46ca391acc9ac955e0",
-      "Version": "0.11.2-5.1ubuntu1"
+      "Filename": "pool/universe/j/jpeg-xl/libjxl-tools_0.11.2-5.1ubuntu1.1_amd64.deb",
+      "SHA512": "362ac83e50a2fe39d188d30ef31d78b4ae62d07b780ed8df976b5706413572caad4aed8a3009b0b12f5f613ad4a7d78fc560cd9270d0bbba93b5c84319855739",
+      "Version": "0.11.2-5.1ubuntu1.1"
+    },
+    "libjxl0.11": {
+      "Filename": "pool/main/j/jpeg-xl/libjxl0.11_0.11.2-5.1ubuntu1.1_amd64.deb",
+      "SHA512": "08d3c6d5ad3452defe4e2aafb233289f4d8d949729e736bdf9b258381ad510d3bc4c7516ac3d942ccdc8c4a7d9ec9e6715b68b4e7f876d39b4b672a10a60e907",
+      "Version": "0.11.2-5.1ubuntu1.1"
     },
     "libk5crypto3": {
       "Filename": "pool/main/k/krb5/libk5crypto3_1.22.1-3ubuntu2.1_amd64.deb",
@@ -1707,9 +1747,9 @@
       "Version": "4.0.0+dfsg-2ubuntu1"
     },
     "libsane-hpaio": {
-      "Filename": "pool/main/h/hplip/libsane-hpaio_3.24.4+dfsg0-0ubuntu10.3_amd64.deb",
-      "SHA512": "ed69210172bf37b11fa62597f016d09578891cbe8dc987d504761cc65b6beda1cdb7b5f6f80cea7986524512d1cab21ef275fb44719ab340ecfc91cc4658ce33",
-      "Version": "3.24.4+dfsg0-0ubuntu10.3"
+      "Filename": "pool/main/h/hplip/libsane-hpaio_3.24.4+dfsg0-0ubuntu10.4_amd64.deb",
+      "SHA512": "4c9fc0135dff97546f10e2226b49bf7ad80fea0e0ef40f715a701997f809982aac91621611f8fb3864f32519db9c405f4c3b1f8696d0488e4576c4ac719d42eb",
+      "Version": "3.24.4+dfsg0-0ubuntu10.4"
     },
     "libsasl2-2": {
       "Filename": "pool/main/c/cyrus-sasl2/libsasl2-2_2.1.28+dfsg1-11ubuntu2.1_amd64.deb",
@@ -2377,14 +2417,14 @@
       "Version": "26.07.0-2ubuntu1.1"
     },
     "printer-driver-hpcups": {
-      "Filename": "pool/main/h/hplip/printer-driver-hpcups_3.24.4+dfsg0-0ubuntu10.3_amd64.deb",
-      "SHA512": "8c37d5c3e3fa24a97a80b45c46ee6d36034413df9524cceebeada8660f76c0baa8cc6a7cee712ea5d77553e95f9819650cc6c76b57c48eee968fcc171b356092",
-      "Version": "3.24.4+dfsg0-0ubuntu10.3"
+      "Filename": "pool/main/h/hplip/printer-driver-hpcups_3.24.4+dfsg0-0ubuntu10.4_amd64.deb",
+      "SHA512": "68fa53c305a86870cf7e846010966b876a13da26dd0c918a92bffd92b8405d6ec06d529afffd1781cd9704b1dec479dc225a32b33995ed0226d7309d98947263",
+      "Version": "3.24.4+dfsg0-0ubuntu10.4"
     },
     "printer-driver-postscript-hp": {
-      "Filename": "pool/main/h/hplip/printer-driver-postscript-hp_3.24.4+dfsg0-0ubuntu10.3_amd64.deb",
-      "SHA512": "b3e91b316bd56083f35125513e3bb5dec7b38455c463a2e446db454553dbdb331d400c419c0d90182260c303372564e918fd809c25be5db7482c117dfc60173d",
-      "Version": "3.24.4+dfsg0-0ubuntu10.3"
+      "Filename": "pool/main/h/hplip/printer-driver-postscript-hp_3.24.4+dfsg0-0ubuntu10.4_amd64.deb",
+      "SHA512": "908bef6657f1541f881ffcfc6913a11a65177cceb662fce3574b2aa72a24a005642e46feb091280f3fd9d6975d1312986c382ebaecd6a0cd1f67a7245ba0d66c",
+      "Version": "3.24.4+dfsg0-0ubuntu10.4"
     },
     "python3-distupgrade": {
       "Filename": "pool/main/u/ubuntu-release-upgrader/python3-distupgrade_26.10.16_all.deb",
@@ -2415,6 +2455,11 @@
       "Filename": "pool/main/p/pillow/python3-pil_12.3.0-1ubuntu2.1_amd64.deb",
       "SHA512": "c071254696afc3be4a2ea916cd4a74196bbf3a0e0eefabd09e305ed76ccca4f2172e8834ca176e54f4961135325bd9bc850006e758dba162347d2a93ca55e44a",
       "Version": "12.3.0-1ubuntu2.1"
+    },
+    "python3-pkg-resources": {
+      "Filename": "pool/main/s/setuptools/python3-pkg-resources_78.1.1-0.1ubuntu0.26.10.1_all.deb",
+      "SHA512": "96a82bbe92f26380fe78d6e7272d25f6b61d96de59b87460e939df0ba02580662327f31aae40230a1e3cdaaadfb5fd5422e95e9baa012dd709977a16f54cbdb8",
+      "Version": "78.1.1-0.1ubuntu0.26.10.1"
     },
     "python3-sss": {
       "Filename": "pool/main/s/sssd/python3-sss_2.12.0-4ubuntu4.1_amd64.deb",
@@ -2521,6 +2566,16 @@
       "SHA512": "1273c67bd7c88e9b7803f742d4e0569f3e28f19421c832cfcdc402d7b6f0fba791990931162ae9dfc31afdbb96597e5ef0e9923419c80f61b8dcf67032b7db5b",
       "Version": "1:26.10.16"
     },
+    "vim-common": {
+      "Filename": "pool/main/v/vim/vim-common_9.2.0858-1ubuntu2.1_all.deb",
+      "SHA512": "5df150fd8ea8e4681146c2d3ec67275298aeae909db40f7f5e226325f5b5149476e8874bfebd642011c626fb396843c8d239ae8adc03a3a27c361cccc9777151",
+      "Version": "2:9.2.0858-1ubuntu2.1"
+    },
+    "vim-tiny": {
+      "Filename": "pool/main/v/vim/vim-tiny_9.2.0858-1ubuntu2.1_amd64.deb",
+      "SHA512": "10bfc459f7d5f2aee7bd9457d9070584e672b42176032c3fc68ead7ffbc5f2bc27e17a91bd85faefd52a41ae610398c565caebaa8080b8f4fe2dbd5d39ac83b1",
+      "Version": "2:9.2.0858-1ubuntu2.1"
+    },
     "webp": {
       "Filename": "pool/universe/libw/libwebp/webp_1.6.0-0.1_amd64.deb",
       "SHA512": "83db200dd78a8b9d83f6ac7bdb489e722c1bfeeaa82b68a70b5f5d63ba61ba968848fb73313945f0dd77abb4ae85a8334d543fab76bfa6aa609ca2d951cae5f1",
@@ -2550,6 +2605,11 @@
       "Filename": "pool/restricted/n/nvidia-graphics-drivers-620/xserver-xorg-video-nvidia-620_620.73.04-0ubuntu0.26.10.1_amd64.deb",
       "SHA512": "eac06c7301779dc9afde7d6a2af0bd76738fb583a2e93bf6a7d08ea6daaddaaa1358bdbfc8e8d1d2ca03d95a021f59795dcd2b521e6c72a4068d4a79cafbbb0f",
       "Version": "620.73.04-0ubuntu0.26.10.1"
+    },
+    "xxd": {
+      "Filename": "pool/main/v/vim/xxd_9.2.0858-1ubuntu2.1_amd64.deb",
+      "SHA512": "1448d3ec8dfc9fbde71ede2cdb5f22bac62866e7def89277c69fcc1eb05fada0d8d46f1666a85230c46abe9c5bb790e7635995e8f5eb53c00ad302cd636d7868",
+      "Version": "2:9.2.0858-1ubuntu2.1"
     },
     "xz-utils": {
       "Filename": "pool/main/x/xz-utils/xz-utils_5.8.3-1ubuntu1_amd64.deb",

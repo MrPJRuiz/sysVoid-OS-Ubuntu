@@ -54,7 +54,8 @@ def targets(base):
         for title, relative in (("Battle.net", "Program Files (x86)/Battle.net/Battle.net Launcher.exe"),
                                 ("GOG GALAXY", "Program Files/GOG Galaxy/GalaxyClient.exe")):
             path = drive / relative
-            if path.is_file() and path.resolve().is_relative_to(drive.resolve()):
+            if (drive.resolve().is_relative_to(base.resolve()) and path.is_file()
+                    and path.resolve().is_relative_to(drive.resolve())):
                 key = hashlib.sha256(title.casefold().encode()).hexdigest()[:24]
                 found[key] = (path, title, True)
     return found
@@ -63,14 +64,15 @@ def targets(base):
 def icon_for(base, name):
     data = base / "home/.local/share"
     for entry in (data / "applications/wine").rglob("*.desktop"):
-        if entry.stem != name or entry.is_symlink() or entry.stat().st_size > 65536:
+        if (entry.stem != name or entry.is_symlink() or not entry.resolve().is_relative_to(base.resolve())
+                or not entry.is_file() or entry.stat().st_size > 65536):
             continue
         for line in entry.read_text(errors="replace").splitlines():
             if re.fullmatch(r"Icon=[A-Za-z0-9._-]+", line):
                 icon = line[5:]
                 for size in (256, 128, 64, 48, 32):
                     png = data / f"icons/hicolor/{size}x{size}/apps/{icon}.png"
-                    if png.is_file() and png.resolve().is_relative_to(data.resolve()):
+                    if png.is_file() and png.resolve().is_relative_to(data.resolve()) and data.resolve().is_relative_to(base.resolve()):
                         return str(png).replace("\\", "\\\\")
     return "application-x-ms-dos-executable"
 
@@ -94,8 +96,8 @@ def sync(base, applications, desktop, pin=None):
             path = folder / filename
             try:
                 with path.open("x") as out:
+                    os.fchmod(out.fileno(), 0o700)
                     out.write(text)
-                path.chmod(0o755)
                 if folder == desktop:
                     subprocess.run(["gio", "set", str(path), "metadata::trusted", "true"], check=False)
             except FileExistsError:

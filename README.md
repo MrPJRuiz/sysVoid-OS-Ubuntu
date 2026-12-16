@@ -2,6 +2,7 @@
 
 Independent operating system distribution project based on the official
 Ubuntu 26.10 Desktop amd64 release.
+Read the [security and privacy review](docs/SECURITY.md) before creating or sharing installation media.
 See [desktop updates](docs/UPDATES.md) for the offline upgrade set and sysvoid-python.
 
 
