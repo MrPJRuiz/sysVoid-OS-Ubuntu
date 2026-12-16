@@ -41,10 +41,11 @@ Different launch methods for a title can appear separately.
 
 ## Local weather in Theme Studio
 
-Turn on **Match daylight, rain and snow to a city**, search for a city,
+First-login setup offers a city search after Continue. Skip or close to keep the default without a lookup. Search only submits the typed city. Select a result and choose **Enable live weather** to start updates.
+
+In Theme Studio, turn on **Match daylight, rain and snow to a city**, search for a city,
 check its region and choose **Apply theme**. Choose **Off** under Density for
-lighting alone. Daylight warms the existing artwork, overcast skies cool it
-and night deepens the violet tones. The original moon and scenery remain.
+lighting alone. Four rooftop images follow local sunrise and sunset, with dawn and sunset shown within an hour of each event. Cloud cover adds a cool tint. Custom wallpapers keep their own image.
 Rain and snow use the existing particle effects. Full-screen games suspend
 the overlay on that monitor. Animation on battery remains optional.
 
@@ -53,7 +54,7 @@ using GeoNames data. While enabled, the desktop requests [current conditions](ht
 at the selected city's coordinates rounded to two decimals every 15 minutes.
 No GPS permission is needed. The city stays outside theme files. Disable the
 checkbox and apply to clear the selection and stop requests. Without recent
-data the desktop uses local daylight from 07:00 to 19:00 with no particles.
+data the desktop uses the computer clock with no particles. Dawn starts at 06:00, day at 08:00, sunset at 18:00 and night at 20:00.
 Review [provider terms](https://open-meteo.com/en/terms) before commercial distribution.
 
 ## Performance and maintenance

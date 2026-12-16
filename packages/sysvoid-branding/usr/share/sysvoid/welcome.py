@@ -1,9 +1,102 @@
 """First-login introduction. Closing it continues upstream setup."""
 from pathlib import Path
+import json
+import runpy
+from concurrent.futures import ThreadPoolExecutor
 import gi
 
 gi.require_version("Gtk", "4.0")
-from gi.repository import Gio, Gtk, Gdk
+from gi.repository import Gio, Gtk, Gdk, GLib
+
+
+def location(window):
+    """Ask once in the installed user's session. Closing always skips."""
+    helper = Path("/usr/bin/sysvoid-themes")
+    directory = Path("/usr/share/gnome-shell/extensions/rain@sysvoid.local/schemas")
+    if not helper.exists() or not (directory / "gschemas.compiled").exists():
+        window.close()
+        return
+    page = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+    for side in ("top", "bottom", "start", "end"):
+        getattr(page, "set_margin_" + side)(32)
+    title = Gtk.Label(label="Use your city for live wallpaper?", xalign=0)
+    title.add_css_class("intro")
+    page.append(title)
+    for line in ("See dawn, day, sunset and night, with rain or snow as the weather changes.",
+                 "Search sends your city name to Open-Meteo. If you enable weather, your desktop "
+                 "sends the city's approximate coordinates every 15 minutes. No GPS needed.",
+                 "Skip to keep your wallpaper. You can change this later in Theme Studio."):
+        label = Gtk.Label(label=line, xalign=0, wrap=True, max_width_chars=72)
+        label.add_css_class("detail")
+        page.append(label)
+    row = Gtk.Box(spacing=12)
+    entry = Gtk.Entry(placeholder_text="City or nearby town", hexpand=True, max_length=80)
+    search = Gtk.Button(label="Search")
+    row.append(entry)
+    row.append(search)
+    page.append(row)
+    choices = Gtk.ComboBoxText()
+    for cell in choices.get_cells():
+        cell.set_property("max-width-chars", 55)
+        cell.set_property("ellipsize", 3)
+    page.append(choices)
+    hint = Gtk.Label(label="Locations by GeoNames", xalign=0, wrap=True)
+    page.append(hint)
+    actions = Gtk.Box(spacing=12, halign=Gtk.Align.END)
+    skip = Gtk.Button(label="Skip")
+    skip.connect("clicked", lambda *_: window.close())
+    actions.append(skip)
+    use = Gtk.Button(label="Enable live weather", sensitive=False)
+    use.add_css_class("action")
+    actions.append(use)
+    page.append(actions)
+    pool = ThreadPoolExecutor(max_workers=1)
+
+    def complete(task):
+        search.set_sensitive(True)
+        entry.set_sensitive(True)
+        try:
+            matches = task.result()
+            for city in matches:
+                choices.append(json.dumps(city), city[0])
+            hint.set_text("Select your city above." if matches else "No results. Try a nearby town.")
+        except Exception:
+            hint.set_text("Search unavailable. Try again or skip and set it up later.")
+        return False
+
+    def lookup(*_):
+        name = entry.get_text().strip()
+        if len(name) < 2 or not search.get_sensitive():
+            hint.set_text("Enter at least two characters.")
+            return
+        choices.remove_all()
+        entry.set_sensitive(False)
+        search.set_sensitive(False)
+        hint.set_text("Finding cities…")
+        cities = runpy.run_path(str(helper))["cities"]
+        pool.submit(cities, name).add_done_callback(lambda task: GLib.idle_add(complete, task))
+
+    def enable(*_):
+        city = choices.get_active_id()
+        if not city:
+            return
+        source = Gio.SettingsSchemaSource.new_from_directory(
+            str(directory), Gio.SettingsSchemaSource.get_default(), False)
+        settings = Gio.Settings.new_full(source.lookup("org.sysvoid.rain", False), None, None)
+        if settings.set_string("city", city):
+            Gio.Settings.sync()
+            window.close()
+        else:
+            hint.set_text("Weather is unavailable on this account. Choose Skip to continue.")
+
+    entry.connect("changed", lambda *_: choices.remove_all())
+    entry.connect("activate", lookup)
+    search.connect("clicked", lookup)
+    choices.connect("changed", lambda *_: use.set_sensitive(choices.get_active_id() is not None))
+    use.connect("clicked", enable)
+    window.set_default_widget(None)
+    window.set_child(page)
+    entry.grab_focus()
 
 
 def activate(app):
@@ -55,7 +148,7 @@ def activate(app):
     footer.append(copy)
     button = Gtk.Button(label="Continue", valign=Gtk.Align.CENTER)
     button.add_css_class("action")
-    button.connect("clicked", lambda *_: window.close())
+    button.connect("clicked", lambda *_: location(window))
     footer.append(button)
     layout.append(footer)
     window.set_child(layout)

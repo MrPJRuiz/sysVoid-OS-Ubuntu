@@ -14,8 +14,8 @@ cd ~/sysvoid-ubuntu
 python3 tests/test-branding.py
 bash scripts/build-branding.sh ~/sysvoid-pkg-05
 cd ~/sysvoid-pkg-05
-sha256sum -c sysvoid-branding_0.1.0-5_all.deb.sha256
-dpkg-deb --info sysvoid-branding_0.1.0-5_all.deb
+sha256sum -c sysvoid-branding_0.1.0-6_all.deb.sha256
+dpkg-deb --info sysvoid-branding_0.1.0-6_all.deb
 ```
 
 Use only trusted artifacts. The sidecar checksum checks transfer integrity.
@@ -28,7 +28,7 @@ package to the guest or attach it as read-only media. Run these commands
 in the guest from the directory containing the package.
 
 ```bash
-sudo apt install ./sysvoid-branding_0.1.0-5_all.deb
+sudo apt install ./sysvoid-branding_0.1.0-6_all.deb
 sudo dpkg --verify sysvoid-branding
 readlink -f /etc/alternatives/default.plymouth
 sudo lsinitrd | grep sysvoid
@@ -81,3 +81,7 @@ the package also removes the conffile.
 
 Use the [live installer build](CUSTOMIZATION.md#live-installer) for
 the sysVoid OS installer title. For existing installations use the manual upgrade instructions above.
+
+## First login in 0.1.0-6
+
+Continue offers optional city weather when Theme Studio is installed. See [Local weather](UNIVERSAL.md#local-weather-in-theme-studio). Skip and window close both continue setup.

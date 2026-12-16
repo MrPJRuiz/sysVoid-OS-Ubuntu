@@ -22,6 +22,14 @@ class WeatherTest(unittest.TestCase):
                 self.assertEqual(result["effect"], expected)
                 self.assertEqual(result["day"], bool(day))
 
+    def test_solar_times(self):
+        forecast = api["forecast"]
+        data = dict(current=dict(weather_code=0, is_day=1, time=20000),
+                    daily=dict(sunrise=[17000], sunset=[60000]))
+        with patch.dict(forecast.__globals__, request=Mock(return_value=data)):
+            result = forecast(city)
+        self.assertEqual((result["sunrise"], result["sunset"]), (17000, 60000))
+
     def test_location(self):
         cities = api["cities"]
         row = dict(name="Boston", latitude=42.358, longitude=-71.059, country="US")

@@ -10,3 +10,4 @@ tests/windows/** text eol=lf
 packages/sysvoid-games/** text eol=lf
 tests/games/** text eol=lf
 packages/sysvoid-control/** text eol=lf
+packages/sysvoid-control/usr/share/backgrounds/**/*.png binary

@@ -5,6 +5,33 @@ import UPower from 'gi://UPowerGlib';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
+function scene(now, weather) {
+    if (weather) {
+        if (weather.sunrise && Math.abs(now - weather.sunrise) < 3600)
+            return 'dawn';
+        if (weather.sunset && Math.abs(now - weather.sunset) < 3600)
+            return 'sunset';
+        return weather.day ? 'day' : 'night';
+    }
+    const hour = new Date(now * 1000).getHours();
+    if (hour < 6 || hour >= 20)
+        return 'night';
+    return hour < 8 ? 'dawn' : hour < 18 ? 'day' : 'sunset';
+}
+
+function setScene(name) {
+    const base = 'file:///usr/share/backgrounds/sysvoid';
+    const bg = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
+    const uri = name ? base + '/' + name + '.png' : base + '.png';
+    if (!Gio.File.new_for_uri(uri).query_exists(null))
+        return;
+    for (const key of ['picture-uri', 'picture-uri-dark']) {
+        const old = bg.get_string(key);
+        if (old !== uri && (old === base + '.png' || old.startsWith(base + '/')))
+            bg.set_string(key, uri);
+    }
+}
+
 export default class Rain extends Extension {
     enable() {
         this.settings = this.getSettings();
@@ -54,6 +81,7 @@ export default class Rain extends Extension {
                 });
             } catch {
                 this.conditions = null;
+                this.reset();
             }
         }
         return GLib.SOURCE_CONTINUE;
@@ -80,19 +108,21 @@ export default class Rain extends Extension {
                 this.refresh = GLib.timeout_add_seconds(GLib.PRIORITY_LOW, 900, () => this.updateWeather());
             }
         }
-        const age = GLib.get_real_time() / 1e6 - this.conditions?.time;
+        const now = GLib.get_real_time() / 1e6;
+        const age = now - this.conditions?.time;
         const current = age >= -900 && age < 3600 ? this.conditions : null;
         this.effect = city ? current?.effect ?? 'Still' : this.settings.get_string('effect');
-        const daylight = current ? current.day : (new Date().getHours() >= 7 && new Date().getHours() < 19);
-        const sky = daylight ? (current?.cloudy ? '#8996b8' : '#ffcc99') : '#120d31';
-        const horizon = daylight ? '#7bcaff' : '#332060';
+        if (city || this.lastScene) {
+            this.lastScene = city ? scene(now, current) : null;
+            setScene(this.lastScene);
+        }
         const density = this.settings.get_int('density');
         // Prefer static art on guests without a DRM render node. A manual density wins.
         const software = !GLib.file_test('/dev/dri/renderD128', GLib.FileTest.EXISTS);
         const motion = density && this.effect !== 'Still' &&
             !(software && !this.settings.get_user_value('density')) &&
             (!this.power.on_battery || this.settings.get_boolean('battery'));
-        if ((!motion && !city) || Main.overview.visible)
+        if ((!motion && !current?.cloudy) || Main.overview.visible)
             return;
         for (const monitor of Main.layoutManager.monitors) {
             if (global.display.get_monitor_in_fullscreen(monitor.index))
@@ -102,9 +132,9 @@ export default class Rain extends Extension {
             actor.set_size(monitor.width, monitor.height);
             // GNOME 51 keeps this group beneath the desktop icons and all clients.
             Main.layoutManager._backgroundGroup.add_child(actor);
-            if (city) {
-                const light = new St.Widget({reactive: false, opacity: daylight ? 78 : 45,
-                    style: `background-gradient-direction:vertical; background-gradient-start:${sky}; background-gradient-end:${horizon};`});
+            if (current?.cloudy) {
+                const light = new St.Widget({reactive: false, opacity: current.day ? 100 : 50,
+                    style: `background-gradient-direction:vertical; background-gradient-start:#293755; background-gradient-end:#687495;`});
                 light.set_size(monitor.width, monitor.height);
                 actor.add_child(light);
             }
