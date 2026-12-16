@@ -15,6 +15,33 @@ spec.loader.exec_module(image)
 
 
 class ImageTests(unittest.TestCase):
+    def test_optical_shutdown(self):
+        script = image.THEME / "live/usr/share/sysvoid-installer/check-optical.sh"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            model = root / "sys/class/block/sr0/device/model"
+            model.parent.mkdir(parents=True)
+            (root / "proc").mkdir()
+            (root / "etc").mkdir()
+            def check(code):
+                self.assertEqual(subprocess.run(["sh", script, tmp]).returncode, code)
+            check(0)
+            (root / "proc/cmdline").write_text("boot=casper quiet\n")
+            (root / "proc/mounts").write_text("/dev/sr0 /cdrom iso9660 ro 0 0\n")
+            check(0)
+            model.write_text("DVD RW\n")
+            check(0)
+            model.write_text("QEMU DVD-ROM    \n")
+            check(1)
+            (root / "proc/cmdline").write_text("boot=casper persistent\n")
+            check(0)
+            (root / "proc/cmdline").write_text("boot=casper\n")
+            (root / "etc/casper.conf").write_text("ROOTSNAP=/dev/vdb1\n")
+            check(0)
+            (root / "etc/casper.conf").write_text("")
+            (root / "proc/mounts").write_text("/dev/sdb1 /cdrom iso9660 ro 0 0\n")
+            check(0)
+
     def test_browser(self):
         browser = image.THEME / "browser"
         with self.assertRaisesRegex(ValueError, "Chrome checksum"):

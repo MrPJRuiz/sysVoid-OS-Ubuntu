@@ -87,3 +87,17 @@ the automatic probe still exercises rendering and leaves qualification open.
 The optional SYSVOID_PROBE_DXGI_INDEX variable selects a numeric DXGI
 adapter for standalone render12 tests. The collector ignores this variable
 because Vulkan and DXGI can enumerate adapters in different orders.
+
+## Offline startup and live shutdown
+
+The sysVoid GeoClue service override limits startup to 20 seconds per
+attempt and retries failures after two seconds. The unit permits three
+starts in 120 seconds. Persistent faults remain visible in the system
+report. Check the journal with `journalctl -b -u geoclue`. This does not
+turn on location sharing or change the provider configuration.
+
+For nonpersistent live sessions booted from a QEMU optical drive, the
+live service leaves the image mounted through shutdown to avoid reads
+after ejection. Use the VM tool's one-time DVD boot or detach the ISO
+after poweroff. Physical discs, USB, persistent sessions and unknown
+devices retain Ubuntu's shutdown handler.
