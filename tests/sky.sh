@@ -3,7 +3,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 js=$(mktemp --suffix=.js)
-trap 'rm -f "$js"' EXIT
+trap 'rm -f "$js" "$js.a.png" "$js.b.png"' EXIT
 sed -n '1p; /^function scene/,/^export default/{ /^export default/!p; }' packages/sysvoid-control/usr/share/gnome-shell/extensions/rain*/extension.js > "$js"
 cat >> "$js" <<'JS'
 function check(value) { if (!value) throw Error('Sky test failed'); }
@@ -33,6 +33,27 @@ const St = {DrawingArea: class {
     set_position(x,y) {check(Number.isFinite(x+y));}
 }};
 const actor={add_child:a=>a.queue_repaint()};
+const base = 'file:///usr/share/backgrounds/sysvoid';
+const monitor = {width:1672,height:941};
+check(!mugPosition(monitor, 'file:///custom.png', 'scaled'));
+check(!mugPosition({width:900,height:1600}, base+'.png', 'zoom'));
+for (const suffix of ['', ...Object.keys(palettes).map(n => '/' + n)]) {
+    const uri = base + suffix + '.png';
+    const pos = mugPosition(monitor, uri, 'scaled');
+    check(pos.x === 1452 && pos.y === 559);
+    const wide = mugPosition({width:2200,height:941}, uri, 'scaled');
+    check(wide.x === 1716 && wide.y === 559);
+    let area;
+    const tick = mugSteam({add_child:a=>{area=a;}}, pos);
+    if (!suffix) {
+        tick(0.1);
+        area.surface.writeToPNG(ARGV[0]);
+        area.set_size(164,184);
+        tick(0.2);
+        area.surface.writeToPNG(ARGV[1]);
+    }
+    for (let i=0;i<60;i++) tick(0.1);
+}
 for (const name of Object.keys(palettes)) {
     for (const wet of [true,false]) {
         const tick=skyMotion(actor,{width:1920,height:1080},name,wet);
@@ -41,6 +62,11 @@ for (const name of Object.keys(palettes)) {
         check((frames>0) === (!wet && ['sun','night'].includes(name)));
     }
 }
-print('PASS sky motion, Cairo rendering and color restoration');
+print('PASS mug placement and steam, sky motion, Cairo rendering and color restoration');
 JS
-gjs -m "$js"
+gjs -m "$js" "$js.a.png" "$js.b.png"
+if cmp -s "$js.a.png" "$js.b.png"; then
+    echo "Steam frames did not change" >&2
+    exit 1
+fi
+echo "PASS distinct steam frames"

@@ -72,6 +72,65 @@ function sprite(parent, width, height, paint) {
     return area;
 }
 
+// All six 1672 x 941 rooftop paintings share the same mug rim.
+function mugPosition(m, uri, mode) {
+    const base = 'file:///usr/share/backgrounds/sysvoid';
+    if (uri !== base + '.png' &&
+        !Object.keys(palettes).some(name => uri === base + '/' + name + '.png'))
+        return null;
+    const sx = m.width / 1672;
+    const sy = m.height / 941;
+    const scale = {scaled: Math.min(sx, sy), zoom: Math.max(sx, sy),
+        stretched: 1, centered: 1}[mode];
+    if (!scale)
+        return null;
+    const dx = mode === 'stretched' ? sx : scale;
+    const dy = mode === 'stretched' ? sy : scale;
+    const x = m.width / 2 + (1452 - 836) * dx;
+    const y = m.height / 2 + (559 - 470.5) * dy;
+    return x < m.width && y < m.height ? {x, y, dx, dy} : null;
+}
+
+function mugSteam(actor, pos) {
+    if (!pos)
+        return null;
+    const {x, y, dx, dy} = pos;
+    let time = 0;
+    let next = 0;
+    const steam = sprite(actor, Math.ceil(164 * dx), Math.ceil(184 * dy), cr => {
+        cr.scale(dx, dy);
+        cr.translate(44, 184);
+        // Traveling bands of vapor follow the painted plume and disperse aloft.
+        for (let j = 0; j < 2; j++) {
+            const fade = new Cairo.LinearGradient(0, 0, 0, -180);
+            for (let k = 0; k <= 12; k++) {
+                const h = k / 12;
+                const pulse = 0.62 + 0.38 * Math.sin(14 * h - time * 2.3 + j);
+                fade.addColorStopRGBA(h, 0.98, 0.91, 1, 0.32 * pulse * Math.sin(Math.PI * h));
+            }
+            cr.setSource(fade);
+            for (let side = 0; side < 2; side++) {
+                for (let k = 0; k <= 48; k++) {
+                    const h = (side ? 48 - k : k) / 48;
+                    const phase = h * 15 - time * 1.8 + j * 2;
+                    const drift = h * (60 + 19 * Math.sin(phase)) + 8 * j;
+                    const width = (3 + h * 9) * (1 + 0.35 * Math.cos(phase));
+                    cr.lineTo(drift + (side ? width : -width), -180 * h);
+                }
+            }
+            cr.fill();
+        }
+    });
+    steam.set_position(Math.round(x - 44 * dx), Math.round(y - 184 * dy));
+    return elapsed => {
+        time += Math.min(elapsed, 0.2);
+        if (time >= next) {
+            steam.queue_repaint();
+            next = time + 0.09;
+        }
+    };
+}
+
 function skyMotion(actor, m, name, wet) {
     let clock = 0;
     const clouds = [];
@@ -157,6 +216,20 @@ export default class Rain extends Extension {
         };
         for (const key of ['city', 'density', 'battery', 'effect', 'match-colors'])
             watch(this.settings, 'changed::' + key);
+        this.background = new Gio.Settings({schema_id: 'org.gnome.desktop.background'});
+        this.ui = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        // Defer changes made by setScene itself until the current reset finishes.
+        const changed = () => {
+            if (!this.pending)
+                this.pending = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+                    this.pending = 0;
+                    this.reset();
+                    return GLib.SOURCE_REMOVE;
+                });
+        };
+        for (const key of ['picture-uri', 'picture-uri-dark', 'picture-options'])
+            this.signals.push([this.background, this.background.connect('changed::' + key, changed)]);
+        this.signals.push([this.ui, this.ui.connect('changed::color-scheme', changed)]);
         watch(this.power, 'notify::on-battery');
         watch(Main.layoutManager, 'monitors-changed');
         watch(global.display, 'in-fullscreen-changed');
@@ -235,7 +308,10 @@ export default class Rain extends Extension {
         const density = this.settings.get_int('density');
         // Prefer static art on guests without a DRM render node. A manual density wins.
         const software = !GLib.file_test('/dev/dri/renderD128', GLib.FileTest.EXISTS);
-        const motion = density && (current || this.effect !== 'Still') &&
+        const dark = this.ui.get_string('color-scheme') === 'prefer-dark';
+        const uri = this.background.get_string(dark ? 'picture-uri-dark' : 'picture-uri');
+        const mode = this.background.get_string('picture-options');
+        const motion = density &&
             !(software && !this.settings.get_user_value('density')) &&
             (!this.power.on_battery || this.settings.get_boolean('battery'));
         if ((!motion && !current?.cloudy) || Main.overview.visible)
@@ -259,6 +335,7 @@ export default class Rain extends Extension {
                 this.layers.push({actor, drops, monitor});
                 continue;
             }
+            const steam = mugSteam(actor, mugPosition(monitor, uri, mode));
             const sky = current ? skyMotion(actor, monitor, this.lastScene, current.cloudy) : null;
             const count = this.effect === 'Still' ? 0 : Math.min(180, Math.round(monitor.width * monitor.height / 27000) * density);
             for (let i = 0; i < count; i++) {
@@ -274,7 +351,7 @@ export default class Rain extends Extension {
                 drops.push({streak, speed, x: Math.random() * monitor.width,
                     y: Math.random() * monitor.height});
             }
-            this.layers.push({actor, drops, monitor, sky});
+            this.layers.push({actor, drops, monitor, sky, steam});
         }
         if (!motion || !this.layers.length)
             return;
@@ -304,10 +381,15 @@ export default class Rain extends Extension {
         }
         let active = false;
         let flying = false;
-        for (const {actor, drops, sky, monitor: m} of this.layers) {
+        let steaming = false;
+        for (const {actor, drops, sky, steam, monitor: m} of this.layers) {
             if (!actor.visible)
                 continue;
             active = true;
+            if (steam) {
+                steaming = true;
+                steam(elapsed);
+            }
             if (sky?.(this.effect === 'Still' ? Math.min(1, elapsed) : dt))
                 flying = true;
             for (const d of drops) {
@@ -331,7 +413,7 @@ export default class Rain extends Extension {
             }
         }
         const interval = !active ? 800 : flying || this.effect !== 'Still' ? 50 :
-            ['sun', 'night'].includes(this.lastScene) ? 750 : 125;
+            steaming ? 100 : ['sun', 'night'].includes(this.lastScene) ? 750 : 125;
         this.timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, interval, () => {
             this.timer = 0;
             this.schedule();
@@ -340,6 +422,10 @@ export default class Rain extends Extension {
     }
 
     disable() {
+        if (this.pending)
+            GLib.Source.remove(this.pending);
+        this.pending = 0;
+        this.background = this.ui = null;
         for (const [obj, id] of this.signals)
             obj.disconnect(id);
         this.clear();
