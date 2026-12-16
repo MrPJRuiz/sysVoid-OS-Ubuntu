@@ -1,0 +1,9 @@
+Package: sysvoid-control
+Version: 0.1.0-1
+Section: admin
+Priority: optional
+Architecture: all
+Maintainer: sysVoid OS <packages@sysvoid.invalid>
+Depends: python3, python3-gi, gir1.2-gtk-4.0, timeshift, deja-dup, pkexec, zenity
+Description: sysVoid Control Center, recovery and software management
+ Provides desktop and gaming controls, system snapshots and update tools.

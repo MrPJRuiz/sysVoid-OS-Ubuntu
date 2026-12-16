@@ -19,7 +19,7 @@ for file in "$PWD"/updates/*.deb; do
         fi
     elif [ "$name" != sysvoid-python ]; then
         grep -Fxq "$name" additions || continue
-        case "$name" in gcc-16|g++-16|make) set -- "$@" "$file"; continue ;; esac
+        case "$name" in gcc-16|g++-16|make|deja-dup|timeshift) set -- "$@" "$file"; continue ;; esac
         echo "$name" >> "$state/restore"
     fi
     set -- "$@" "$file"

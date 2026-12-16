@@ -16,6 +16,8 @@ if [ -d "$target/curtin/windows" ]; then
 fi
 if [ -f "$target/curtin/apply-updates.sh" ]; then
     curtin in-target --target="$target" -- /bin/sh /curtin/apply-updates.sh
+    curtin in-target --target="$target" -- dpkg --install /curtin/sysvoid-control.deb
+    rm -- "$target/curtin/sysvoid-control.deb"
     rm -- "$target/curtin/updates/"*.deb
     rmdir "$target/curtin/updates"
     rm -- "$target/curtin/additions" "$target/curtin/apply-updates.sh"

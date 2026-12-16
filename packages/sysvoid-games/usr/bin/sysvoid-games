@@ -83,11 +83,20 @@ def select_device(devices, index):
     return {"DXVK_FILTER_DEVICE_NAME": name, "VKD3D_FILTER_DEVICE_NAME": name}
 
 
+def shader_cache(env, base):
+    folder = base / "shader-cache"
+    folder.mkdir(mode=0o700, exist_ok=True)
+    if folder.is_symlink() or folder.stat().st_uid != os.getuid():
+        raise ValueError("Invalid shader cache directory")
+    for key in ("VKD3D_SHADER_CACHE_PATH", "MESA_SHADER_CACHE_DIR"):
+        env.setdefault(key, str(folder))
+
+
 def performance(args, env, preset, metrics):
     if preset == "boost":
         args = ["/usr/games/gamemoderun", *args]
     if metrics or preset == "quiet":
-        settings = ["fps", "frametime", "cpu_stats", "gpu_stats", "ram", "frame_timing",
+        settings = ["fps", "frametime", "cpu_stats", "gpu_stats", "cpu_temp", "gpu_temp", "vram", "ram", "frame_timing",
                     "position=top-left", "fps_color=BBFF36", "frametime_color=BBFF36"]
         if preset == "quiet":
             settings.append("fps_limit=40")
@@ -260,6 +269,7 @@ def main():
                 for key in ("DXVK_FILTER_DEVICE_UUID", "VKD3D_VULKAN_DEVICE"):
                     env.pop(key, None)
                 env.update(filters)
+            shader_cache(env, base)
             env["DXVK_LOG_PATH"] = str(base)
             env["VKD3D_LOG_FILE"] = str(base / "vkd3d.log")
             if opt.hud:

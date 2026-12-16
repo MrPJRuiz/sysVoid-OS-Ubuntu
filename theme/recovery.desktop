@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=sysVoid System Recovery
+Comment=Open Timeshift from the live USB
+Exec=/bin/sh /usr/share/sysvoid-installer/recovery.sh
+Icon=drive-harddisk
+Categories=System;

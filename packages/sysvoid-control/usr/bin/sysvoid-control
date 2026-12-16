@@ -1,0 +1,236 @@
+#!/usr/bin/python3 -I
+"""Control Center for the sysVoid desktop."""
+import os
+from pathlib import Path
+import platform
+import shutil
+import subprocess
+import sys
+import threading
+
+HELPER = "/usr/lib/sysvoid/maintenance"
+CATALOG = {"vlc": "VLC media player", "obs-studio": "OBS Studio", "libreoffice": "LibreOffice",
+           "gimp": "GIMP image editor", "7zip": "7-Zip command line", "flatpak": "Flatpak",
+           "gufw": "Firewall settings"}
+SECTIONS = ("Overview", "Recovery", "Updates", "Gaming", "Windows", "Desktop", "Software")
+LOGS = Path.home() / ".local/state/sysvoid-control"
+
+
+def main():
+    import gi
+    gi.require_version("Gtk", "4.0")
+    gi.require_version("Gdk", "4.0")
+    from gi.repository import Gdk, Gio, GLib, Gtk
+    app = Gtk.Application(application_id="org.sysvoid.Control", flags=Gio.ApplicationFlags.NON_UNIQUE)
+
+    def activate(application):
+        win = Gtk.ApplicationWindow(application=application, title="sysVoid Control Center")
+        win.set_default_size(920, 610)
+        style = Gtk.CssProvider()
+        style.load_from_data(b"""
+        window {background:#110d1a;color:#faf7ff;}
+        .rail {background:#1c1629;padding:22px;}
+        .heading {font-size:28px;font-weight:800;}
+        .brand {color:#bbff36;font-weight:800;font-size:15px;}
+        .note {color:#cbbede;}
+        .card {background:#221b31;border-radius:13px;padding:15px;}
+        button {background:#3c2b57;color:white;padding:10px 15px;border-radius:9px;}
+        button:hover {background:#723ead;}
+        button.active {background:#bbff36;color:#181024;font-weight:bold;}
+        button:focus-visible {outline:2px solid #da94ff;}
+        """)
+        Gtk.StyleContext.add_provider_for_display(Gdk.Display.get_default(), style, 600)
+
+        def box(vertical=True, gap=12):
+            return Gtk.Box(orientation=Gtk.Orientation.VERTICAL if vertical else Gtk.Orientation.HORIZONTAL,
+                           spacing=gap)
+
+        def label(text, css="note"):
+            obj = Gtk.Label(label=text, xalign=0, wrap=True, hexpand=True)
+            obj.add_css_class(css)
+            return obj
+
+        def button(name, callback):
+            obj = Gtk.Button(label=name, valign=Gtk.Align.CENTER)
+            obj.connect("clicked", lambda *_: callback())
+            return obj
+
+        body = box(False, 0)
+        win.set_child(body)
+        rail = box()
+        rail.add_css_class("rail")
+        rail.set_hexpand(False)
+        rail.set_size_request(194, -1)
+        body.append(rail)
+        mascot = Gtk.Image.new_from_file("/usr/share/pixmaps/sysvoid-mascot.svg")
+        mascot.set_pixel_size(88)
+        rail.append(mascot)
+        rail.append(label("sysVoid OS", "brand"))
+        panel = box()
+        for edge in ("top", "bottom", "start", "end"):
+            getattr(panel, "set_margin_" + edge)(24)
+        body.append(panel)
+        panel.set_hexpand(True)
+        title = label("", "heading")
+        panel.append(title)
+        scroll = Gtk.ScrolledWindow(vexpand=True, hscrollbar_policy=Gtk.PolicyType.NEVER)
+        panel.append(scroll)
+        footer = box(False)
+        status = label("Ready")
+        footer.append(status)
+        panel.append(footer)
+        busy = False
+
+        def launch(*args):
+            try:
+                subprocess.Popen(args)
+            except OSError as error:
+                status.set_text(str(error))
+
+        def show_logs():
+            LOGS.mkdir(parents=True, exist_ok=True)
+            launch("xdg-open", str(LOGS))
+        footer.append(button("Logs", show_logs))
+
+        def task(name, args, question=None):
+            nonlocal busy
+            if busy:
+                status.set_text("Wait for the current task to finish.")
+                return
+            if question and subprocess.run(["zenity", "--question", "--default-cancel",
+                                            "--no-markup", "--text=" + question]).returncode:
+                return
+            busy = True
+            status.set_text(name + " in progress…")
+
+            def finish(text, path):
+                nonlocal busy
+                busy = False
+                status.set_text(text)
+                if path:
+                    launch("zenity", "--text-info", "--title=" + name, "--filename=" + str(path),
+                           "--width=810", "--height=530")
+                return False
+
+            def worker():
+                import tempfile
+                try:
+                    LOGS.mkdir(parents=True, exist_ok=True)
+                    with tempfile.NamedTemporaryFile(dir=LOGS, suffix=".log", delete=False) as stream:
+                        result = subprocess.run(args, stdout=stream, stderr=subprocess.STDOUT)
+                    text = "Finished" if result.returncode == 0 else "Review results or cancellation"
+                    GLib.idle_add(finish, name + " · " + text, stream.name)
+                except OSError as error:
+                    GLib.idle_add(finish, str(error), None)
+            threading.Thread(target=worker, daemon=True).start()
+
+        def maintenance(name, op, question=None, packages=()):
+            task(name, ["pkexec", HELPER, op, *packages], question)
+
+        def layout(wide):
+            schema = "org.gnome.shell.extensions.dash-to-dock"
+            for key, value in (("dock-position", "BOTTOM"), ("extend-height", str(wide).lower()),
+                               ("dock-fixed", "true"), ("dash-max-icon-size", "38" if wide else "44")):
+                if subprocess.run(["gsettings", "set", schema, key, value]).returncode:
+                    status.set_text("Dock settings unavailable.")
+                    return
+            status.set_text("Desktop layout applied")
+
+        tabs = {}
+        def select(section):
+            title.set_text(section)
+            for key, obj in tabs.items():
+                (obj.add_css_class if section == key else obj.remove_css_class)("active")
+            page = box()
+            scroll.set_child(page)
+
+            def row(description, name, callback):
+                card = box(False)
+                card.add_css_class("card")
+                card.append(label(description))
+                card.append(button(name, callback))
+                page.append(card)
+
+            def tool(description, name, *args):
+                if shutil.which(args[0]):
+                    row(description, name, lambda: launch(*args))
+
+            if section == "Overview":
+                page.append(label("sysVoid OS   /   26.10    •    Kernel " + platform.release(), "brand"))
+                free = shutil.disk_usage("/").free // 1024**3
+                row(f"{free} GiB free on the system disk. Check installed software, Secure Boot and Vulkan.",
+                    "Run checks", lambda: task("System report", ["sysvoid-report"]))
+                tool("Wi-Fi, wired connections and VPN", "Network", "gnome-control-center", "network")
+                tool("Volumes, partitions and disk health", "Disks", "gnome-disks")
+                tool("Users, privacy, audio and devices", "All settings", "gnome-control-center")
+            elif section == "Recovery":
+                page.append(label("System snapshots and personal backups are separate.", "brand"))
+                tool("Choose a snapshot disk, set a schedule or restore a previous system.", "Timeshift", "timeshift-launcher")
+                row("Create a system restore point. The first snapshot can take several gigabytes.",
+                    "Snapshot", lambda: maintenance("Snapshot", "snapshot",
+                    "Use the Timeshift destination or the ext4 system disk if unconfigured? Personal files need a separate backup."))
+                tool("Schedule encrypted backups of your home folder to another drive.", "Backups", "deja-dup")
+                page.append(label("If startup fails, choose Advanced options in GRUB and try the previous kernel or recovery mode."))
+            elif section == "Updates":
+                row("Refresh signed repositories and list available packages.", "Check", lambda:
+                    maintenance("Available updates", "check"))
+                row("Create a restore point before upgrading APT packages. Review held packages in the log.",
+                    "Update", lambda: maintenance("System update", "update",
+                    "Create a Timeshift snapshot, then apply available APT upgrades without removals?"))
+                tool("Review snap updates separately.", "App Center", "snap", "run", "snap-store")
+                page.append(label("Bundled GE-Proton, Wine, developer tools and graphics translation libraries need separate releases."))
+            elif section == "Gaming":
+                tool("Games, Steam, Windows shortcuts, controllers and GPU drivers.", "Gaming Center", "sysvoid-gaming-center")
+                row("Inspect Vulkan devices and loaded drivers.", "GPU report",
+                    lambda: task("Vulkan devices", ["sysvoid-games", "--list-gpus"]))
+                row("Run both architectures in a separate diagnostic Wine profile. This may take several minutes.",
+                    "Test DX12", lambda: task("Direct3D 12", ["sysvoid-games", "--profile", "diagnostics", "--check"]))
+                tool("Resolution, refresh rate and supported display features.", "Displays", "gnome-control-center", "display")
+                tool("Performance and battery settings.", "Power", "gnome-control-center", "power")
+            elif section == "Windows":
+                (Path.home() / ".local/share/sysvoid/windows").mkdir(exist_ok=True, parents=True)
+                tool("Install a trusted Windows EXE or MSI in its own profile.", "Install", "sysvoid-windows", "open")
+                tool("Launch, repair, remove or back up Windows programs.", "Manage", "sysvoid-app-manager")
+                tool("Access your Windows profile folders.", "Browse", "xdg-open",
+                     str(Path.home() / ".local/share/sysvoid/windows"))
+            elif section == "Desktop":
+                row("Compact floating dock with larger icons.", "sysVoid", lambda: layout(False))
+                row("Full-width taskbar pinned to the bottom edge.", "Taskbar", lambda: layout(True))
+                tool("Wallpaper, light and dark modes and accent colors.", "Appearance", "gnome-control-center", "background")
+                tool("Audio devices and alert sounds.", "Sound", "gnome-control-center", "sound")
+                folder = Path.home() / ".config/autostart"
+                folder.mkdir(exist_ok=True, parents=True)
+                tool("Manage personal startup entries.", "Startup folder", "xdg-open", str(folder))
+            elif section == "Software":
+                page.append(label("Select Ubuntu applications to install from your package sources.", "brand"))
+                options = {}
+                for pkg, name in CATALOG.items():
+                    options[pkg] = Gtk.CheckButton(label=name)
+                    page.append(options[pkg])
+                def install():
+                    selected = [key for key, obj in options.items() if obj.get_active()]
+                    if not selected:
+                        status.set_text("Select at least one application.")
+                        return
+                    maintenance("Software installation", "install",
+                                "Install these packages and their dependencies? " + ", ".join(selected), selected)
+                page.append(button("Install selected", install))
+                tool("Get Discord from the Snap Store.", "Discord", "xdg-open", "snap://discord")
+                tool("Browse additional apps.", "App Center", "snap", "run", "snap-store")
+                tool("Install an EXE or MSI.", "Windows Apps", "sysvoid-windows", "open")
+                tool("Steam and local games.", "Games", "sysvoid-gaming-center")
+
+        for section in SECTIONS:
+            tabs[section] = button(section, lambda name=section: select(name))
+            rail.append(tabs[section])
+        initial = sys.argv[1].title() if len(sys.argv) == 2 else "Overview"
+        select(initial if initial in tabs else "Overview")
+        win.connect("close-request", lambda *_: busy)
+        win.present()
+    app.connect("activate", activate)
+    return app.run([sys.argv[0]])
+
+
+if __name__ == "__main__":
+    os.umask(0o077)
+    sys.exit(main())

@@ -46,6 +46,14 @@ class Manager(unittest.TestCase):
         (self.links / "Startup/Ignore.lnk").touch()
         self.assertEqual(manager["targets"](self.base), {})
 
+    def test_inventory_separates_profiles(self):
+        (self.links / "Test.lnk").touch()
+        manager["backup"](self.base, self.base.parent / "proton-test")
+        (self.base.parent / "proton-test/umu").touch()
+        rows = manager["inventory"](self.base.parent)
+        self.assertEqual([(r[1], r[2]) for r in rows],
+                         [("proton-test", "GE-Proton"), ("test", "Wine")])
+
     def test_msi_registry(self):
         guid = "{323020A8-0868-4982-8608-122298945ACB}"
         for branch in ("", "Wow6432Node\\\\"):

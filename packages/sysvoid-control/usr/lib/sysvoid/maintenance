@@ -1,0 +1,72 @@
+#!/usr/bin/python3 -I
+"""Fixed privileged operations. Never accept executable paths or shell text."""
+import fcntl
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+APPS = {"vlc", "obs-studio", "libreoffice", "gimp", "7zip", "flatpak", "gufw"}
+CONFIG = Path("/etc/timeshift/timeshift.json")
+
+
+def snapshot_args(reason):
+    args = ["timeshift", "--create", "--scripted", "--comments", "sysVoid " + reason, "--tags", "O"]
+    configured = json.loads(CONFIG.read_text()).get("backup_device_uuid") if CONFIG.exists() else None
+    stats = os.statvfs("/")
+    free = stats.f_bavail * stats.f_frsize
+    reserve = 5 * 1024**3
+    if free < reserve:
+        raise ValueError("Keep at least 5 GiB available on the system disk.")
+    if not configured:
+        fs = subprocess.check_output(["findmnt", "-nro", "FSTYPE", "/"], text=True).strip()
+        device = subprocess.check_output(["findmnt", "-nro", "SOURCE", "/"], text=True).strip()
+        if fs != "ext4" or not device.startswith("/dev/"):
+            raise ValueError("Select a Timeshift destination first.")
+        used = (stats.f_blocks - stats.f_bfree) * stats.f_frsize
+        if free < used + reserve:
+            raise ValueError("Configure a separate Timeshift disk or free space for a full copy and 5 GiB reserve.")
+        args += ["--snapshot-device", device, "--rsync"]
+    return args
+
+
+def perform(action, packages):
+    if action == "install":
+        if not packages or not set(packages) <= APPS:
+            raise ValueError("Invalid catalog selection")
+    elif packages or action not in {"snapshot", "update", "driver", "check"}:
+        raise ValueError("Invalid maintenance operation")
+    def run(*args):
+        print("Running", *args, flush=True)
+        subprocess.run(args, check=True, stdin=subprocess.DEVNULL)
+    if action in ("update", "check", "install", "driver"):
+        run("apt-get", "-o", "APT::Update::Error-Mode=any", "update")
+    if action == "check":
+        run("apt", "list", "--upgradable")
+        return
+    if action == "install":
+        run("apt-get", "--no-remove", "-y", "install", *packages)
+        return
+    run(*snapshot_args("before " + action if action != "snapshot" else "manual"))
+    if action == "driver":
+        run("ubuntu-drivers", "install", "--no-oem", "nvidia")
+    if action == "update":
+        run("apt-get", "-y", "--no-remove", "-o", "Dpkg::Options::=--force-confold", "upgrade")
+    if Path("/run/reboot-required").exists():
+        print("Restart required.")
+
+
+if __name__ == "__main__":
+    if os.geteuid() or len(sys.argv) < 2:
+        sys.exit("Administrator authorization and a task are required")
+    os.chdir("/")
+    os.environ.clear()
+    os.environ.update(PATH="/usr/sbin:/usr/bin:/sbin:/bin", HOME="/root", LANG="C.UTF-8",
+                      DEBIAN_FRONTEND="noninteractive")
+    try:
+        with open("/run/sysvoid-control.lock", "a") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            perform(sys.argv[1], sys.argv[2:])
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        sys.exit(str(error))

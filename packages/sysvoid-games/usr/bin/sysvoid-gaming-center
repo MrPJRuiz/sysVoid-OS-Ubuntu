@@ -76,6 +76,14 @@ def recommended_nvidia(report):
     return None
 
 
+def windows_shortcuts(directory):
+    manager = Path("/usr/bin/sysvoid-app-manager")
+    if not manager.is_file():
+        return []
+    tools = runpy.run_path(str(manager))
+    return [row for row in tools["inventory"](directory) if row[3] == "shortcut"]
+
+
 def main():
     import gi
     gi.require_version("Gdk", "4.0")
@@ -180,7 +188,10 @@ def main():
 
             def install():
                 try:
-                    launch(["/usr/bin/pkexec", "/usr/bin/ubuntu-drivers", "install", "--no-oem", "nvidia"],
+                    helper = "/usr/lib/sysvoid/maintenance"
+                    args = [helper, "driver"] if Path(helper).exists() else [
+                        "/usr/bin/ubuntu-drivers", "install", "--no-oem", "nvidia"]
+                    launch(["/usr/bin/pkexec", *args],
                            lambda: status.set_text("Driver command finished. Check the log and restart if drivers changed."))
                     window.close()
                 except OSError as error:
@@ -189,6 +200,8 @@ def main():
             action = button("Install recommended NVIDIA driver", install)
             action.set_visible(False)
             content.append(action)
+            content.append(button("Display settings", lambda: launch(["gnome-control-center", "display"])))
+            content.append(button("Power profiles", lambda: launch(["gnome-control-center", "power"])))
             content.append(button("Done", window.close, True))
 
             def display(report, driver, failed):
@@ -277,7 +290,7 @@ def main():
                 status.set_text(str(error))
 
         def discover(page, saved):
-            def display(titles, candidates, proton):
+            def display(titles, candidates, proton, shortcuts):
                 if page.get_root() is not win:
                     return False
                 refresh.set_sensitive(True)
@@ -297,6 +310,16 @@ def main():
                     tile.add_css_class("tile")
                     tile.append(label(name, "game", ellipsize=3, max_width_chars=42, hexpand=True))
                     tile.append(button("Play in Steam", lambda key=appid: steam(key), True))
+                    page.append(tile)
+                if shortcuts:
+                    page.append(label("WINDOWS SHORTCUTS", "lime"))
+                for title, name, engine, _, key in shortcuts:
+                    tile = box()
+                    tile.add_css_class("tile")
+                    tile.append(label(title, "game", ellipsize=3, max_width_chars=34, hexpand=True))
+                    tile.append(label(f"{engine} · {name}", "muted", ellipsize=3, max_width_chars=28))
+                    tile.append(button("Open", lambda n=name, k=key: launch(
+                        ["/usr/bin/sysvoid-app-manager", "--launch", n, k]), True))
                     page.append(tile)
                 if candidates:
                     page.append(label("WINDOWS PROGRAMS   /   REVIEW BEFORE ADDING", "lime"))
@@ -320,7 +343,11 @@ def main():
                 titles, proton = tools["steam_inventory"](Path.home())
                 candidates = [item for item in tools["windows_games"](DATA / "windows")
                               if str(item[0]) not in saved]
-                GLib.idle_add(display, titles, candidates, proton)
+                try:
+                    shortcuts = windows_shortcuts(DATA / "windows")
+                except (OSError, ValueError, KeyError):
+                    shortcuts = []
+                GLib.idle_add(display, titles, candidates, proton, shortcuts)
 
             refresh.set_sensitive(False)
             threading.Thread(target=scan, daemon=True).start()

@@ -21,6 +21,15 @@ class Games(unittest.TestCase):
             for stem in games["DLLS"]:
                 (self.lib / arch / (stem + ".dll")).write_text(arch)
 
+    def test_profile_cache(self):
+        env = {"VKD3D_SHADER_CACHE_PATH": "0"}
+        games["shader_cache"](env, self.prefix)
+        self.assertEqual(env["VKD3D_SHADER_CACHE_PATH"], "0")
+        self.assertEqual(env["MESA_SHADER_CACHE_DIR"], str(self.prefix / "shader-cache"))
+        (self.lib / "shader-cache").symlink_to(self.prefix)
+        with self.assertRaises(ValueError):
+            games["shader_cache"]({}, self.lib)
+
     def test_rerun_and_architecture(self):
         path = self.windows / "system32/d3d9.dll"
         original = bytes(64) + b"Wine builtin DLL"

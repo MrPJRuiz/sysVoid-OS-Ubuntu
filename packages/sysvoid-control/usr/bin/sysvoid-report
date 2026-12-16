@@ -1,0 +1,59 @@
+#!/usr/bin/python3 -I
+"""Read-only local release checks. No network calls or credential collection."""
+import json
+from pathlib import Path
+import platform
+import subprocess
+import sys
+
+
+def capture(*args):
+    try:
+        result = subprocess.run(args, text=True, capture_output=True, timeout=30)
+        return result.returncode, result.stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return 125, ""
+
+
+def report():
+    checks = {}
+    for task, command, expected in (
+        ("Packages", ["dpkg", "--audit"], ""),
+        ("Services", ["systemctl", "--failed", "--no-legend", "--no-pager"], ""),
+        ("Browser", ["xdg-settings", "get", "default-web-browser"], "google-chrome.desktop"),
+        ("Secure Boot", ["mokutil", "--sb-state"], "SecureBoot enabled"),
+    ):
+        code, value = capture(*command)
+        checks[task] = {"pass": code == 0 and value == expected, "detail": value or ("OK" if not code else "Unavailable")}
+    status, gpu = capture("sysvoid-games", "--list-gpus")
+    checks["Vulkan hardware"] = {"pass": not status and any(
+        t in gpu for t in ("DISCRETE_GPU", "INTEGRATED_GPU")), "detail": gpu or "No device"}
+    packages = {}
+    for name in ("google-chrome-stable", "sysvoid-windows", "sysvoid-games", "sysvoid-control",
+                 "sysvoid-extras", "sysvoid-python", "wine-stable", "timeshift", "deja-dup"):
+        code, value = capture("dpkg-query", "-W", "-f=${db:Status-Status} ${Version}", name)
+        packages[name] = value if not code else "Missing"
+    checks["Components"] = {"pass": all(x.startswith("installed ") for x in packages.values()),
+                            "detail": packages}
+    checks["ChatGPT launcher"] = {"pass": Path("/usr/share/applications/sysvoid-chatgpt.desktop").is_file(),
+                                  "detail": "Web launcher only"}
+    return {"kernel": platform.release(), "checks": checks,
+            "manual": ["Physical GPU and DX12 feature level", "Game play and anti-cheat",
+                       "Controller input", "Restore on spare disk"]}
+
+
+if __name__ == "__main__":
+    result = report()
+    if "--json" in sys.argv:
+        print(json.dumps(result, indent=2))
+    else:
+        print("Kernel", result["kernel"])
+        for name, item in result["checks"].items():
+            print("PASS" if item["pass"] else "REVIEW", name)
+            if isinstance(item["detail"], dict):
+                for key, value in item["detail"].items():
+                    print("   ", key, value)
+            elif item["detail"] != "OK":
+                print("   ", item["detail"])
+        print("Manual tests required", *result["manual"], sep="\n  ")
+    sys.exit(0 if all(i["pass"] for i in result["checks"].values()) else 1)

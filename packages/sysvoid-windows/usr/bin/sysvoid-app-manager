@@ -174,16 +174,60 @@ def msi_products(base):
     return found
 
 
-def service_msi(base, app, action):
+def inventory(root):
+    """Use validated shortcuts and MSI product codes, never registry commands."""
+    rows = []
+    for name in profiles(root):
+        base = root / name
+        engine = "GE-Proton" if (base / "umu").is_file() else "Wine"
+        for key, (_, title, _) in targets(base).items():
+            rows.append((title, name, engine, "shortcut", key))
+        for guid, title in msi_products(base).items():
+            rows.append((title, name, engine, "MSI", guid))
+    return sorted(rows, key=lambda r: (r[0].casefold(), r[1], r[3]))
+
+
+def installed(app):
+    rows = inventory(ROOT)
+    index = choose("Installed Windows software", [
+        (str(i), f"{title} · {name} · {engine} · {kind}")
+        for i, (title, name, engine, kind, _) in enumerate(rows)])
+    title, name, _, kind, key = rows[int(index)]
+    base = ROOT / name
+    if kind == "MSI":
+        service_msi(base, app, choose(title, [("repair", "Repair"), ("msi", "Uninstall")]), key)
+        return
+    task = choose(title, [("launch", "Open"), ("pin", "Add desktop shortcut"),
+                          ("remove", "Open Add/Remove Programs for this profile")])
+    if task == "launch":
+        launch(base, key, app)
+    elif task == "pin":
+        refresh(base, key)
+    else:
+        utility(base, app, "uninstaller")
+
+
+def utility(base, app, executable):
+    if (base / "umu").is_file():
+        app["proton_run"](base, base / "prefix/drive_c/windows/system32" / (executable + ".exe"), [])
+    else:
+        subprocess.run([app["BIN"] / "wine", executable], env=app["prepare"](base.name), cwd=base, check=True)
+    refresh(base)
+
+
+def service_msi(base, app, action, product=None):
     products = msi_products(base)
-    product = choose("Installed MSI programs", sorted(products.items()))
+    product = product or choose("Installed MSI programs", sorted(products.items()))
+    if product not in products:
+        raise ValueError("The installed program list changed. Reopen Windows Apps.")
     title = products[product]
     verb = "Uninstall" if action == "msi" else "Repair"
     dialog("--question", "--no-markup", "--default-cancel", "--text=" + verb + " " + title + "?")
     mode = "/x" if action == "msi" else "/fomus"
     args = [mode, product, "/passive", "/norestart"]
     if (base / "umu").is_file():
-        app["proton_run"](base, base / "prefix/drive_c/windows/system32/msiexec.exe", args)
+        if app["proton_run"](base, base / "prefix/drive_c/windows/system32/msiexec.exe", args):
+            raise ValueError("Windows Installer did not complete successfully.")
     else:
         subprocess.run([app["BIN"] / "wine", "msiexec.exe", *args],
                        env=app["prepare"](base.name), cwd=base, check=True)
@@ -195,12 +239,16 @@ def manage(app):
     while True:
         names = profiles(ROOT)
         action = choose("sysVoid App Manager", [("install", "Install or run an EXE or MSI"),
+            ("inventory", "Installed software · open, repair or uninstall"),
             ("msi", "Uninstall an MSI program"), ("repair", "Repair an MSI program"),
             ("remove", "Add or remove programs · vendor setup"), ("open", "Open a Windows shortcut"),
             ("pin", "Create desktop shortcut"), ("drive", "Browse installed files"),
             ("deps", "Manage game dependencies and graphics"), ("settings", "Windows compatibility settings"),
             ("sync", "Refresh menu and desktop shortcuts"), ("backup", "Back up a closed profile"),
             ("restore", "Restore a backup to an unused profile")])
+        if action == "inventory":
+            installed(app)
+            continue
         if action == "install":
             subprocess.run([LAUNCH, "open"])
             continue
@@ -238,12 +286,7 @@ def manage(app):
             backup(base, ARCHIVE / str(int(time.time())) / name)
             dialog("--info", "--text=Backup complete.")
         else:
-            executable = "uninstaller" if action == "remove" else "winecfg"
-            if (base / "umu").is_file():
-                app["proton_run"](base, base / "prefix/drive_c/windows/system32" / (executable + ".exe"), [])
-            else:
-                subprocess.run([app["BIN"] / "wine", executable], env=app["prepare"](name), cwd=base, check=True)
-            refresh(base)
+            utility(base, app, "uninstaller" if action == "remove" else "winecfg")
 
 
 if __name__ == "__main__":

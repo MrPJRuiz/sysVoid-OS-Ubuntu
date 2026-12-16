@@ -229,6 +229,8 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
                 files["curtin/sysvoid-extras.deb"] = extras
         if updates:
             stage_updates(files, updates, python_deb, work)
+            run("bash", ROOT / "scripts/build-control.sh", work / "control")
+            files["curtin/sysvoid-control.deb"] = work / "control/sysvoid-control.deb"
         if windows:
             stage_windows(files, windows, work, umu)
             if games:
@@ -241,11 +243,15 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
                         files[f"curtin/windows/{dependency.name}"] = dependency
         database = work / "sysvoid.db"
         defaults = THEME / "defaults"
-        if chrome:
+        if chrome or not updates:
             defaults = shutil.copytree(defaults, work / "defaults")
             dock = defaults / "00-sysvoid"
-            dock.write_text(dock.read_text().replace("'firefox_firefox.desktop'",
-                            "'google-chrome.desktop','sysvoid-chatgpt.desktop'"))
+            text = dock.read_text()
+            if chrome:
+                text = text.replace("'firefox_firefox.desktop'", "'google-chrome.desktop','sysvoid-chatgpt.desktop'")
+            if not updates:
+                text = text.replace("'org.sysvoid.Control.desktop'", "'org.gnome.Rhythmbox3.desktop'")
+            dock.write_text(text)
         run("dconf", "compile", database, defaults)
         if any(row.startswith("etc/dconf/db/sysvoid ") for row in original) or "etc/dconf/db/sysvoid" in files:
             raise ValueError("dconf database already exists")
@@ -257,6 +263,9 @@ def build(iso, profile, out, work, installer=None, windows=None, games=None, upd
         if not any("ubuntu-desktop-bootstrap_705.snap R " in row for row in rows):
             raise ValueError("Expected bootstrap revision 705")
         additions = profile_files(THEME / "live", rows)
+        if updates:
+            additions["usr/share/applications/org.sysvoid.Recovery.desktop"] = THEME / "recovery.desktop"
+            additions["usr/share/sysvoid-installer/recovery.sh"] = THEME / "recovery.sh"
         target = "usr/share/sysvoid-installer/libapp.so"
         if any(row.startswith(target + " ") for row in rows):
             raise ValueError("Installer payload already present")

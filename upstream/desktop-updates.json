@@ -4,6 +4,7 @@
   "additions": [
     "cpp-16",
     "cpp-16-x86-64-linux-gnu",
+    "deja-dup",
     "g++-16",
     "g++-16-x86-64-linux-gnu",
     "gcc-16",
@@ -20,6 +21,7 @@
     "libtk8.6",
     "libtsan2",
     "libubsan1",
+    "libxapp1",
     "libxss1",
     "linux-headers-7.3.0-15",
     "linux-headers-7.3.0-15-generic",
@@ -27,7 +29,11 @@
     "linux-main-modules-v4l2loopback-7.3.0-15-generic",
     "linux-main-modules-zfs-7.3.0-15-generic",
     "linux-modules-7.3.0-15-generic",
-    "make"
+    "make",
+    "restic",
+    "timeshift",
+    "xapp-symbolic-icons",
+    "xapps-common"
   ],
   "packages": {
     "apparmor": {
@@ -174,6 +180,11 @@
       "Filename": "pool/main/d/dbus/dbus-user-session_1.16.2-5ubuntu2.1_amd64.deb",
       "SHA512": "d4446401655507993f066311ac087055363dcd33a603a3afd4869dd3dfb720d20be5b1d145b5d40107d4d90494aa96dadee10e1b90648c0e3cfcdb47e7c7e5d3",
       "Version": "1.16.2-5ubuntu2.1"
+    },
+    "deja-dup": {
+      "Filename": "pool/main/d/deja-dup/deja-dup_50.1-2_amd64.deb",
+      "SHA512": "a4f3270e695ebc2c079a5e532d4d513c9857f0277fe3fb4a183e601a710ac9b88669864853abfa378c10522b28e8e7dece0e5e5759e833fc713f12c650208dee",
+      "Version": "50.1-2"
     },
     "distro-info-data": {
       "Filename": "pool/main/d/distro-info-data/distro-info-data_2026.10.12-1_all.deb",
@@ -835,6 +846,11 @@
       "SHA512": "7fb09af88655bd0cc8051ef9294febb30827f08f45a14b94b038c0fa18d96a991dc446d841ba0ddff192ab6d7c3f33284b7d6cd6aa7a78589001a657c9d6207e",
       "Version": "2:1.8.13-1ubuntu1"
     },
+    "libxapp1": {
+      "Filename": "pool/universe/x/xapp/libxapp1_3.2.2-2_amd64.deb",
+      "SHA512": "64342c5cf88de12d91e4b78fed8839bfa439e47376dbcf7186ccc20be26e36b8931d3e5d2b6b15ca7e1f746c3bd55dfc32a04e71b9cb5c8ce2894a346d212597",
+      "Version": "3.2.2-2"
+    },
     "libxi6": {
       "Filename": "pool/main/libx/libxi/libxi6_1.8.2-2ubuntu0.26.10.2_amd64.deb",
       "SHA512": "9cf2337850e0c23fd632fbb726db6b4200caaaabfafa8d15fa81f8ec50bb0a5fc9a4898b2e2a7f28ebe9d74bc5a859ff69ffec78285b9157ff3d70d80f685d14",
@@ -1110,6 +1126,11 @@
       "SHA512": "b492189c1cee6f905e7623ae8065b6f4142ddbad3c33bc9b5caa4754abe873e5218cea35e4c5c79a935b37193e11541cb7ed83aa6cb5574f9134dd4ab5461dff",
       "Version": "2.12.0-4ubuntu4.1"
     },
+    "restic": {
+      "Filename": "pool/main/r/restic/restic_0.19.1-1ubuntu1_amd64.deb",
+      "SHA512": "192682c6a19c88941372028fd0cd0d08a3a4a2dda6bd92d97ad96db7ae64324fba9ec811989d59991af9513e411276ea467a5334741291e5b113ce08cb445ea3",
+      "Version": "0.19.1-1ubuntu1"
+    },
     "rsync": {
       "Filename": "pool/main/r/rsync/rsync_3.5.2+ds1-2ubuntu0.26.10.1_amd64.deb",
       "SHA512": "64298b5b0b46da9f807a15e047e651580098ec83dc6daccdd2e03f6d18158e38e74ecdaa622fd2a638486f10bb95ead947bbfbf86af84e5a89d2d6553f67ab6f",
@@ -1180,6 +1201,11 @@
       "SHA512": "b9835879840bfcecaa1a89573b50b134f613b44b827b811f8e32a009482f049b01195fa7041176745976c54fa3955bc2b399f773f3d798c7b918ddc1ba43d050",
       "Version": "0.2.14-1ubuntu4.2"
     },
+    "timeshift": {
+      "Filename": "pool/universe/t/timeshift/timeshift_25.12.4-1_amd64.deb",
+      "SHA512": "56cdfe2fd422df95acd8e936998c5ef050834f37d57b11819a35f858d607b445abd45ee44204cb9bbd3e503f411050000cabb1a29119f8bad14092cdb5f8d6dc",
+      "Version": "25.12.4-1"
+    },
     "tzdata": {
       "Filename": "pool/main/t/tzdata/tzdata_2026f-0ubuntu0.26.10.1_all.deb",
       "SHA512": "553b8a88f130494265e853047de89cbd296e04b309b1e3f29e6fff3a16fdc54441baad593f2a83c1c36119330e6c64eb004c2d8ebd26305e707d1b2ed125edad",
@@ -1194,6 +1220,16 @@
       "Filename": "pool/main/u/ubuntu-release-upgrader/ubuntu-release-upgrader-gtk_26.10.16_all.deb",
       "SHA512": "1273c67bd7c88e9b7803f742d4e0569f3e28f19421c832cfcdc402d7b6f0fba791990931162ae9dfc31afdbb96597e5ef0e9923419c80f61b8dcf67032b7db5b",
       "Version": "1:26.10.16"
+    },
+    "xapp-symbolic-icons": {
+      "Filename": "pool/universe/x/xapp-symbolic-icons/xapp-symbolic-icons_1.1.0-1_all.deb",
+      "SHA512": "d688a6efc0be9e09c6ca70b838212e78ad05345395bc515ae9620f70ffdd9a279efc90571e7ee94b048131a8aec86a35236f87cf0310c61debf4d84092a13039",
+      "Version": "1.1.0-1"
+    },
+    "xapps-common": {
+      "Filename": "pool/universe/x/xapp/xapps-common_3.2.2-2_all.deb",
+      "SHA512": "3f10cb36aac2ee1b92c9775a76101b05903edc717ad0b4c805a887c38722edcd29bfabc50005c2a335d290c0705979ebe7b40fd2ed9d49c060d61653ee505248",
+      "Version": "3.2.2-2"
     },
     "xz-utils": {
       "Filename": "pool/main/x/xz-utils/xz-utils_5.8.3-1ubuntu1_amd64.deb",
