@@ -1,4 +1,5 @@
 import Cairo from 'cairo';
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import St from 'gi://St';
@@ -20,6 +21,11 @@ function scene(now, weather) {
     if (hour >= 11 && hour < 16)
         return 'sun';
     return hour < 8 ? 'dawn' : hour < 18 ? 'day' : 'sunset';
+}
+
+// Count display ticks against an absolute clock. Never replay missed frames.
+function frameSlot(now, origin) {
+    return Math.round((now - origin) * 60 / 1e6);
 }
 
 function setScene(name) {
@@ -93,13 +99,14 @@ function mugPosition(m, uri, mode) {
     return x < m.width && y < m.height ? {x, y, dx, dy} : null;
 }
 
-function mugSteam(actor, pos) {
+function mugSteam(actor, pos, sample = null) {
     if (!pos)
         return null;
     const {x, y, dx, dy} = pos;
     let time = 0;
-    let next = 0;
+
     const steam = sprite(actor, Math.ceil(164 * dx), Math.ceil(184 * dy), cr => {
+        sample?.();
         cr.scale(dx, dy);
         cr.translate(44, 184);
         // Traveling bands of vapor follow the painted plume and disperse aloft.
@@ -126,10 +133,7 @@ function mugSteam(actor, pos) {
     steam.set_position(Math.round(x - 44 * dx), Math.round(y - 184 * dy));
     return elapsed => {
         time += Math.min(elapsed, 0.2);
-        if (time >= next) {
-            steam.queue_repaint();
-            next = time + 0.09;
-        }
+        steam.queue_repaint();
     };
 }
 
@@ -211,10 +215,10 @@ function skyMotion(actor, m, name, wet, fog = false) {
     return dt => {
         clock += dt;
         clouds.forEach((c, i) => c.set_position(
-            Math.round(((m.width + 440) * (i + 0.5) / 3 + clock * (6 + i * 4)) % (m.width + 440)) - 440,
+            ((m.width + 440) * (i + 0.5) / 3 + clock * (6 + i * 4)) % (m.width + 440) - 440,
             Math.round(m.height * (0.02 + i * 0.068))));
         mist.forEach((bank, i) => bank.set_position(
-            Math.round(((m.width + 680) * i / 3 + clock * (12 + 3 * i)) % (m.width + 680)) - 680,
+            ((m.width + 680) * i / 3 + clock * (12 + 3 * i)) % (m.width + 680) - 680,
             Math.round(m.height * (0.49 + i * 0.08))));
         let shooting = false;
         if (star) {
@@ -224,7 +228,7 @@ function skyMotion(actor, m, name, wet, fog = false) {
                 meteorDelay = 80 + Math.random() * 100;
             } else if (meteorDelay < 0) {
                 const t = -meteorDelay / 1.6;
-                star.set_position(Math.round(m.width * 0.45 - 310 * t), Math.round(m.height * 0.05 + t * 114));
+                star.set_position(m.width * 0.45 - 310 * t, m.height * 0.05 + t * 114);
                 star.opacity = Math.round(Math.sin(t * Math.PI) * 210);
                 star.show();
                 shooting = true;
@@ -246,7 +250,7 @@ function skyMotion(actor, m, name, wet, fog = false) {
             const x = -50 - delay / duration * (m.width + 240) - i * 62;
             const y = m.height * (0.15 + i * 0.026) +
                 Math.sin(clock * (bat ? 3 : 0.8) + i) * (bat ? 25 : 10);
-            a.set_position(Math.round(x), Math.round(y));
+            a.set_position(x, y);
             a.queue_repaint();
         });
         return true;
@@ -350,6 +354,11 @@ export default class Rain extends Extension {
     }
 
     clear() {
+        if (this.timeline) {
+            this.timeline.stop();
+            this.timeline.disconnect(this.frameSignal);
+            this.timeline = null;
+        }
         if (this.timer) {
             GLib.Source.remove(this.timer);
             this.timer = 0;
@@ -382,7 +391,7 @@ export default class Rain extends Extension {
         }
         matchColors(this.settings, city && this.settings.get_boolean('match-colors') ? this.lastScene : null);
         const density = this.settings.get_int('density');
-        this.software = !GLib.file_test('/dev/dri/renderD128', GLib.FileTest.EXISTS);
+
         const dark = this.ui.get_string('color-scheme') === 'prefer-dark';
         const uri = this.background.get_string(dark ? 'picture-uri-dark' : 'picture-uri');
         const mode = this.background.get_string('picture-options');
@@ -409,7 +418,23 @@ export default class Rain extends Extension {
                 this.layers.push({actor, drops, monitor});
                 continue;
             }
-            const steam = mugSteam(actor, mugPosition(monitor, uri, mode));
+            // Opt-in local measurement counts actual Cairo redraws, not timer calls.
+            const measure = monitor.index === 0 && GLib.file_test(
+                GLib.get_user_runtime_dir() + '/sysvoid-measure-wallpaper', GLib.FileTest.EXISTS);
+            let start = 0;
+            let paints = 0;
+            const steam = mugSteam(actor, mugPosition(monitor, uri, mode), measure ? () => {
+                const now = GLib.get_monotonic_time();
+                if (!start)
+                    start = now;
+                else if (now - start >= 10000000) {
+                    console.log('sysVoid wallpaper redraws/s: ' + ((paints + 1) * 1e6 / (now - start)).toFixed(2));
+                    paints = 0;
+                    start = now;
+                } else {
+                    paints++;
+                }
+            } : null);
             const sky = cycle && steam ? skyMotion(actor, monitor, this.lastScene,
                 current?.cloudy ?? false, current?.fog ?? false) : null;
             const count = this.effect === 'Still' ? 0 : Math.min(180, Math.round(monitor.width * monitor.height / 27000) * density);
@@ -430,13 +455,29 @@ export default class Rain extends Extension {
         }
         if (!motion || !this.layers.length)
             return;
-        this.last = GLib.get_monotonic_time();
-        this.check = 0;
-        this.schedule();
+        if (!this.layers.some(layer => layer.steam || layer.drops.length))
+            return;
+        this.startFrames();
     }
 
-    schedule() {
-        const now = GLib.get_monotonic_time();
+    startFrames() {
+        this.check = 0;
+        const origin = GLib.get_monotonic_time();
+        this.last = origin;
+        let previous = -1;
+        this.timeline = new Clutter.Timeline({actor: global.stage, duration: 1000, repeat_count: -1});
+        this.frameSignal = this.timeline.connect('new-frame', () => {
+            const now = GLib.get_monotonic_time();
+            const slot = frameSlot(now, origin);
+            if (slot <= previous)
+                return;
+            previous = slot;
+            this.schedule(now);
+        });
+        this.timeline.start();
+    }
+
+    schedule(now) {
         const elapsed = (now - this.last) / 1e6;
         const dt = Math.min(0.1, elapsed);
         this.last = now;
@@ -455,18 +496,13 @@ export default class Rain extends Extension {
             }
         }
         let active = false;
-        let flying = false;
-        let steaming = false;
+
         for (const {actor, drops, sky, steam, monitor: m} of this.layers) {
             if (!actor.visible)
                 continue;
             active = true;
-            if (steam) {
-                steaming = true;
-                steam(elapsed);
-            }
-            if (sky?.(this.effect === 'Still' ? Math.min(1, elapsed) : dt))
-                flying = true;
+            steam?.(dt);
+            sky?.(dt);
             for (const d of drops) {
                 if (this.effect === 'Fireflies') {
                     d.y -= d.speed * dt * 0.4;
@@ -484,15 +520,18 @@ export default class Rain extends Extension {
                         d.y = -32;
                     }
                 }
-                d.streak.set_position(Math.round(d.x), Math.round(d.y));
+                d.streak.set_position(d.x, d.y);
             }
         }
-        const cadence = !active ? 800 : flying || this.effect !== 'Still' ? 50 :
-            steaming ? 100 : ['sun', 'night'].includes(this.lastScene) ? 750 : 125;
-        const interval = this.software ? Math.max(100, cadence) : cadence;
-        this.timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT_IDLE, interval, () => {
+        if (active)
+            return;
+        // Covered desktops need only a visibility check, not a running frame clock.
+        this.timeline.stop();
+        this.timeline.disconnect(this.frameSignal);
+        this.timeline = null;
+        this.timer = GLib.timeout_add(GLib.PRIORITY_LOW, 800, () => {
             this.timer = 0;
-            this.schedule();
+            this.startFrames();
             return GLib.SOURCE_REMOVE;
         });
     }

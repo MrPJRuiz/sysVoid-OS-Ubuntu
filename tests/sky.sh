@@ -9,6 +9,12 @@ cat >> "$js" <<'JS'
 function check(value) { if (!value) throw Error('Sky test failed'); }
 for (const [hour, expected] of [[5,'night'],[6,'dawn'],[8,'day'],[11,'sun'],[16,'day'],[18,'sunset'],[20,'night']])
     check(scene(new Date(2026, 5, 1, hour).getTime() / 1000, null) === expected);
+for (const hz of [30, 60, 75, 120, 144, 165, 240]) {
+    const slots = new Set();
+    for (let i = 0; i <= hz * 10; i++)
+        slots.add(frameSlot(Math.round(i * 1e6 / hz), 0));
+    check(slots.size === Math.min(60, hz) * 10 + 1);
+}
 const ui = {'accent-color':'green', 'gtk-theme':'Yaru', 'color-scheme':'default'};
 const Gio = {Settings: class {
     get_string(k) {return ui[k];}
@@ -46,7 +52,10 @@ for (const suffix of ['', ...Object.keys(palettes).map(n => '/' + n)]) {
     const wide = mugPosition({width:2200,height:941}, uri, 'scaled');
     check(wide.x === 1716 && wide.y === 559);
     let area;
-    const tick = mugSteam({add_child:a=>{area=a;}}, pos);
+    let paints = 0;
+    const tick = mugSteam({add_child:a=>{area=a;}}, pos, () => paints++);
+    for (let i=0;i<60;i++) tick(1/60);
+    check(paints === 60);
     if (!suffix) {
         tick(0.1);
         area.surface.writeToPNG(ARGV[0]);

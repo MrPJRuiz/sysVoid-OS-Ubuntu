@@ -55,8 +55,8 @@ Power settings depend on driver support.
 
 New accounts use the animated Day cycle without a city. A local clock
 selects dawn at 06:00, cloudy day at 08:00, sunshine at 11:00, cloudy day
-at 16:00, sunset at 18:00 and night at 20:00. Software rendering limits
-motion to 10 frames per second. Density Off pauses motion. Older explicitly saved preferences still apply.
+at 16:00, sunset at 18:00 and night at 20:00. The wallpaper follows the compositor frame clock and targets up to 60 fps.
+Actual frame rate depends on the display, GPU and system load. Density Off pauses motion. Older explicitly saved preferences still apply.
 
 Control Center → Recovery can request the previous kernel for one boot on a
 recognized GRUB configuration. It checks for matching kernel and initramfs files,
