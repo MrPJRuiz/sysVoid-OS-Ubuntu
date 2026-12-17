@@ -1,5 +1,7 @@
 # sysVoid OS 26.10 Alpha 1
 
+[Join the six download parts, verify the ISO and install from USB](INSTALL-ALPHA-1.md)
+
 16 December 2026 · amd64 · private hardware testing
 
 Alpha 1 promotes standard Build 52 from source commit
